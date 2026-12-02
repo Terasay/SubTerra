@@ -1,0 +1,330 @@
+{
+  "method": "Frozen PTv3 ScanNet-20 embedding and a trained linear head",
+  "dataset": "SceneNN, downsampled annotations joined with measured RGB; unlabeled test points excluded",
+  "train_scenes": [
+    "005",
+    "015",
+    "025",
+    "052",
+    "066",
+    "074",
+    "082",
+    "206",
+    "311",
+    "337",
+    "526"
+  ],
+  "validation_scenes": [
+    "038",
+    "202",
+    "308",
+    "524",
+    "622"
+  ],
+  "test_scenes": [
+    "014",
+    "032",
+    "073",
+    "201",
+    "522",
+    "621"
+  ],
+  "points": {
+    "train": 46471,
+    "validation": 13282,
+    "test": 19749
+  },
+  "checkpoint_sha256": "40206376ff2f83f48e4d1bc27d5c5d96be7c87c5d11eb45fe7be501959040e7f",
+  "selected_epoch": 6,
+  "baseline": {
+    "other": {
+      "points": 4484,
+      "predicted": 1231,
+      "precision": 0.4013,
+      "recall": 0.1102,
+      "iou": 0.0946
+    },
+    "wall": {
+      "points": 3235,
+      "predicted": 12819,
+      "precision": 0.2486,
+      "recall": 0.9852,
+      "iou": 0.2477
+    },
+    "floor": {
+      "points": 3770,
+      "predicted": 4393,
+      "precision": 0.7289,
+      "recall": 0.8493,
+      "iou": 0.6454
+    },
+    "chair": {
+      "points": 3068,
+      "predicted": 911,
+      "precision": 0.9715,
+      "recall": 0.2885,
+      "iou": 0.286
+    },
+    "table_or_desk": {
+      "points": 1604,
+      "predicted": 348,
+      "precision": 0.7874,
+      "recall": 0.1708,
+      "iou": 0.1633
+    },
+    "door": {
+      "points": 567,
+      "predicted": 45,
+      "precision": 0.0,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "window": {
+      "points": 0,
+      "predicted": 2,
+      "precision": 0.0,
+      "recall": null,
+      "iou": 0.0
+    },
+    "ceiling": {
+      "points": 567,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "monitor": {
+      "points": 627,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "board": {
+      "points": 1827,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    }
+  },
+  "trained": {
+    "other": {
+      "points": 4484,
+      "predicted": 2975,
+      "precision": 0.4356,
+      "recall": 0.289,
+      "iou": 0.2103
+    },
+    "wall": {
+      "points": 3235,
+      "predicted": 6081,
+      "precision": 0.333,
+      "recall": 0.626,
+      "iou": 0.2777
+    },
+    "floor": {
+      "points": 3770,
+      "predicted": 4578,
+      "precision": 0.7385,
+      "recall": 0.8968,
+      "iou": 0.6807
+    },
+    "chair": {
+      "points": 3068,
+      "predicted": 2486,
+      "precision": 0.7056,
+      "recall": 0.5717,
+      "iou": 0.4616
+    },
+    "table_or_desk": {
+      "points": 1604,
+      "predicted": 1438,
+      "precision": 0.4896,
+      "recall": 0.4389,
+      "iou": 0.3011
+    },
+    "door": {
+      "points": 567,
+      "predicted": 27,
+      "precision": 0.0741,
+      "recall": 0.0035,
+      "iou": 0.0034
+    },
+    "window": {
+      "points": 0,
+      "predicted": 290,
+      "precision": 0.0,
+      "recall": null,
+      "iou": 0.0
+    },
+    "ceiling": {
+      "points": 567,
+      "predicted": 984,
+      "precision": 0.502,
+      "recall": 0.8713,
+      "iou": 0.4674
+    },
+    "monitor": {
+      "points": 627,
+      "predicted": 814,
+      "precision": 0.1843,
+      "recall": 0.2392,
+      "iou": 0.1162
+    },
+    "board": {
+      "points": 1827,
+      "predicted": 76,
+      "precision": 0.0,
+      "recall": 0.0,
+      "iou": 0.0
+    }
+  },
+  "base_with_new_classes": {
+    "other": {
+      "points": 4484,
+      "predicted": 1210,
+      "precision": 0.4008,
+      "recall": 0.1082,
+      "iou": 0.0931
+    },
+    "wall": {
+      "points": 3235,
+      "predicted": 12270,
+      "precision": 0.2572,
+      "recall": 0.9756,
+      "iou": 0.2556
+    },
+    "floor": {
+      "points": 3770,
+      "predicted": 4228,
+      "precision": 0.7334,
+      "recall": 0.8225,
+      "iou": 0.6332
+    },
+    "chair": {
+      "points": 3068,
+      "predicted": 911,
+      "precision": 0.9715,
+      "recall": 0.2885,
+      "iou": 0.286
+    },
+    "table_or_desk": {
+      "points": 1604,
+      "predicted": 348,
+      "precision": 0.7874,
+      "recall": 0.1708,
+      "iou": 0.1633
+    },
+    "door": {
+      "points": 567,
+      "predicted": 45,
+      "precision": 0.0,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "window": {
+      "points": 0,
+      "predicted": 2,
+      "precision": 0.0,
+      "recall": null,
+      "iou": 0.0
+    },
+    "ceiling": {
+      "points": 567,
+      "predicted": 735,
+      "precision": 0.6177,
+      "recall": 0.8007,
+      "iou": 0.5354
+    },
+    "monitor": {
+      "points": 627,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "board": {
+      "points": 1827,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    }
+  },
+  "base_with_geometry_check": {
+    "other": {
+      "points": 4484,
+      "predicted": 1231,
+      "precision": 0.4013,
+      "recall": 0.1102,
+      "iou": 0.0946
+    },
+    "wall": {
+      "points": 3235,
+      "predicted": 12346,
+      "precision": 0.257,
+      "recall": 0.9808,
+      "iou": 0.2557
+    },
+    "floor": {
+      "points": 3770,
+      "predicted": 4393,
+      "precision": 0.7289,
+      "recall": 0.8493,
+      "iou": 0.6454
+    },
+    "chair": {
+      "points": 3068,
+      "predicted": 911,
+      "precision": 0.9715,
+      "recall": 0.2885,
+      "iou": 0.286
+    },
+    "table_or_desk": {
+      "points": 1604,
+      "predicted": 348,
+      "precision": 0.7874,
+      "recall": 0.1708,
+      "iou": 0.1633
+    },
+    "door": {
+      "points": 567,
+      "predicted": 45,
+      "precision": 0.0,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "window": {
+      "points": 0,
+      "predicted": 2,
+      "precision": 0.0,
+      "recall": null,
+      "iou": 0.0
+    },
+    "ceiling": {
+      "points": 567,
+      "predicted": 473,
+      "precision": 0.9598,
+      "recall": 0.8007,
+      "iou": 0.7747
+    },
+    "monitor": {
+      "points": 627,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    },
+    "board": {
+      "points": 1827,
+      "predicted": 0,
+      "precision": null,
+      "recall": 0.0,
+      "iou": 0.0
+    }
+  },
+  "thresholds_from_validation": {
+    "ceiling": 0.45
+  }
+}

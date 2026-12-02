@@ -1,0 +1,6 @@
+numpy==2.3.5
+scipy==1.18.1
+torch==2.10.0
+point-transformer-v3==0.1.2
+huggingface-hub==2.4.0
+Pillow==13.0.0
