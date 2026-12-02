@@ -28,6 +28,12 @@ public sealed class WorkspacePresentationTests
         var welcome = ThemeRenderingTests.ShellPreview(vm); ThemeRenderingTests.Layout(welcome, 1040, 640);
         await Dispatcher.Yield(DispatcherPriority.DataBind); welcome.UpdateLayout(); ThemeRenderingTests.CheckReadableText(welcome);
         SavePreview(welcome, "welcome.png");
+        var dropZone = (Border)welcome.FindName("ImportDropZone");
+        Assert.True(dropZone.AllowDrop);
+        dropZone.Tag = "DragOver";
+        await Dispatcher.Yield(DispatcherPriority.DataBind);
+        Assert.Contains(Descendants(dropZone).OfType<TextBlock>(), text => text.Text == "Отпустите файл, чтобы открыть.");
+        dropZone.Tag = null;
         await vm.ImportAsync(StructureAnalysisTests.ClassroomPath, new(ScanUnit.Meters));
         Assert.False(vm.IsWelcomeVisible); Assert.True(vm.HasWorkspace); Assert.False(vm.CanManageProject);
         var dirty = vm.HasUnsavedChanges;
@@ -109,7 +115,8 @@ public sealed class WorkspacePresentationTests
         Assert.False(IsShown((Border)root.FindName("LeftPanel")));
         Assert.False(IsShown((Border)root.FindName("RightPanel")));
         Assert.True(((Border)root.FindName("Scene3DHost")).ActualWidth >= width - 28);
-        Assert.DoesNotContain(Descendants(root).OfType<RadioButton>(), b => b.GroupName is "Workflow" or "AnalysisTool");
+        var stages = Descendants(root).OfType<Button>().Where(b => b.Command == vm.SelectSectionCommand && IsShown(b)).ToArray();
+        Assert.Equal(new[] { "Обработка", "Анализ", "Результаты" }, stages.Select(b => (string)b.CommandParameter));
         SavePreview(root, $"focused-workspace-{width}.png");
         var objectsPosition = ((Button)root.FindName("ObjectsButton")).TranslatePoint(new Point(), root);
         ((Button)root.FindName("ObjectsButton")).Command.Execute(null);
@@ -118,6 +125,18 @@ public sealed class WorkspacePresentationTests
         Assert.True(vm.IsProjectSection && vm.IsSidebarOpen); Assert.False(vm.IsInspectorOpen);
         ((Button)root.FindName("ObjectsButton")).Command.Execute(null);
         await Layout(); Assert.False(vm.IsSidebarOpen);
+        vm.SelectWorkspaceViewCommand.Execute("План 2D");
+        stages[0].Command.Execute(stages[0].CommandParameter);
+        await Layout();
+        Assert.True(vm.IsSidebarOpen && vm.IsProcessingSection && vm.Is3DView);
+        Assert.Equal(true, stages[0].Tag);
+        Assert.Equal(((SolidColorBrush)root.FindResource("AccentBrush")).Color, Assert.IsType<SolidColorBrush>(stages[0].BorderBrush).Color);
+        var dockTools = Descendants((Border)root.FindName("LeftPanel")).OfType<Button>()
+            .Where(b => b.Command == vm.SelectProcessingToolCommand && IsShown(b)).ToArray();
+        Assert.Equal(new[] { "Очистка", "Совмещение", "Срез" }, dockTools.Select(b => (string)b.CommandParameter));
+        dockTools[2].Command.Execute(dockTools[2].CommandParameter);
+        await Layout();
+        Assert.True(vm.IsClipTool);
         var tools = ((Button)root.FindName("ToolsMenuButton")).ContextMenu;
         tools.PlacementTarget = (Button)root.FindName("ToolsMenuButton");
         ThemeRenderingTests.Layout(tools, 340, 480);
@@ -178,13 +197,18 @@ public sealed class WorkspacePresentationTests
         await Dispatcher.Yield(DispatcherPriority.DataBind); root.UpdateLayout();
         Assert.True(IsShown(Descendants(root).OfType<PeopleAnalysisPanel>().Single()));
         CheckBindings(root); ThemeRenderingTests.CheckReadableText(root); SavePreview(root, $"people-admin-{width}.png");
+        vm.SelectSectionCommand.Execute("Результаты");
         vm.Inspect("Комната");
         foreach (var view in new[] { "План 2D", "Рядом", "3D" })
         {
             vm.SelectWorkspaceViewCommand.Execute(view); WorkspaceLayout.Apply(root, vm, width); ThemeRenderingTests.Layout(root, width, height);
             await Dispatcher.Yield(DispatcherPriority.DataBind); root.UpdateLayout(); ThemeRenderingTests.CheckReadableText(root);
             var planColumn = (ColumnDefinition)root.FindName("PlanColumn"); var sceneColumn = (ColumnDefinition)root.FindName("Scene3DColumn");
-            if (view == "План 2D") Assert.True(planColumn.ActualWidth >= 380 && sceneColumn.ActualWidth == 0);
+            if (view == "План 2D")
+            {
+                Assert.True(planColumn.ActualWidth >= 380 && sceneColumn.ActualWidth == 0);
+                Assert.Single(Descendants(root).OfType<TextBlock>(), t => IsShown(t) && t.Text == vm.RoomAreaText);
+            }
             if (view == "Рядом")
             {
                 Assert.True(vm.IsSidebarOpen && vm.IsInspectorOpen);

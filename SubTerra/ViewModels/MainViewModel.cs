@@ -65,7 +65,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private double _startPosition;
     private int _frameIntervalMilliseconds = 100;
     private double _busyProgress;
-    private string _status = "Откройте проект, импортируйте скан или выберите демонстрацию";
+    private string _status = string.Empty;
     private string _notification = "";
     private string _cameraLabel = "Общий вид";
     private ScenarioDefinition _selectedScenario = ScenarioDefinition.All[0];

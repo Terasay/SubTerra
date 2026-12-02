@@ -126,10 +126,34 @@ public partial class MainWindow : Window
     {
         if (!_viewModel.CanInteract) return;
         var dialog = new OpenFileDialog { Title = "Открыть проект или 3D-скан", Filter = ScanImportWindow.ProjectOrScanFilter, CheckFileExists = true };
-        if (dialog.ShowDialog(this) != true) return;
-        if (System.IO.Path.GetExtension(dialog.FileName).Equals(".subterra", StringComparison.OrdinalIgnoreCase)) await _viewModel.OpenAsync(dialog.FileName);
-        else await ImportScanFileAsync(dialog.FileName);
+        if (dialog.ShowDialog(this) == true) await OpenWorkspaceFileAsync(dialog.FileName);
     }
+
+    private void Welcome_DragOver(object sender, DragEventArgs e)
+    {
+        bool canDrop = GetDroppedWorkspaceFile(e) is not null;
+        ImportDropZone.Tag = canDrop ? "DragOver" : null;
+        e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+    private void Welcome_DragLeave(object sender, DragEventArgs e) => ImportDropZone.Tag = null;
+
+    private async void Welcome_Drop(object sender, DragEventArgs e)
+    {
+        ImportDropZone.Tag = null;
+        e.Handled = true;
+        if (GetDroppedWorkspaceFile(e) is { } path) await OpenWorkspaceFileAsync(path);
+    }
+    private string? GetDroppedWorkspaceFile(DragEventArgs e)
+    {
+        if (!_viewModel.IsWelcomeVisible || !_viewModel.CanInteract || (e.AllowedEffects & DragDropEffects.Copy) == 0 ||
+            e.Data.GetData(DataFormats.FileDrop, autoConvert: false) is not string[] { Length: 1 } paths) return null;
+        var path = paths[0];
+        return IsProjectFile(path) || ScanImportWindow.SupportsScanFile(path) ? path : null;
+    }
+    private static bool IsProjectFile(string path) => string.Equals(System.IO.Path.GetExtension(path), ".subterra", StringComparison.OrdinalIgnoreCase);
+    private Task OpenWorkspaceFileAsync(string path) => IsProjectFile(path) ? _viewModel.OpenAsync(path) : ImportScanFileAsync(path);
+
     private async void Import_Click(object sender, RoutedEventArgs e)
     {
         if (!_viewModel.CanInteract) return;

@@ -17,11 +17,12 @@
         </ComboBox>
         <StackPanel Visibility="{Binding HasTunnelSections, Converter={StaticResource BoolVisibility}}">
             <StackPanel Visibility="{Binding Is3DView, Converter={StaticResource BoolVisibility}}">
+                <TextBlock Text="Поперечное сечение" Style="{StaticResource Label}" Margin="0,0,0,5"/>
                 <ComboBox ItemsSource="{Binding TunnelSections}" SelectedItem="{Binding SelectedTunnelSection}" DisplayMemberPath="Title" AutomationProperties.Name="Сечения тоннеля"/>
-                <Border Background="{StaticResource CanvasBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,8,0,10">
+                <Border Style="{StaticResource Card}" Background="{StaticResource CanvasBrush}" Margin="0,8,0,10">
                     <local:TunnelSectionCanvas Section="{Binding CurrentTunnelSection}" MaximumContourGap="{Binding TunnelContourGap}" Height="206" AutomationProperties.Name="Поперечный профиль тоннеля"/>
                 </Border>
-                <Button Content="Открыть сечение →" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}"/>
+                <Button Content="Открыть сечение" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}"/>
             </StackPanel>
             <Button Content="Показать положение в 3D" Command="{Binding FocusTunnelSectionCommand}" Style="{StaticResource Ghost}" Margin="0,4,0,4"/>
         </StackPanel>
@@ -32,14 +33,14 @@
                 </Style>
             </Expander.Style>
         <StackPanel Margin="0,10,0,0">
-        <WrapPanel><Button Content="Добавить ветвь" Command="{Binding AddTunnelBranchCommand}" Margin="0,0,6,6"/><Button Content="Удалить ветвь" Command="{Binding RemoveTunnelBranchCommand}" Margin="0,0,0,6"/></WrapPanel>
+        <WrapPanel><Button Content="Добавить ветвь" Command="{Binding AddTunnelBranchCommand}" Margin="0,0,6,6"/><Button Content="Удалить ветвь" Command="{Binding RemoveTunnelBranchCommand}" Style="{StaticResource Danger}" Margin="0,0,0,6"/></WrapPanel>
         <TextBox Text="{Binding TunnelBranchName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanRemoveTunnelBranch}" AutomationProperties.Name="Название ветви" Margin="0,0,0,6"/>
         <Button Content="Сохранить название ветви" Command="{Binding RenameTunnelBranchCommand}" Margin="0,0,0,8"/>
         <TextBlock Text="Одна строка — точка XYZ в метрах. Розовым показан черновик, голубым — применённая ось." Style="{StaticResource Muted}"/>
         <TextBox Text="{Binding TunnelAxisText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="110" FontFamily="Consolas" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="Точки оси тоннеля" Margin="0,8,0,8"/>
         <Button Content="Предложить маршрут по XYZ" Command="{Binding SuggestTunnelRouteCommand}" Margin="0,0,0,8"/>
-        <Button Content="Середина измерения → точка оси" Command="{Binding AppendTunnelMidpointCommand}" Margin="0,0,0,6" ToolTip="Измерьте расстояние между противоположными сторонами прохода. Добавится середина этих двух точек."/>
-        <Button Content="Положение камеры → точка оси" Command="{Binding AppendTunnelCameraCommand}" Margin="0,0,0,8" ToolTip="Добавляйте точки во время полёта внутри тоннеля; затем выйдите в обзор для расчёта."/>
+        <Button Content="Точка в середине измерения" Command="{Binding AppendTunnelMidpointCommand}" Margin="0,0,0,6" ToolTip="Измерьте расстояние между противоположными сторонами прохода. Добавится середина этих двух точек."/>
+        <Button Content="Точка в положении камеры" Command="{Binding AppendTunnelCameraCommand}" Margin="0,0,0,8" ToolTip="Добавляйте точки во время полёта внутри тоннеля, затем выйдите в обзор для расчёта."/>
         <TextBlock Text="Проверьте, что предложенная ось проходит внутри тоннеля. Для ответвления добавьте ось от развилки." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
         <Grid IsEnabled="{Binding CanEditTunnel}">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
@@ -83,7 +84,7 @@
         <ComboBox ItemsSource="{Binding TunnelClasses}" SelectedItem="{Binding SelectedTunnelClass}" DisplayMemberPath="Name" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="Проверенный класс XYZ" Margin="0,0,0,8"/>
         <WrapPanel><Button Content="Подтвердить класс" Command="{Binding ReviewTunnelObjectCommand}" Margin="0,0,6,6"/><Button Content="Снять подтверждение" Command="{Binding ResetTunnelObjectReviewCommand}" Margin="0,0,0,6"/></WrapPanel>
         <TextBlock Text="Если группа не найдена или склеена: инструментом измерения задайте два противоположных угла её 3D-области, затем выделите и подтвердите класс." Style="{StaticResource Muted}"/>
-        <Button Content="Область измерения → группа разметки" Command="{Binding AddTunnelLabelBoxCommand}" Margin="0,8,0,8"/>
+        <Button Content="Разметить область измерения" Command="{Binding AddTunnelLabelBoxCommand}" Margin="0,8,0,8"/>
         <TextBlock Text="{Binding TunnelPeopleStatus}" Style="{StaticResource Muted}"/>
         <TextBlock Text="Крепь и оборудование предлагаются по форме и требуют проверки. В экспорт обучающих меток входят только подтверждения оператора; гипотезы сохраняются отдельно." Style="{StaticResource Muted}" Margin="0,8,0,0"/>
         </StackPanel></Expander>

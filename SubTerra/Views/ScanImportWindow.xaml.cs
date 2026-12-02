@@ -12,6 +12,9 @@ public partial class ScanImportWindow : Window
         "|Модель GLB с текстурами|*.glb|Сканы PLY / ASC / XYZ / TXT|*.ply;*.asc;*.xyz;*.txt";
     internal const string ProjectOrScanFilter = "Проекты и 3D-сканы|*.subterra;" + ScanPatterns +
         "|Проект SubTerra|*.subterra|" + ScanFilter;
+    private static readonly HashSet<string> ScanExtensions = new(ScanPatterns.Split(';').Select(pattern => pattern[1..]), StringComparer.OrdinalIgnoreCase);
+
+    internal static bool SupportsScanFile(string path) => Path.GetExtension(path) is { } extension && ScanExtensions.Contains(extension);
 
     public ScanImportOptions Options => new((ScanUnit)Units.SelectedIndex, (ScanUpAxis)UpAxis.SelectedIndex,
         LocalOrigin.IsChecked == true, (TextPointLayout)Columns.SelectedIndex);
@@ -29,14 +32,14 @@ public partial class ScanImportWindow : Window
             Units.SelectedIndex = (int)ScanUnit.Meters; UpAxis.SelectedIndex = (int)ScanUpAxis.Y;
             Units.IsEnabled = UpAxis.IsEnabled = false;
             CoordinateOptions.Visibility = Visibility.Collapsed;
-            FormatTitle.Text = "GLB · модель с материалами";
-            FormatHint.Text = "Масштаб задан в метрах. SubTerra повернёт модель из Y вверх в Z вверх и загрузит встроенные текстуры.";
+            FormatSummary.Visibility = Visibility.Visible;
             LimitsHint.Text = "Поддерживаются статические сетки до 5 млн вершин и треугольников со встроенными PNG/JPEG. Для импорта нужен GLB без Draco-сжатия.";
             MinHeight = 360;
-            Height = 460;
+            Height = 390;
         }
         else
         {
+            if (TextOptions.Visibility == Visibility.Collapsed) Height = 450;
             try
             {
                 using var stream = File.OpenRead(path);

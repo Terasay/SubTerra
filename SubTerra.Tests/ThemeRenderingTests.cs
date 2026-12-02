@@ -145,7 +145,7 @@ public sealed class ThemeRenderingTests
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         var document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "ThemeExamples", "MainWindow.xaml"));
         var root = document.Root!; root.Name = p + "Border";
-        var events = new HashSet<string> { "Loaded", "Closing", "Closed", "PreviewKeyDown", "StateChanged", "SizeChanged", "MouseLeftButtonDown", "Click", "SelectionChanged", "KeyDown", "SaveAsRequested", "ExportRequested", "ExportReconstructionRequested" };
+        var events = new HashSet<string> { "Loaded", "Closing", "Closed", "PreviewKeyDown", "StateChanged", "SizeChanged", "MouseLeftButtonDown", "Click", "SelectionChanged", "KeyDown", "PreviewDragOver", "PreviewDragLeave", "PreviewDrop", "SaveAsRequested", "ExportRequested", "ExportReconstructionRequested" };
         foreach (var attribute in root.DescendantsAndSelf().Attributes().ToArray())
             if (attribute.Name == x + "Class" || events.Contains(attribute.Name.LocalName)) attribute.Remove();
         foreach (var attribute in root.Attributes().Where(a => !a.IsNamespaceDeclaration).ToArray())
@@ -161,7 +161,7 @@ public sealed class ThemeRenderingTests
         resources.Add(new XElement(p + "ResourceDictionary",
             new XElement(p + "ResourceDictionary.MergedDictionaries", new XElement(p + "ResourceDictionary", new XAttribute("Source", "/SubTerra;component/Themes/Dark.xaml"))), styles));
         var viewport = root.Descendants().Single(e => e.Name.LocalName == "Viewport3DX");
-        viewport.ReplaceWith(new XElement(p + "Grid", new XAttribute("Background", "#0B131B"),
+        viewport.ReplaceWith(new XElement(p + "Grid", new XAttribute("Background", viewport.Attribute("BackgroundColor")!.Value),
             new XElement(p + "StackPanel", new XAttribute("VerticalAlignment", "Center"), new XAttribute("HorizontalAlignment", "Center"),
                 new XElement(p + "TextBlock", new XAttribute("Text", "3D-сцена"), new XAttribute("FontSize", "26"), new XAttribute("Foreground", "#ACBFCD"), new XAttribute("HorizontalAlignment", "Center")),
                 new XElement(p + "TextBlock", new XAttribute("Text", "Предпросмотр вёрстки · без GPU"), new XAttribute("Foreground", "#ACBFCD"), new XAttribute("Margin", "0,10,0,0")))));

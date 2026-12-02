@@ -17,7 +17,7 @@ public partial class AdminLoginWindow : Window
         if (_setup)
         {
             Heading.Text = "Создать администратора";
-            Explanation.Text = "Первый запуск: задайте пароль для локального администратора admin. От 10 до 128 символов. Этот пароль понадобится при следующих входах.";
+            Explanation.Text = "Задайте пароль для входа на этом компьютере. Используйте от 10 до 128 символов.";
             LoginBox.IsReadOnly = true;
             ConfirmationPanel.Visibility = Visibility.Visible;
             SubmitButton.Content = "Создать и войти";

@@ -7,20 +7,55 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel>
-        <TextBlock Text="Помещения и этажи" Style="{StaticResource Section}" Margin="0,0,0,10" />
-        <ComboBox ItemsSource="{Binding SavedRooms}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedRoomId}" IsEnabled="{Binding CanInteract}" AutomationProperties.Name="Комната проекта" Margin="0,0,0,8">
+        <TextBlock Text="Комната проекта" Style="{StaticResource Label}" Margin="0,0,0,6"
+                   Visibility="{Binding HasItems, ElementName=RoomPicker, Converter={StaticResource BoolVisibility}}"/>
+        <ComboBox x:Name="RoomPicker" ItemsSource="{Binding SavedRooms}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedRoomId}" IsEnabled="{Binding CanInteract}" AutomationProperties.Name="Комната проекта" Margin="0,0,0,10">
             <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Style.Triggers><Trigger Property="HasItems" Value="False"><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></ComboBox.Style>
         </ComboBox>
-        <TextBlock Text="{Binding RoomSummary}" Style="{StaticResource Muted}" Margin="0,0,0,12" />
-        <StackPanel Visibility="{Binding RoomPlanVisible, Converter={StaticResource BoolVisibility}}">
-            <TextBlock Text="{Binding RoomAreaText}" FontSize="28" Foreground="{StaticResource AccentBrush}" />
-            <TextBlock Text="{Binding RoomPerimeterText, StringFormat=Периметр: {0}}" Margin="0,4,0,0" />
-            <TextBlock Text="{Binding RoomHeightText, StringFormat=Высота: {0}}" Margin="0,4,0,12" TextWrapping="Wrap" />
-            <Button Content="Открыть план →" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}" />
-            <Button Content="Свойства комнаты" Command="{Binding InspectCommand}" CommandParameter="Комната" Style="{StaticResource Ghost}" Margin="0,5,0,8" />
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsInspectorOpen}" Value="True"/>
+                                <Condition Binding="{Binding ShowRoomInspector}" Value="True"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="{Binding RoomSummary}" Style="{StaticResource Muted}" Margin="0,0,0,12" />
+            <StackPanel Visibility="{Binding RoomPlanVisible, Converter={StaticResource BoolVisibility}}">
+                <Border Style="{StaticResource InsetCard}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Площадь" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding RoomAreaText}" FontSize="23" FontWeight="SemiBold" Margin="0,2,0,6" />
+                        <TextBlock Text="{Binding RoomPerimeterText, StringFormat=Периметр: {0}}" Style="{StaticResource Muted}" />
+                        <TextBlock Text="{Binding RoomHeightText, StringFormat=Высота: {0}}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Button Content="Открыть план 2D" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource OpenPlanAction}" />
+                <Button Content="Свойства комнаты" Command="{Binding InspectCommand}" CommandParameter="Комната" Style="{StaticResource Ghost}" Margin="0,4,0,8" />
+            </StackPanel>
         </StackPanel>
         <StackPanel Visibility="{Binding HasRoomPlanInputs, Converter={StaticResource BoolVisibility}}">
-        <Button Content="Построить / обновить план" Command="{Binding BuildRoomCommand}" Margin="0,6,0,0" />
+        <Button Command="{Binding BuildRoomCommand}" Margin="0,2,0,0">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource Primary}">
+                    <Setter Property="Content" Value="Построить план"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding RoomPlanVisible}" Value="True">
+                            <Setter Property="Content" Value="Обновить план"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                            <Setter Property="Background" Value="{StaticResource InputBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
         <TextBlock Text="{Binding RoomBuildMessage}" Foreground="#F2C2A8" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0" />
         <Expander Header="Параметры комнаты" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
         <TextBlock Text="{Binding RoomsSummary}" Style="{StaticResource Muted}" Margin="0,0,0,8" />
@@ -48,7 +83,7 @@
         </StackPanel>
         <Button Command="{Binding OpenRoomPlanNextStepCommand}" Content="{Binding RoomPlanNextAction}" Margin="0,0,0,6">
             <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource Ghost}">
+                <Style TargetType="Button" BasedOn="{StaticResource Primary}">
                     <Setter Property="Visibility" Value="Collapsed"/>
                     <Style.Triggers>
                         <MultiDataTrigger>

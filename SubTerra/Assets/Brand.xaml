@@ -2,12 +2,13 @@
     <DrawingImage x:Key="AppMark">
         <DrawingImage.Drawing>
             <DrawingGroup>
-                <GeometryDrawing Brush="#152C28">
-                    <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,64,64" RadiusX="14" RadiusY="14"/></GeometryDrawing.Geometry>
+                <GeometryDrawing Brush="Transparent">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="4,4,56,56"/>
+                    </GeometryDrawing.Geometry>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#A1E3C5" Geometry="M12,48 L12,33 C12,18 20,9 32,9 C44,9 52,18 52,33 L52,48 46,48 46,33 C46,21 41,15 32,15 C23,15 18,21 18,33 L18,48 Z"/>
-                <GeometryDrawing Brush="#6EAE9D" Geometry="M24,48 L24,34 C24,27 27,23 32,23 C37,23 40,27 40,34 L40,48 34,48 34,34 C34,30 33,29 32,29 C31,29 30,30 30,34 L30,48 Z"/>
-                <GeometryDrawing Brush="#A1E3C5" Geometry="M12,53 L52,53 52,57 12,57 Z"/>
+                <GeometryDrawing Brush="#D3E4FF" Geometry="M54,10 H26 L10,26 L19,35 H27 L33,29 H22 L19,26 L29,16 H48 Z"/>
+                <GeometryDrawing Brush="#90BCFF" Geometry="M10,54 H38 L54,38 L45,29 H37 L31,35 H42 L45,38 L35,48 H16 Z"/>
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>

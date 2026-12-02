@@ -68,12 +68,12 @@
                         <TextBlock Text="{Binding TrainingRunDetails}" Style="{StaticResource Muted}" Margin="0,4,0,8"/>
                         <TextBlock Text="Потери при обучении" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding TrainingLossText}" Style="{StaticResource Muted}"/>
-                        <Border Background="#0B131B" CornerRadius="6" Margin="0,6,0,0">
+                        <Border Background="{StaticResource CanvasBrush}" CornerRadius="6" Margin="0,6,0,0">
                             <Viewbox Height="102" Stretch="Fill" AutomationProperties.Name="График потерь за 100 шагов обучения">
                                 <Canvas Width="560" Height="102">
-                                    <Line X1="8" Y1="94" X2="552" Y2="94" Stroke="#526775"/>
-                                    <Line X1="8" Y1="12" X2="8" Y2="94" Stroke="#526775"/>
-                                    <Line X1="8" Y1="53" X2="552" Y2="53" Stroke="#263B49"/>
+                                    <Line X1="8" Y1="94" X2="552" Y2="94" Stroke="{StaticResource SelectedBorderBrush}"/>
+                                    <Line X1="8" Y1="12" X2="8" Y2="94" Stroke="{StaticResource SelectedBorderBrush}"/>
+                                    <Line X1="8" Y1="53" X2="552" Y2="53" Stroke="{StaticResource BorderBrush}"/>
                                     <Polyline Points="{Binding TrainingLossCurve}" Stroke="{StaticResource AccentBrush}" StrokeThickness="2.5"/>
                                 </Canvas>
                             </Viewbox>

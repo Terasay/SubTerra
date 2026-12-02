@@ -1,48 +1,88 @@
 <Window x:Class="SubTerra.Views.ScanImportWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Импорт 3D-скана" Width="580" Height="650" MinHeight="480" ResizeMode="CanResize"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#111B26" Foreground="#E4ECF4">
-    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
-    <Grid Margin="26">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <StackPanel Margin="0,0,0,18">
-            <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="23" FontWeight="SemiBold"/>
-            <TextBlock x:Name="FileLabel" TextTrimming="CharacterEllipsis" Foreground="#A4BDC9" Margin="0,8,0,0"/>
-        </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,12,0">
-            <Border Background="#1D302B" Padding="14" CornerRadius="8" Margin="0,0,0,18"><StackPanel>
-                <TextBlock x:Name="FormatTitle" Text="Параметры исходного скана" FontWeight="SemiBold" Foreground="#CCE7BB"/>
-                <TextBlock x:Name="FormatHint" Text="Выберите единицы и вертикальную ось из настроек экспорта. Если несколько проходов сняты в общей системе координат, SubTerra учтёт их исходное смещение." TextWrapping="Wrap" Foreground="#B9CDC5" Margin="0,7,0,0" LineHeight="19"/>
-            </StackPanel></Border>
-            <StackPanel x:Name="CoordinateOptions">
-                <TextBlock Text="Единицы исходного файла" FontWeight="SemiBold"/>
-                <ComboBox x:Name="Units" SelectedIndex="2" Margin="0,8,0,5" AutomationProperties.Name="Единицы исходного скана">
-                    <ComboBoxItem Content="Метры (m)"/><ComboBoxItem Content="Сантиметры (cm)"/><ComboBoxItem Content="Миллиметры (mm)"/>
-                </ComboBox>
-                <TextBlock Text="После импорта проверьте масштаб по известной длине, например ширине двери." TextWrapping="Wrap" Foreground="#A4BDC9" FontSize="12" LineHeight="17"/>
-                <TextBlock Text="Какая ось направлена вверх?" FontWeight="SemiBold" Margin="0,18,0,8"/>
-                <ComboBox x:Name="UpAxis" SelectedIndex="0" AutomationProperties.Name="Ось высоты скана">
-                    <ComboBoxItem Content="Z вверх"/><ComboBoxItem Content="Y вверх → повернуть в Z вверх"/>
-                </ComboBox>
+        Title="Импорт скана" Width="560" Height="570" MinWidth="460" MinHeight="400"
+        ResizeMode="CanResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource CanvasBrush}" Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,18">
+            <StackPanel>
+                <TextBlock Text="Исходный файл" Style="{StaticResource Label}"/>
+                <TextBlock x:Name="FileLabel" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
             </StackPanel>
-            <StackPanel x:Name="TextOptions" Margin="0,18,0,0">
-                <TextBlock Text="Столбцы ASC / XYZ / TXT" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <ComboBox x:Name="Columns" SelectedIndex="0" AutomationProperties.Name="Столбцы текстового облака">
-                    <ComboBoxItem Content="X Y Z · остальные столбцы пропустить"/><ComboBoxItem Content="X Y Z R G B · RGB от 0 до 255"/>
-                    <ComboBoxItem Content="3DeVOK: X Y Z Nx Ny Nz R G B · RGB от 0 до 1"/>
-                </ComboBox>
-                <TextBlock x:Name="SampleRow" FontFamily="Consolas" TextTrimming="CharacterEllipsis" Foreground="#A4BDC9" Margin="0,7,0,0"/>
-                <TextBlock x:Name="SampleInterpretation" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock Text="Сверьте порядок столбцов с настройками экспорта в Studio. Допустимые разделители: пробел, табуляция, запятая или ;. Для дробной части используйте точку." TextWrapping="Wrap" Foreground="#A4BDC9" FontSize="12" Margin="0,7,0,0" LineHeight="17"/>
+        </Border>
+        <ScrollViewer Grid.Row="1" Padding="24,20,22,18" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border x:Name="FormatSummary" Style="{StaticResource Card}" Visibility="Collapsed" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="GLB · метры, ось Y вверх" FontWeight="SemiBold"/>
+                        <TextBlock Text="SubTerra повернёт модель в систему Z вверх и загрузит встроенные текстуры." Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel x:Name="CoordinateOptions">
+                    <TextBlock Text="Масштаб и ориентация" Style="{StaticResource Section}"/>
+                    <TextBlock Text="Укажите параметры экспорта. После импорта проверьте масштаб по известной длине." Style="{StaticResource Muted}" Margin="0,5,0,14"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Единицы измерения" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="Units" SelectedIndex="2" AutomationProperties.Name="Единицы исходного скана">
+                                <ComboBoxItem Content="Метры (м)"/>
+                                <ComboBoxItem Content="Сантиметры (см)"/>
+                                <ComboBoxItem Content="Миллиметры (мм)"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Вертикальная ось" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="UpAxis" SelectedIndex="0" AutomationProperties.Name="Ось высоты скана">
+                                <ComboBoxItem Content="Z вверх"/>
+                                <ComboBoxItem Content="Y вверх"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+                <StackPanel x:Name="TextOptions" Margin="0,20,0,0">
+                    <TextBlock Text="Столбцы текстового файла" Style="{StaticResource Section}"/>
+                    <ComboBox x:Name="Columns" SelectedIndex="0" Margin="0,9,0,0" AutomationProperties.Name="Столбцы текстового облака">
+                        <ComboBoxItem Content="XYZ · только координаты"/>
+                        <ComboBoxItem Content="XYZ и цвет · RGB от 0 до 255"/>
+                        <ComboBoxItem Content="3DeVOK · XYZ, нормали, RGB от 0 до 1"/>
+                    </ComboBox>
+                    <TextBlock x:Name="SampleRow" FontFamily="Consolas" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="SampleInterpretation" TextWrapping="Wrap" Margin="0,5,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock Text="Разделители: пробел, табуляция, запятая или точка с запятой. Дробный разделитель — точка." Style="{StaticResource Muted}" Margin="0,7,0,0"/>
+                </StackPanel>
+                <Expander Header="Начало координат и ограничения" Margin="0,20,0,0">
+                    <StackPanel>
+                        <CheckBox x:Name="LocalOrigin" Content="Локальное начало у первой точки" IsChecked="True"/>
+                        <TextBlock Text="Сохраняет точность при больших координатах. Исходное смещение записывается в проект." Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                        <TextBlock x:Name="LimitsHint" Text="До 5 млн вершин и 5 млн треугольников." Style="{StaticResource Muted}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Expander>
             </StackPanel>
-            <CheckBox x:Name="LocalOrigin" Content="Локальное начало у первой точки" IsChecked="True" Margin="0,20,0,7"/>
-            <TextBlock Text="Сохраняет точность при больших координатах. Исходное смещение записывается в проект." TextWrapping="Wrap" Foreground="#A4BDC9" FontSize="12" LineHeight="17"/>
-            <TextBlock x:Name="LimitsHint" Text="До 5 млн вершин и 5 млн треугольников." TextWrapping="Wrap" Foreground="#D3BF9D" FontSize="12" Margin="0,18,0,10" LineHeight="17"/>
-        </StackPanel></ScrollViewer>
-        <Grid Grid.Row="2" Margin="0,20,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Button x:Name="ImportButton" Style="{StaticResource Primary}" IsDefault="True" Click="Import_Click" Margin="0,0,10,0"/>
-            <Button Grid.Column="1" Content="Отмена" IsCancel="True"/>
-        </Grid>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" IsCancel="True" Style="{StaticResource Ghost}" Margin="0,0,8,0"/>
+                <Button x:Name="ImportButton" Style="{StaticResource Primary}" IsDefault="True" Click="Import_Click"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

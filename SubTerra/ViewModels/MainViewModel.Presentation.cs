@@ -37,11 +37,14 @@ public sealed partial class MainViewModel
     public bool IsAlignmentTool => _processingTool == "Совмещение";
     public bool IsClipTool => _processingTool == "Срез";
     public string ProjectPanelLabel => IsImported ? "Объекты" : "Сцена";
+    public string ProcessingStageLabel => IsImported ? "Обработка" : "Сканирование";
+    public bool ShowProcessingTools => IsImported && IsProcessingSection;
+    public bool ShowAnalysisTools => IsImported && IsAnalysisSection;
     public string TaskPanelTitle => IsProjectSection ? ProjectPanelLabel :
         IsProcessingSection ? IsSimulation ? "Виртуальный сканер" : _processingTool switch
         { "Совмещение" => "Совмещение сканов", "Срез" => "Срез облака", _ => "Очистка скана" } :
         IsAnalysisSection ? _analysisTool switch { "Люди" => "Поиск людей", "Тоннель" => "Сечения тоннеля", _ => "Поверхности помещения" } :
-        IsSimulation ? "Измерения и метки" : IsTunnelMode ? "Результаты тоннеля" : "План помещения";
+        IsSimulation ? "Измерения и метки" : IsTunnelMode ? "Результаты тоннеля" : "Помещения";
     public bool ShowActiveScanPicker => IsImported && !IsProjectSection && ScanObjects.Count > 1;
     public string WorkspaceView => _workspaceView;
     public bool Is3DView => WorkspaceView == "3D";
@@ -129,6 +132,7 @@ public sealed partial class MainViewModel
     private void SelectSection(string section)
     {
         if (section is not ("Проект" or "Обработка" or "Анализ" or "Результаты")) return;
+        if (IsPlanView && section is ("Обработка" or "Анализ")) SelectWorkspaceView("3D");
         _workspaceSection = section; IsPresentationMode = false; IsSidebarOpen = true; IsInspectorOpen = false; IsSettingsOpen = false;
         NotifyPresentationState();
     }
@@ -166,7 +170,8 @@ public sealed partial class MainViewModel
         if (!IsAnalysisToolAvailable(_analysisTool)) _analysisTool = IsTunnelMode ? "Тоннель" : "Поверхности";
         foreach (var name in new[] { nameof(HasWorkspace), nameof(WorkspaceSection), nameof(IsProjectSection), nameof(IsProcessingSection), nameof(IsAnalysisSection), nameof(IsResultsSection), nameof(IsSurfaceAnalysis), nameof(IsPeopleAnalysis), nameof(IsTunnelAnalysis),
             nameof(WorkspaceView), nameof(Is3DView), nameof(IsPlanView), nameof(IsSplitView), nameof(Show3DWorkspace), nameof(ShowPlanWorkspace),
-            nameof(ShowActiveScanPicker), nameof(PlanViewLabel), nameof(TaskPanelTitle), nameof(ProjectPanelLabel), nameof(IsCleaningTool), nameof(IsAlignmentTool), nameof(IsClipTool), nameof(HasCurrentStructureAnalysis), nameof(HasRoomPlanInputs), nameof(RoomPlanNextAction), nameof(RoomPlanEmptyHint),
+            nameof(ShowActiveScanPicker), nameof(PlanViewLabel), nameof(TaskPanelTitle), nameof(ProjectPanelLabel), nameof(ProcessingStageLabel), nameof(ShowProcessingTools), nameof(ShowAnalysisTools),
+            nameof(IsCleaningTool), nameof(IsAlignmentTool), nameof(IsClipTool), nameof(HasCurrentStructureAnalysis), nameof(HasRoomPlanInputs), nameof(RoomPlanNextAction), nameof(RoomPlanEmptyHint),
             nameof(InspectorTitle), nameof(ShowScanInspector), nameof(ShowSurfaceInspector), nameof(ShowRoomInspector), nameof(ShowObjectInspector), nameof(ShowSimulationInspector),
             nameof(CurrentRoomPlan), nameof(SourceBadge), nameof(SurfaceAnalysisMethodText), nameof(AnalysisProgressText), nameof(ReviewProgressText), nameof(NextAnalysisStep) }) Raise(name);
     }

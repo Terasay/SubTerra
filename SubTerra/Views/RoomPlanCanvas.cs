@@ -95,10 +95,10 @@ public sealed class RoomPlanCanvas : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc);
-        dc.DrawRectangle(Brush("#0C161F"), null, new Rect(RenderSize));
+        dc.DrawRectangle(Brush("#0D1016"), null, new Rect(RenderSize));
         var step = GridStep(65 / _scale);
         var topLeft = World(new()); var bottomRight = World(new(ActualWidth, ActualHeight));
-        var gridPen = new Pen(Brush("#1C2D39"), 1);
+        var gridPen = new Pen(Brush("#272E39"), 1);
         for (var x = Math.Ceiling(topLeft.X / step) * step; x <= bottomRight.X; x += step)
             dc.DrawLine(gridPen, Screen(x, topLeft.Y), Screen(x, bottomRight.Y));
         for (var y = Math.Ceiling(bottomRight.Y / step) * step; y <= topLeft.Y; y += step)
@@ -107,29 +107,29 @@ public sealed class RoomPlanCanvas : FrameworkElement
         var points = plan.FloorContour.Select(p => Screen(p.X, p.Y)).ToArray();
         var shape = new StreamGeometry();
         using (var context = shape.Open()) { context.BeginFigure(points[0], true, true); context.PolyLineTo(points.Skip(1).ToArray(), true, true); }
-        dc.DrawGeometry(Brush("#18302F"), new Pen(Brush("#A1E3C5"), 2), shape);
+        dc.DrawGeometry(Brush("#19263B"), new Pen(Brush("#90BCFF"), 2), shape);
         if (_selectedEdge && _selectedVertex >= 0 && _selectedVertex < points.Length)
             dc.DrawLine(new Pen(Brush("#FFD49B"), 4), points[_selectedVertex], points[(_selectedVertex + 1) % points.Length]);
         foreach (var gap in plan.Gaps)
         {
             var a = points[gap.EdgeIndex]; var b = points[(gap.EdgeIndex + 1) % points.Length];
-            dc.DrawLine(new Pen(Brush(gap.IsConfirmedOpening ? "#9DEAFF" : "#FFB46B"), 5) { DashStyle = gap.IsConfirmedOpening ? DashStyles.Solid : DashStyles.Dash }, a + (b - a) * gap.Start, a + (b - a) * gap.End);
+            dc.DrawLine(new Pen(Brush(gap.IsConfirmedOpening ? "#55DCCF" : "#FFB46B"), 5) { DashStyle = gap.IsConfirmedOpening ? DashStyles.Solid : DashStyles.Dash }, a + (b - a) * gap.Start, a + (b - a) * gap.End);
         }
         for (var i = 0; i < points.Length; i++)
         {
             var a = plan.FloorContour[i]; var b = plan.FloorContour[(i + 1) % points.Length];
             var distance = Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Y - a.Y, 2));
             var midpoint = points[i] + (points[(i + 1) % points.Length] - points[i]) * .5;
-            if ((points[i] - points[(i + 1) % points.Length]).Length > 72) Label(dc, $"{distance:F2} м", midpoint + new Vector(8, -22), "#C4DAD3");
-            dc.DrawEllipse(Brush(i == _selectedVertex ? "#FFD49B" : "#0C161F"), new Pen(Brush("#A1E3C5"), 2), points[i], 5, 5);
-            Label(dc, (i + 1).ToString(CultureInfo.CurrentCulture), points[i] + new Vector(10, 8), "#B5C9D7");
+            if ((points[i] - points[(i + 1) % points.Length]).Length > 72) Label(dc, $"{distance:F2} м", midpoint + new Vector(8, -22), "#C8D6EA");
+            dc.DrawEllipse(Brush(i == _selectedVertex ? "#FFD49B" : "#0D1016"), new Pen(Brush("#90BCFF"), 2), points[i], 5, 5);
+            Label(dc, (i + 1).ToString(CultureInfo.CurrentCulture), points[i] + new Vector(10, 8), "#A9B5C8");
         }
-        Label(dc, plan.Name, new(20, 20), "#E6EEF5");
-        Label(dc, plan.IsManuallyEdited ? "Контур исправлен оператором · север не задан" : "Геометрическая гипотеза · север не задан", new(20, 42), "#ACBFCD");
+        Label(dc, plan.Name, new(20, 20), "#F1F4FA");
+        Label(dc, plan.IsManuallyEdited ? "Контур исправлен оператором · север не задан" : "Геометрическая гипотеза · север не задан", new(20, 42), "#A9B5C8");
         var scalePixels = step * _scale;
-        dc.DrawLine(new Pen(Brush("#ACBFCD"), 2), new(24, ActualHeight - 28), new(24 + scalePixels, ActualHeight - 28));
-        Label(dc, $"{step:G3} м", new(24, ActualHeight - 52), "#ACBFCD");
-        Label(dc, "Y ↑   X →", new(Math.Max(20, ActualWidth - 104), ActualHeight - 40), "#ACBFCD");
+        dc.DrawLine(new Pen(Brush("#A9B5C8"), 2), new(24, ActualHeight - 28), new(24 + scalePixels, ActualHeight - 28));
+        Label(dc, $"{step:G3} м", new(24, ActualHeight - 52), "#A9B5C8");
+        Label(dc, "Y ↑   X →", new(Math.Max(20, ActualWidth - 104), ActualHeight - 40), "#A9B5C8");
     }
     private static double GridStep(double target)
     {

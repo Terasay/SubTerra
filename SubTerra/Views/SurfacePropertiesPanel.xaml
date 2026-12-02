@@ -9,11 +9,21 @@
     </UserControl.Resources>
     <StackPanel>
         <TextBlock Text="{Binding SelectedStructureSurface.Title, TargetNullValue=Выберите поверхность}" FontSize="20" TextWrapping="Wrap" Margin="0,0,0,12" />
-        <Border Background="#182C31" CornerRadius="7" Padding="10" Margin="0,0,0,12"><TextBlock Text="{Binding SelectedStructureSurface.ReviewText}" TextWrapping="Wrap"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F2C2A8"/><Style.Triggers><DataTrigger Binding="{Binding SelectedStructureSurface.Review}" Value="Confirmed"><Setter Property="Foreground" Value="#A1E3C5"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Border>
+        <Border Padding="10" Margin="0,0,0,10">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource InsetCard}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedStructureSurface}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding SelectedStructureSurface.ReviewText}" Style="{StaticResource Muted}"/>
+        </Border>
         <TextBlock Text="{Binding SelectedStructureSurface.Details}" Style="{StaticResource Muted}" Margin="0,0,0,10" />
         <Button Content="Приблизить поверхность" Command="{Binding FocusStructureSurfaceCommand}" Margin="0,0,0,10"/>
-        <TextBlock Text="Предварительный класс подтверждает оператор." Style="{StaticResource Muted}" Margin="0,0,0,10" />
-        <StackPanel Margin="0,12,0,0" IsEnabled="{Binding CanReviewStructure}">
+        <StackPanel Margin="0,6,0,0" IsEnabled="{Binding CanReviewStructure}">
             <TextBlock Text="Класс выбранной поверхности" Style="{StaticResource Hint}" />
             <ComboBox ItemsSource="{Binding StructureClasses}" SelectedItem="{Binding SelectedStructureClass}" DisplayMemberPath="Label" Margin="0,5,0,6" AutomationProperties.Name="Класс поверхности" />
             <Button Style="{StaticResource Primary}" Content="Подтвердить класс" Command="{Binding ConfirmStructureSurfaceCommand}" FontSize="12" />

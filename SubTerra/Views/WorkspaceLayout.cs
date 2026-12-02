@@ -27,7 +27,7 @@ public static class WorkspaceLayout
         ((ColumnDefinition)root.FindName("RightColumn")).Width = new(inspector && !floatingRight ? InspectorWidth : 0);
         Grid.SetColumn(right, floatingRight ? 1 : 2);
         right.Width = floatingRight ? InspectorWidth : double.NaN;
-        right.Margin = new Thickness(0);
+        right.Margin = new Thickness(0, 0, 12, 12);
         right.HorizontalAlignment = floatingRight ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         var scene = (ColumnDefinition)root.FindName("Scene3DColumn");
         var plan = (ColumnDefinition)root.FindName("PlanColumn");

@@ -5,24 +5,29 @@
         <views:SurfacePropertiesPanel Visibility="{Binding ShowSurfaceInspector, Converter={StaticResource BoolVisibility}}"/>
         <views:ObjectPropertiesPanel Visibility="{Binding ShowObjectInspector, Converter={StaticResource BoolVisibility}}"/>
         <StackPanel Visibility="{Binding ShowRoomInspector, Converter={StaticResource BoolVisibility}}">
-            <TextBlock Text="{Binding RoomName}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <TextBlock Text="{Binding RoomName}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding RoomFloor}" Style="{StaticResource Muted}" Margin="0,3,0,12"/>
+            <Border Style="{StaticResource InsetCard}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Площадь" Style="{StaticResource Label}"/>
+                    <TextBlock Text="{Binding RoomAreaText}" FontSize="23" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                    <TextBlock Text="{Binding RoomPerimeterText, StringFormat=Периметр: {0}}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="{Binding RoomHeightText, StringFormat=Высота: {0}}" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+            <Button Content="Открыть план 2D" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource OpenPlanAction}" Margin="0,0,0,12"/>
             <views:RoomEditingPanel Visibility="{Binding HasRoom, Converter={StaticResource BoolVisibility}}"/>
-            <TextBlock Text="{Binding RoomSummary}" Style="{StaticResource Muted}" Margin="0,0,0,16"/>
-            <TextBlock Text="ПЛОЩАДЬ" Style="{StaticResource Label}"/><TextBlock Text="{Binding RoomAreaText}" FontSize="26" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,16"/>
-            <TextBlock Text="ПЕРИМЕТР" Style="{StaticResource Label}"/><TextBlock Text="{Binding RoomPerimeterText}" FontSize="18" Margin="0,6,0,16"/>
-            <TextBlock Text="ВЫСОТА" Style="{StaticResource Label}"/><TextBlock Text="{Binding RoomHeightText}" FontSize="18" TextWrapping="Wrap" Margin="0,6,0,16"/>
-            <TextBlock Text="{Binding RoomWarnings}" Style="{StaticResource Muted}" Margin="0,0,0,16"/>
-            <TextBlock Text="{Binding RoomFloor}" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,12"/>
-            <Button Content="Открыть план 2D" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}"/>
-            <Button Content="Удалить план комнаты" Command="{Binding RemoveRoomCommand}" Style="{StaticResource Danger}" Margin="0,10,0,0"/>
+            <TextBlock Text="{Binding RoomSummary}" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
+            <TextBlock Text="{Binding RoomWarnings}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+            <Button Content="Удалить план комнаты" Command="{Binding RemoveRoomCommand}" Style="{StaticResource Danger}" Margin="0,6,0,0"/>
         </StackPanel>
         <StackPanel Visibility="{Binding ShowSimulationInspector, Converter={StaticResource BoolVisibility}}">
-            <TextBlock Text="{Binding SelectedScenario.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12"/>
-            <TextBlock Text="Синтетическая сцена" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,10"/>
+            <TextBlock Text="{Binding SelectedScenario.Name}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <TextBlock Text="Учебная сцена" Style="{StaticResource Label}" Margin="0,0,0,8"/>
             <TextBlock Text="{Binding SelectedScenario.Description}" Style="{StaticResource Muted}"/>
             <TextBlock Text="{Binding RecordingText}" Style="{StaticResource Muted}" Margin="0,14,0,0"/>
-            <TextBlock Text="{Binding TotalLengthText}" FontSize="22" Margin="0,12,0,4"/>
-            <TextBlock Text="Длина маршрута · не реальные измерения" Style="{StaticResource Muted}"/>
+            <TextBlock Text="Длина виртуального маршрута" Style="{StaticResource Label}" Margin="0,12,0,0"/>
+            <TextBlock Text="{Binding TotalLengthText}" FontSize="22" Margin="0,4,0,0"/>
         </StackPanel>
     </StackPanel></ScrollViewer>
 </UserControl>

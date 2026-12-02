@@ -1,9 +1,9 @@
 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="SubTerra.Views.SimulationPanel">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
-    <ScrollViewer Padding="0,18,4,0">
+    <ScrollViewer Padding="0,4,4,10">
         <StackPanel>
-            <Border Background="#26352B" CornerRadius="8" Padding="10" Margin="0,0,0,14" Visibility="{Binding IsGuest, Converter={StaticResource BoolVisibility}}">
-                <TextBlock Text="Вы в режиме просмотра. Войдите администратором, чтобы записывать и сохранять измерения." Style="{StaticResource Muted}" Foreground="#C3D6B7" />
+            <Border Style="{StaticResource InsetCard}" Margin="0,0,0,14" Visibility="{Binding IsGuest, Converter={StaticResource BoolVisibility}}">
+                <TextBlock Text="В режиме просмотра можно осмотреть сцену. Для записи измерений нужен вход администратора." Style="{StaticResource Muted}" />
             </Border>
             <TextBlock Text="Параметры прохода" Style="{StaticResource Section}" Margin="0,0,0,12" />
             <Grid>
@@ -14,14 +14,14 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Дальность" VerticalAlignment="Center" />
                 <TextBox x:Name="RangeInput" KeyDown="NumericInput_KeyDown" Grid.Column="1" Width="56" Text="{Binding Range, StringFormat={}{0:0.#}, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanEditSettings}" AutomationProperties.Name="Дальность в метрах" />
-                <TextBlock Grid.Column="2" Text="м" VerticalAlignment="Center" Margin="7,0,0,0" Foreground="#ACBFCD" />
+                <TextBlock Grid.Column="2" Text="м" VerticalAlignment="Center" Margin="7,0,0,0" Foreground="{StaticResource MutedBrush}" />
             </Grid>
             <Slider Minimum="1" Maximum="100" Value="{Binding Range}" TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding CanEditSettings}" AutomationProperties.Name="Дальность" />
             <TextBlock Text="Плотность измерений" Margin="0,12,0,8" />
             <ComboBox ItemsSource="{Binding DensityOptions}" SelectedIndex="{Binding DensityIndex}" IsEnabled="{Binding CanEditSettings}" AutomationProperties.Name="Плотность измерений" />
             <Grid Margin="0,16,0,8">
                 <TextBlock Text="Частота кадров" />
-                <TextBlock Text="{Binding FrequencyText}" HorizontalAlignment="Right" Foreground="#BCD8AB" />
+                <TextBlock Text="{Binding FrequencyText}" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" />
             </Grid>
             <ComboBox ItemsSource="{Binding FrameIntervals}" SelectedItem="{Binding FrameIntervalMilliseconds}" IsEnabled="{Binding CanEditSettings}" AutomationProperties.Name="Частота кадров">
                 <ComboBox.ItemTemplate>
@@ -33,7 +33,7 @@
             <TextBlock Text="{Binding PlannedDurationText}" Style="{StaticResource Muted}" Margin="0,7,0,0" />
             <Grid Margin="0,16,0,0">
                 <TextBlock Text="Старт на маршруте" />
-                <TextBlock Text="{Binding StartPosition, StringFormat={}{0:F0}%}" HorizontalAlignment="Right" Foreground="#BCD8AB" />
+                <TextBlock Text="{Binding StartPosition, StringFormat={}{0:F0}%}" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" />
             </Grid>
             <Slider Minimum="0" Maximum="85" Value="{Binding StartPosition}" TickFrequency="5" IsSnapToTickEnabled="True" IsEnabled="{Binding CanEditSettings}" AutomationProperties.Name="Старт на маршруте" />
             <Button Command="{Binding PreviewScannerCommand}" Content="Показать старт на карте" FontSize="12" Margin="0,3,0,0" />
@@ -41,7 +41,7 @@
             <Border Style="{StaticResource Divider}" />
             <Grid>
                 <TextBlock Text="Скорость симуляции" />
-                <TextBlock Text="{Binding Speed, StringFormat={}{0:F1}×}" HorizontalAlignment="Right" Foreground="#BCD8AB" />
+                <TextBlock Text="{Binding Speed, StringFormat={}{0:F1}×}" HorizontalAlignment="Right" Foreground="{StaticResource AccentBrush}" />
             </Grid>
             <Slider Minimum=".5" Maximum="3" Value="{Binding Speed}" TickFrequency=".5" IsSnapToTickEnabled="True" IsEnabled="{Binding IsAdministrator}" AutomationProperties.Name="Скорость симуляции" />
             <Expander Header="Переставить датчик" Margin="0,12,0,0">

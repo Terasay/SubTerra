@@ -5,25 +5,75 @@
         xmlns:views="clr-namespace:SubTerra.Views"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Icon="/Assets/SubTerra.ico" Title="SubTerra — цифровая модель пространства" Width="1440" Height="900" MinWidth="1040" MinHeight="640"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize" Background="#0B1218"
-        UseLayoutRounding="True" SnapsToDevicePixels="True" FontFamily="Segoe UI" Foreground="#E4ECF4"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize" Background="#101319"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" FontFamily="Segoe UI" Foreground="#F1F4FA"
         Loaded="Window_Loaded" Closing="Window_Closing" Closed="Window_Closed" PreviewKeyDown="Window_PreviewKeyDown"
         StateChanged="Window_StateChanged" SizeChanged="Window_SizeChanged">
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
     <Window.Resources>
-        <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}"><Setter Property="CornerRadius" Value="9"/></Style>
+        <Style x:Key="Panel" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+        <Style x:Key="WorkflowAction" TargetType="Button" BasedOn="{StaticResource Ghost}">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource InputBrush}"/></Trigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SelectedBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource SelectedBorderBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorkspaceTab" TargetType="Button" BasedOn="{StaticResource Ghost}">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Focus" Margin="3,5" CornerRadius="5" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            <Border Height="2" Margin="12,0" VerticalAlignment="Bottom" Background="{TemplateBinding BorderBrush}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource DisabledBrush}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True"/>
+                        <Condition Binding="{Binding IsSidebarOpen}" Value="True"/>
+                        <Condition Binding="{Binding IsPresentationMode}" Value="False"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WorkspaceDock" TargetType="Border" BasedOn="{StaticResource Panel}">
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
     </Window.Resources>
     <Border x:Name="ShellFrame" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"><Grid>
-        <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/><RowDefinition Height="28"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/><RowDefinition Height="30"/></Grid.RowDefinitions>
         <Border Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"><Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Margin="16,0,6,0">
             <Grid.ColumnDefinitions><ColumnDefinition Width="138"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
-            <Button Command="{Binding ShowWelcomeCommand}" Style="{StaticResource Ghost}" HorizontalContentAlignment="Left" Padding="0" ToolTip="На стартовый экран" AutomationProperties.Name="На стартовый экран"><StackPanel Orientation="Horizontal">
-                <Image Source="{StaticResource AppMark}" Width="30" Height="30" Margin="0,0,10,0"/>
-                <TextBlock Text="SubTerra" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Command="{Binding ShowWelcomeCommand}" Style="{StaticResource Ghost}" HorizontalContentAlignment="Left" Padding="4,0" ToolTip="К списку проектов" AutomationProperties.Name="К списку проектов"><StackPanel Orientation="Horizontal">
+                <Image Source="{StaticResource AppMark}" Width="27" Height="27" Margin="0,0,9,0"/>
+                <TextBlock Text="SubTerra" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel></Button>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0" Visibility="{Binding IsWorkspaceVisible, Converter={StaticResource BoolVisibility}}">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,14,0" Visibility="{Binding IsWorkspaceVisible, Converter={StaticResource BoolVisibility}}">
                 <TextBlock Text="{Binding SessionTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding SessionTitle}"/>
                 <TextBlock Text="{Binding SaveStateText}" Style="{StaticResource Label}" FontSize="11" FontWeight="Normal" Margin="0,2,0,0"/>
             </StackPanel>
@@ -64,7 +114,7 @@
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
-                <Button Click="Access_Click" Content="{Binding AccessButtonText}" IsEnabled="{Binding CanInteract}" Style="{StaticResource Ghost}" Padding="12,6" ToolTip="{Binding AccessLabel}"/>
+                <Button Click="Access_Click" Content="{Binding AccessButtonText}" IsEnabled="{Binding CanInteract}" Padding="12,6" Margin="6,0,0,0" ToolTip="{Binding AccessLabel}"/>
             </StackPanel>
             <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button Click="Minimize_Click" Style="{StaticResource Ghost}" Width="34" MinHeight="30" Padding="0" AutomationProperties.Name="Свернуть"><TextBlock Style="{StaticResource Icon}" FontSize="10" Text="&#xE921;"/></Button>
@@ -75,17 +125,28 @@
         <Grid Grid.Row="1" Visibility="{Binding IsWorkspaceVisible, Converter={StaticResource BoolVisibility}}">
             <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition x:Name="LeftColumn" Width="0"/><ColumnDefinition/><ColumnDefinition x:Name="RightColumn" Width="0"/></Grid.ColumnDefinitions>
-                <DockPanel Grid.ColumnSpan="3" Margin="12,10,12,8" LastChildFill="True">
+                <Border Grid.ColumnSpan="3" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Margin="12,0,12,8">
+                <DockPanel LastChildFill="True">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{StaticResource ChromeBrush}" CornerRadius="7" Padding="2" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"><StackPanel Orientation="Horizontal">
+                        <Border Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="2" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"><StackPanel Orientation="Horizontal">
                             <RadioButton Content="3D" Style="{StaticResource Segment}" Padding="11,6" IsChecked="{Binding Is3DView, Mode=OneWay}" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="3D" GroupName="WorkspaceView"/>
                             <RadioButton Content="{Binding PlanViewLabel}" Style="{StaticResource Segment}" Padding="11,6" IsChecked="{Binding IsPlanView, Mode=OneWay}" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" GroupName="WorkspaceView"/>
-                            <RadioButton Content="Рядом" Style="{StaticResource Segment}" Padding="11,6" IsChecked="{Binding IsSplitView, Mode=OneWay}" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="Рядом" GroupName="WorkspaceView"/>
+                            <RadioButton Content="Рядом" Style="{StaticResource Segment}" Padding="11,6" IsChecked="{Binding IsSplitView, Mode=OneWay}" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="Рядом" GroupName="WorkspaceView" ToolTip="Показать 3D и чертёж рядом"/>
                         </StackPanel></Border>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="ObjectsButton" Content="{Binding ProjectPanelLabel}" Command="{Binding ToggleProjectPanelCommand}" Style="{StaticResource Ghost}" Padding="12,6" Margin="0,0,6,0" ToolTip="Показать или скрыть объекты проекта"/>
-                        <Button x:Name="ToolsMenuButton" Content="Инструменты  ▾" Click="OpenMenu_Click" Style="{StaticResource Ghost}" Padding="12,6">
+                    <StackPanel Orientation="Horizontal">
+                                <Button x:Name="ObjectsButton" Content="{Binding ProjectPanelLabel}" Command="{Binding ToggleProjectPanelCommand}"
+                                        Style="{StaticResource WorkspaceTab}" Tag="{Binding IsProjectSection}" ToolTip="Показать или скрыть объекты проекта"/>
+                                <Button Content="{Binding ProcessingStageLabel}" Command="{Binding SelectSectionCommand}" CommandParameter="Обработка"
+                                        Style="{StaticResource WorkspaceTab}" Tag="{Binding IsProcessingSection}"
+                                        ToolTip="Очистка, совмещение, срез облака или виртуальное сканирование"/>
+                                <Button Content="Анализ" Command="{Binding SelectSectionCommand}" CommandParameter="Анализ"
+                                        Style="{StaticResource WorkspaceTab}" Tag="{Binding IsAnalysisSection}"
+                                        Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}" ToolTip="Поверхности, сечения тоннеля и поиск людей"/>
+                                <Button Content="Результаты" Command="{Binding SelectSectionCommand}" CommandParameter="Результаты"
+                                        Style="{StaticResource WorkspaceTab}" Tag="{Binding IsResultsSection}"
+                                        ToolTip="План, измерения и метки проекта"/>
+                        <Button x:Name="ToolsMenuButton" Content="Инструменты  ▾" Click="OpenMenu_Click" Style="{StaticResource Ghost}" Padding="10,6" MinHeight="32" Margin="10,0,0,0" VerticalAlignment="Center">
                             <Button.ContextMenu>
                                 <ContextMenu Style="{StaticResource WorkspaceMenu}">
                                     <MenuItem Header="Измерить расстояние" Command="{Binding MeasureCommand}"/>
@@ -107,15 +168,35 @@
                         </Button>
                     </StackPanel>
                 </DockPanel>
+                </Border>
 
-            <Border Grid.Row="1" x:Name="LeftPanel" Visibility="Collapsed" Panel.ZIndex="20" Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Border Grid.Row="1" x:Name="LeftPanel" Visibility="Collapsed" Panel.ZIndex="20" Style="{StaticResource WorkspaceDock}" Margin="12,0,0,12">
               <Grid Margin="14,10,14,12">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-                <DockPanel Margin="0,0,0,18">
+                <DockPanel Margin="0,0,0,12">
                     <Button DockPanel.Dock="Right" Click="CloseSidebar_Click" Content="×" Style="{StaticResource Ghost}" Padding="6,0" MinHeight="26" ToolTip="Скрыть инструменты" AutomationProperties.Name="Скрыть инструменты"/>
-                    <TextBlock Text="{Binding TaskPanelTitle}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding TaskPanelTitle}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
                 <StackPanel Grid.Row="1">
+                    <Border Background="{StaticResource ChromeBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,10"
+                            Visibility="{Binding ShowProcessingTools, Converter={StaticResource BoolVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Очистка" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Очистка" Tag="{Binding IsCleaningTool}" Style="{StaticResource WorkflowAction}" Padding="8,5"/>
+                            <Button Content="Совмещение" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Совмещение" Tag="{Binding IsAlignmentTool}" Style="{StaticResource WorkflowAction}" Padding="8,5" Margin="2,0"/>
+                            <Button Content="Срез" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Срез" Tag="{Binding IsClipTool}" Style="{StaticResource WorkflowAction}" Padding="8,5"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource ChromeBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,10"
+                            Visibility="{Binding ShowAnalysisTools, Converter={StaticResource BoolVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Поверхности" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Поверхности"
+                                    Tag="{Binding IsSurfaceAnalysis}" Style="{StaticResource WorkflowAction}" Visibility="{Binding IsRoomMode, Converter={StaticResource BoolVisibility}}"/>
+                            <Button Content="Тоннель" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Тоннель"
+                                    Tag="{Binding IsTunnelAnalysis}" Style="{StaticResource WorkflowAction}" Visibility="{Binding IsTunnelMode, Converter={StaticResource BoolVisibility}}"/>
+                            <Button Content="Люди" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Люди"
+                                    Tag="{Binding IsPeopleAnalysis}" Style="{StaticResource WorkflowAction}" Margin="2,0,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <DockPanel Margin="0,0,0,12" Visibility="{Binding ShowActiveScanPicker, Converter={StaticResource BoolVisibility}}">
                         <Button DockPanel.Dock="Right" Command="{Binding InspectCommand}" CommandParameter="Скан" Style="{StaticResource Ghost}" Margin="4,0,0,0" Padding="8,5" ToolTip="Свойства активного скана" AutomationProperties.Name="Свойства активного скана"><TextBlock Style="{StaticResource Icon}" Text="&#xE946;"/></Button>
                         <ComboBox ItemsSource="{Binding ScanObjects}" SelectedItem="{Binding SelectedScanObject}" IsEnabled="{Binding CanSelectScanObject}" ToolTip="{Binding SelectedScanObject.Name}" AutomationProperties.Name="Активный скан">
@@ -127,8 +208,7 @@
                     <Grid Visibility="{Binding IsProjectSection, Converter={StaticResource BoolVisibility}}">
                         <views:ProjectExplorerPanel Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"/>
                         <ScrollViewer Visibility="{Binding IsSimulation, Converter={StaticResource BoolVisibility}}"><StackPanel>
-                            <Border Style="{StaticResource InsetCard}"><StackPanel><TextBlock Text="Демонстрация LiDAR" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="Синтетические данные · виртуальная пещера" Style="{StaticResource Muted}" Margin="0,8,0,0"/></StackPanel></Border>
-                            <TextBlock Text="Сцена" Style="{StaticResource Label}" Margin="0,18,0,8"/>
+                            <TextBlock Text="Демо-сцена" Style="{StaticResource Label}" Margin="0,2,0,8"/>
                             <ComboBox x:Name="ScenarioPicker" ItemsSource="{Binding Scenarios}" SelectedItem="{Binding SelectedScenario, Mode=OneWay}" DisplayMemberPath="Name" SelectionChanged="Scenario_SelectionChanged" IsEnabled="{Binding CanChangeScenario}" AutomationProperties.Name="Пространство"/>
                             <TextBlock Text="{Binding SelectedScenario.Description}" Style="{StaticResource Muted}" Margin="0,10,0,14"/>
                             <CheckBox Content="Координатная сетка" IsChecked="{Binding ShowGrid}" Margin="0,0,0,9"/>
@@ -150,7 +230,7 @@
                                 <Button Content="Открыть сечение" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" IsEnabled="{Binding HasTunnelSections}" Style="{StaticResource Primary}" Margin="0,0,0,6"/>
                                 <Button Content="К анализу тоннеля" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Тоннель" Style="{StaticResource Ghost}"/>
                             </StackPanel>
-                            <views:SessionInspectorPanel/>
+                            <views:SessionInspectorPanel Margin="0,12,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -158,14 +238,17 @@
             <Grid Grid.Row="1" Grid.Column="1" Margin="12,0,12,12"><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid x:Name="WorkspaceViews"><Grid.ColumnDefinitions><ColumnDefinition x:Name="Scene3DColumn"/><ColumnDefinition x:Name="ViewDividerColumn" Width="0"/><ColumnDefinition x:Name="PlanColumn" Width="0"/></Grid.ColumnDefinitions>
                     <Border x:Name="Scene3DHost" Style="{StaticResource Panel}" ClipToBounds="True" Visibility="{Binding Show3DWorkspace, Converter={StaticResource BoolVisibility}}"><Grid><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
-                        <DockPanel Background="{StaticResource ChromeBrush}" Margin="6,0">
+                        <DockPanel Background="{StaticResource SurfaceBrush}" Margin="8,0">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Command="{Binding TopCommand}" ToolTip="Вид сверху" Style="{StaticResource Ghost}" Padding="8,5" AutomationProperties.Name="Вид сверху"><TextBlock Style="{StaticResource Icon}" Text="&#xE74A;"/></Button>
+                                <Button Command="{Binding TopCommand}" Content="Сверху" ToolTip="Вид сверху" Style="{StaticResource Ghost}" Padding="7,5" AutomationProperties.Name="Вид сверху"/>
                                 <Button Command="{Binding MeasureCommand}" Content="Измерить" Style="{StaticResource Ghost}" Padding="8,5" ToolTip="Измерить расстояние" AutomationProperties.Name="Измерить расстояние"/>
-                                <Button Command="{Binding HomeCommand}" Style="{StaticResource Ghost}" Padding="8,5" ToolTip="Общий вид · Home" AutomationProperties.Name="Общий вид"><TextBlock Style="{StaticResource Icon}" Text="&#xE80F;"/></Button>
+                                <Button Command="{Binding HomeCommand}" Content="Вписать" Style="{StaticResource Ghost}" Padding="7,5" ToolTip="Вписать сцену целиком · Home" AutomationProperties.Name="Вписать сцену целиком"/>
                             </StackPanel>
                             <Button x:Name="RenderMenuButton" Click="OpenMenu_Click" Style="{StaticResource Ghost}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="9,5" ToolTip="Отображение 3D" AutomationProperties.Name="Отображение 3D">
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding RenderLabel}" FontWeight="SemiBold"/><TextBlock Text="▾" Margin="8,0,0,0"/></StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding RenderLabel}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="▾" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
+                                </StackPanel>
                                 <Button.ContextMenu>
                                     <ContextMenu Style="{StaticResource WorkspaceMenu}">
                                         <MenuItem Header="{Binding SurfaceModeText}" Command="{Binding SurfaceCommand}" IsEnabled="{Binding CanOpenSurface}" ToolTip="{Binding SurfaceModeHint}" ToolTipService.ShowOnDisabled="True"/>
@@ -183,7 +266,7 @@
                             </Button>
                         </DockPanel>
                         <Grid Grid.Row="1">                        <h:Viewport3DX x:Name="Viewport" Camera="{Binding Camera}" EffectsManager="{Binding EffectsManager, RelativeSource={RelativeSource AncestorType=Window}}"
-                                       BackgroundColor="#0B131B" ShowViewCube="False" ShowCoordinateSystem="False" ModelUpDirection="0,0,1"
+                                       BackgroundColor="#0D1016" ShowViewCube="False" ShowCoordinateSystem="False" ModelUpDirection="0,0,1"
                                        EnableSwapChainRendering="False" EnableSSAO="{Binding SsaoEnabled}" SSAOIntensity=".80" SSAOSamplingRadius=".45"
                                        IsShadowMappingEnabled="{Binding ShadowsVisible}" CameraRotationMode="Turntable" RotationSensitivity=".45" ZoomSensitivity=".7"
                                        IsInertiaEnabled="False" UseDefaultGestures="False" Focusable="True" RenderExceptionOccurred="Viewport_RenderExceptionOccurred">
@@ -195,7 +278,7 @@
                             <h:PointLight3D Position="{Binding Camera.Position}" Color="#475667" Attenuation="1,.20,.09" Range="10" IsRendering="{Binding IsWalking}"/>
                             <h:SpotLight3D Position="{Binding Camera.Position}" Direction="{Binding Camera.LookDirection}" Color="#FFF0D9" Attenuation="1,.025,.009" Range="36" OuterAngle="96" InnerAngle="48" Falloff="1.4" IsRendering="{Binding ReliefLampVisible}"/>
                             <h:ShadowMap3D Resolution="2048,2048" Bias=".001" Intensity=".55" LightCamera="{Binding ShadowCamera}" IsRendering="{Binding ShadowsVisible}"/>
-                            <h:LineGeometryModel3D Geometry="{Binding Grid}" Color="#253B48" Thickness=".5" IsRendering="{Binding GridVisible}" IsHitTestVisible="False"/>
+                            <h:LineGeometryModel3D Geometry="{Binding Grid}" Color="#2E3A4B" Thickness=".5" IsRendering="{Binding GridVisible}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding TunnelAxisGeometry}" Color="#70D7E6" Thickness="2.5" DepthBias="-20" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding TunnelOtherBranchesGeometry}" Color="#8DA6B6" Thickness="1.5" DepthBias="-20" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding TunnelDraftGeometry}" Color="#F2A8E0" Thickness="3" DepthBias="-25" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
@@ -230,40 +313,40 @@
                             <h:LineGeometryModel3D Geometry="{Binding StructureOutline}" Color="#EFF9FF" Thickness="2" DepthBias="-20" IsRendering="{Binding StructureVisible}" IsHitTestVisible="False"/>
                             <h:PointGeometryModel3D Geometry="{Binding ObjectCandidateGeometry}" Color="White" Size="4,4" Figure="Ellipse" DepthBias="-30" IsRendering="{Binding ObjectCandidatesVisible}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding ObjectCandidateOutline}" Color="#FFF0A0" Thickness="2" DepthBias="-30" IsRendering="{Binding ObjectCandidatesVisible}" IsHitTestVisible="False"/>
-                            <h:LineGeometryModel3D Geometry="{Binding RoomOutline}" Color="#A1E3C5" Thickness="2" DepthBias="-25" IsRendering="{Binding RoomVisible}" IsHitTestVisible="False"/>
+                            <h:LineGeometryModel3D Geometry="{Binding RoomOutline}" Color="#90BCFF" Thickness="2" DepthBias="-25" IsRendering="{Binding RoomVisible}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding RoomGapOutline}" Color="#FFB46B" Thickness="4" DepthBias="-30" IsRendering="{Binding RoomVisible}" IsHitTestVisible="False"/>
                         </h:Viewport3DX>
 <Canvas   x:Name="SelectionCanvas" IsHitTestVisible="False" ClipToBounds="True" />
 
-<Border  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10,54,10,0" Padding="12,7" Background="#EE254535" CornerRadius="7" IsHitTestVisible="False" Visibility="{Binding IsScreenSelecting, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{Binding SelectionHint}" TextWrapping="Wrap" Foreground="#D0EDBD" /></Border>
+<Border  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="10,54,10,0" Padding="12,7" Background="{StaticResource ViewportOverlayBrush}" CornerRadius="7" IsHitTestVisible="False" Visibility="{Binding IsScreenSelecting, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{Binding SelectionHint}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" /></Border>
 
-<Border  VerticalAlignment="Bottom" Margin="14,0,14,51" Padding="14" Background="#F0253B31" BorderBrush="#789C72" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasEditPreview, Converter={StaticResource BoolVisibility}}"><StackPanel>
-                            <TextBlock Text="Предпросмотр изменения" FontWeight="SemiBold" Foreground="#D0EDBD" /><TextBlock Text="{Binding EditPreviewText}" TextWrapping="Wrap" Margin="0,6,0,10" />
+<Border  VerticalAlignment="Bottom" Margin="14,0,14,51" Padding="14" Background="{StaticResource ViewportOverlayBrush}" BorderBrush="{StaticResource SelectedBorderBrush}" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasEditPreview, Converter={StaticResource BoolVisibility}}"><StackPanel>
+                            <TextBlock Text="Предпросмотр изменения" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" /><TextBlock Text="{Binding EditPreviewText}" TextWrapping="Wrap" Margin="0,6,0,10" />
                             <StackPanel Orientation="Horizontal"><Button Content="Применить" Command="{Binding ApplyCleanPreviewCommand}" Style="{StaticResource Primary}" Margin="0,0,8,0" /><Button Content="Отменить · Esc" Command="{Binding CancelCleanPreviewCommand}" /></StackPanel>
                         </StackPanel></Border>
 
 <StackPanel  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14" Visibility="{Binding IsNavigating, Converter={StaticResource BoolVisibility}}" IsHitTestVisible="False">
-                            <Border Background="#EA14212B" CornerRadius="7" Padding="10,7"><StackPanel><TextBlock Text="{Binding NavigationTitle}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding NavigationSpeedText}" FontSize="11" Foreground="#BCD5AB" Margin="0,4,0,0" Visibility="{Binding IsFlying, Converter={StaticResource BoolVisibility}}" /></StackPanel></Border>
+                            <Border Background="{StaticResource ViewportOverlayBrush}" CornerRadius="9" Padding="10,7"><StackPanel><TextBlock Text="{Binding NavigationTitle}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding NavigationSpeedText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,0" Visibility="{Binding IsFlying, Converter={StaticResource BoolVisibility}}" /></StackPanel></Border>
                         </StackPanel>
 
 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Visibility="{Binding IsNavigating, Converter={StaticResource BoolVisibility}}">
-    <Button Command="{Binding ReturnOverviewCommand}" Content="Осмотреться · Esc" Background="#EF1C2C36"/>
-    <Button Command="{Binding HomeCommand}" Content="Весь объект · Home" Background="#EF1C2C36" Margin="0,7,0,0" ToolTip="Выйти из полёта и отдалить камеру, если потеряли сцену или оказались в стене"/>
+    <Button Command="{Binding ReturnOverviewCommand}" Content="Выйти в обзор · Esc" Background="{StaticResource ViewportOverlayBrush}"/>
+    <Button Command="{Binding HomeCommand}" Content="Весь объект · Home" Background="{StaticResource ViewportOverlayBrush}" Margin="0,7,0,0" ToolTip="Выйти из полёта и отдалить камеру, если потеряли сцену или оказались в стене"/>
 </StackPanel>
 
-<Border  HorizontalAlignment="Left" VerticalAlignment="Bottom" MaxWidth="360" Margin="12,0,12,42" Padding="10" CornerRadius="8" Background="#E61D323B" Visibility="{Binding IsPicking, Converter={StaticResource BoolVisibility}}"><DockPanel>
+<Border  HorizontalAlignment="Left" VerticalAlignment="Bottom" MaxWidth="360" Margin="12,0,12,42" Padding="10" CornerRadius="8" Background="{StaticResource ViewportOverlayBrush}" Visibility="{Binding IsPicking, Converter={StaticResource BoolVisibility}}"><DockPanel>
                             <Button DockPanel.Dock="Right" Command="{Binding EndInspectionCommand}" Content="Готово · Esc" Padding="9,6" />
-                            <StackPanel><TextBlock Text="{Binding InspectionHint}" TextWrapping="Wrap" /><TextBlock Text="{Binding PickedCoordinates}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" /><TextBlock Text="{Binding MeasurementText}" FontSize="11" Foreground="#A9E6F3" Margin="0,4,0,0" /></StackPanel>
+                            <StackPanel><TextBlock Text="{Binding InspectionHint}" TextWrapping="Wrap" /><TextBlock Text="{Binding PickedCoordinates}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" /><TextBlock Text="{Binding MeasurementText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="0,4,0,0" /></StackPanel>
                         </DockPanel></Border>
 
 <TextBlock  Text="+" FontSize="23" Foreground="#BFFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding MouseCaptured, Converter={StaticResource BoolVisibility}}" />
 
-<Border  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,92,12,0" Background="#EE15252E" CornerRadius="8" Padding="14,10" IsHitTestVisible="False" Visibility="{Binding WalkPromptVisible, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{Binding WalkPrompt}" TextWrapping="Wrap" TextAlignment="Center" /></Border>
+<Border  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,92,12,0" Background="{StaticResource ViewportOverlayBrush}" CornerRadius="8" Padding="14,10" IsHitTestVisible="False" Visibility="{Binding WalkPromptVisible, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{Binding WalkPrompt}" TextWrapping="Wrap" TextAlignment="Center" /></Border>
 
-<Button Command="{Binding ExploreCommand}" Content="{Binding ExploreText}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,50" Padding="13,7">
+<Button Command="{Binding ExploreCommand}" Content="{Binding ExploreText}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,62" Padding="13,7">
     <Button.Style>
-        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style TargetType="Button" BasedOn="{StaticResource Primary}">
             <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
                 <MultiDataTrigger>
@@ -280,11 +363,14 @@
     </Button.Style>
 </Button>
 
-<Border  VerticalAlignment="Bottom" Background="#E6101D27" Padding="12,8" IsHitTestVisible="False"><TextBlock Text="{Binding ControlsHint}" TextWrapping="Wrap" TextAlignment="Center" Foreground="#B9CCD9" FontSize="11" /></Border>
+<Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="12,0,12,10" Padding="12,6"
+        CornerRadius="8" Background="{StaticResource ViewportOverlayBrush}" IsHitTestVisible="False">
+    <TextBlock Text="{Binding ControlsHint}" TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+</Border>
 
-<StackPanel  HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisibility}}" IsHitTestVisible="False"><TextBlock Text="{Binding EmptyTitle}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" /><TextBlock Text="{Binding EmptyHint}" Foreground="#A1B7C7" Margin="0,9,0,0" TextWrapping="Wrap" TextAlignment="Center" /></StackPanel>
+<StackPanel  HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisibility}}" IsHitTestVisible="False"><TextBlock Text="{Binding EmptyTitle}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" /><TextBlock Text="{Binding EmptyHint}" Foreground="{StaticResource MutedBrush}" Margin="0,9,0,0" TextWrapping="Wrap" TextAlignment="Center" /></StackPanel>
 
-                        <Border x:Name="PeopleResultHost" Background="#0B131B" Visibility="{Binding IsPeoplePreviewVisible, Converter={StaticResource BoolVisibility}}" Padding="16">
+                        <Border x:Name="PeopleResultHost" Background="{StaticResource CanvasBrush}" Visibility="{Binding IsPeoplePreviewVisible, Converter={StaticResource BoolVisibility}}" Padding="16">
                             <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
@@ -295,10 +381,10 @@
                                         <ComboBox ItemsSource="{Binding PersonViews}" SelectedItem="{Binding SelectedPersonView}" DisplayMemberPath="Label" MinWidth="210" AutomationProperties.Name="Ракурс результата ИИ" Margin="0,0,10,6"/>
                                     </WrapPanel>
                                 </StackPanel>
-                                <Border Grid.Row="1" Background="#111E28" CornerRadius="8" ClipToBounds="True">
+                                <Border Grid.Row="1" Background="{StaticResource ChromeBrush}" CornerRadius="8" ClipToBounds="True">
                                     <Grid>
                                         <Image x:Name="PeopleResultImage" Source="{Binding PersonPreview}" Stretch="Uniform" MouseLeftButtonDown="PeopleResult_Click" Cursor="Hand" AutomationProperties.Name="Результат распознавания людей"/>
-                                        <Border VerticalAlignment="Top" HorizontalAlignment="Center" Margin="12" Padding="12,8" CornerRadius="6" Background="#E615252F" IsHitTestVisible="False" Visibility="{Binding PeopleViewIsEmpty, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Кандидатов в этом ракурсе не найдено" TextWrapping="Wrap" TextAlignment="Center"/></Border>
+                                        <Border VerticalAlignment="Top" HorizontalAlignment="Center" Margin="12" Padding="12,8" CornerRadius="6" Background="{StaticResource ViewportOverlayBrush}" IsHitTestVisible="False" Visibility="{Binding PeopleViewIsEmpty, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Кандидатов в этом ракурсе не найдено" TextWrapping="Wrap" TextAlignment="Center"/></Border>
                                     </Grid>
                                 </Border>
                                 <StackPanel Grid.Row="2" Margin="0,12,0,0">
@@ -317,79 +403,169 @@
                     <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Visibility="{Binding IsSplitView, Converter={StaticResource BoolVisibility}}"/>
                     <Border Grid.Column="2" Style="{StaticResource Panel}" ClipToBounds="True" Visibility="{Binding ShowPlanWorkspace, Converter={StaticResource BoolVisibility}}"><views:PlanWorkspace/></Border>
                 </Grid>
-                <Border Grid.Row="1" Background="#13212A" CornerRadius="8" Margin="0,8,0,0" Padding="12,8" Visibility="{Binding IsSimulation, Converter={StaticResource BoolVisibility}}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,8,0,0" Padding="12,8" Visibility="{Binding IsSimulation, Converter={StaticResource BoolVisibility}}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal"><Button Click="Start_Click" Content="Запись" IsEnabled="{Binding CanStart}" Style="{StaticResource Primary}" Padding="12,7" ToolTip="Начать / продолжить запись · нужен администратор"/><Button Content="Пауза" Command="{Binding PauseCommand}" Padding="10,7" Margin="6,0"/><Button Content="Стоп" Command="{Binding StopCommand}" Padding="10,7"/></StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0"><TextBlock Text="{Binding TimelineText}" Style="{StaticResource Muted}"/><Slider Maximum="{Binding CapturedFrameCount}" Value="{Binding PlaybackFrame}" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" IsEnabled="{Binding CanInteract}" Height="24" AutomationProperties.Name="Временная шкала"/></StackPanel>
-                    <StackPanel Grid.Column="2" Orientation="Horizontal"><Button Content="К последнему" Command="{Binding LatestCommand}" Style="{StaticResource Ghost}" Padding="8,6"/><Button Content="×" Command="{Binding ClearCommand}" Style="{StaticResource Danger}" Padding="10,6" ToolTip="Очистить карту"/></StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal"><Button Content="К концу" Command="{Binding LatestCommand}" Style="{StaticResource Ghost}" Padding="8,6" ToolTip="К последнему кадру"/><Button Content="Очистить" Command="{Binding ClearCommand}" Style="{StaticResource Danger}" Padding="10,6" ToolTip="Очистить карту"/></StackPanel>
                 </Grid></Border>
             </Grid>
-            <Border Grid.Row="1" x:Name="RightPanel" Grid.Column="2" Panel.ZIndex="21" Visibility="Collapsed" Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0"><Grid><Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/></Grid.RowDefinitions>
+            <Border Grid.Row="1" x:Name="RightPanel" Grid.Column="2" Panel.ZIndex="21" Visibility="Collapsed" Style="{StaticResource WorkspaceDock}"><Grid><Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition/></Grid.RowDefinitions>
                 <DockPanel Margin="16,0,10,0"><Button DockPanel.Dock="Right" Click="CloseInspector_Click" Content="×" Style="{StaticResource Ghost}" Padding="8,4" ToolTip="Закрыть свойства" AutomationProperties.Name="Закрыть свойства"/><TextBlock Text="{Binding InspectorTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
                 <views:ContextInspectorPanel Grid.Row="1"/>
             </Grid></Border>
         </Grid>
         <Border Grid.Row="1" Background="{StaticResource CanvasBrush}" Visibility="{Binding IsWelcomeVisible, Converter={StaticResource BoolVisibility}}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel MaxWidth="1060" Margin="42,40" VerticalAlignment="Center">
-                    <Border CornerRadius="14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#141C20"/><GradientStop Color="#152720" Offset="1"/></LinearGradientBrush>
-                        </Border.Background>
-                        <Grid ClipToBounds="True">
-                            <Viewbox Width="520" HorizontalAlignment="Right" Margin="0,-28,-48,-24" IsHitTestVisible="False" Opacity=".74">
-                                <Canvas Width="520" Height="340">
-                                    <Path Stroke="#2C4C41" StrokeThickness="1" Data="M-20,245 C53,244 73,213 83,154 C103,38 180,4 275,7 C363,10 373,74 426,66 C469,59 497,33 542,41 M-16,266 C68,268 97,232 108,164 C123,72 189,27 273,32 C351,37 370,100 428,92 C474,86 510,54 545,60 M-8,286 C84,293 121,252 133,178 C144,101 199,50 270,57 C339,63 368,126 431,117 C474,111 511,79 550,84 M0,308 C104,320 147,269 157,193 C166,127 214,74 269,83 C328,92 366,150 434,142 C476,137 514,105 551,110 M17,331 C123,344 168,293 183,211 C192,156 222,99 268,107 C319,116 365,176 439,166 C481,159 515,132 553,134"/>
-                                    <Path Stroke="#507F6F" StrokeThickness="1.4" Data="M62,357 C161,357 199,306 210,226 C218,176 234,127 268,132 C311,139 362,198 443,192 C480,189 522,157 557,160 M100,374 C192,356 224,309 237,247 C247,198 247,152 270,157 C311,165 356,222 447,217 C489,215 527,182 555,188 M145,392 C220,366 257,316 263,264 C269,217 260,176 273,181 C309,195 359,250 453,243 C488,240 526,209 555,213"/>
-                                    <Path Stroke="#A1E3C5" StrokeThickness="1.3" StrokeDashArray="3 5" Data="M180,329 C224,307 246,270 256,229 C271,175 300,169 338,192 C387,223 437,242 509,207"/>
-                                    <Ellipse Width="8" Height="8" Canvas.Left="252" Canvas.Top="225" Fill="#A1E3C5"/>
-                                    <Ellipse Width="6" Height="6" Canvas.Left="434" Canvas.Top="222" Fill="#A1E3C5"/>
-                                </Canvas>
-                            </Viewbox>
-                            <StackPanel Margin="36,30,0,32" HorizontalAlignment="Left" MaxWidth="520">
-                                <TextBlock Text="РАБОЧЕЕ ПРОСТРАНСТВО  /  3D" Style="{StaticResource Label}" Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock Text="От скана к модели" FontSize="44" FontWeight="SemiBold" Margin="0,10,0,8"/>
-                                <TextBlock Text="Просматривайте сканы, измеряйте пространство&#x0a;и стройте планы помещений и сечения тоннелей." Foreground="#B7C8CA" FontSize="16" LineHeight="24" TextWrapping="Wrap"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-                                    <Button Content="Импортировать скан" Click="Import_Click" IsEnabled="{Binding CanInteract}" Style="{StaticResource Primary}" Margin="0,0,10,0" Padding="15,9" ToolTip="GLB, PLY, ASC, XYZ и TXT"/>
-                                    <Button Content="Открыть проект" Click="Open_Click" IsEnabled="{Binding CanInteract}" Padding="15,9"/>
-                                </StackPanel>
-                                <Button Content="Вернуться к проекту →" Command="{Binding ContinueWorkspaceCommand}" Visibility="{Binding HasWorkspace, Converter={StaticResource BoolVisibility}}" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="0,4"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    <Border Style="{StaticResource InsetCard}" Margin="0,18,0,0" Visibility="{Binding HasRecovery, Converter={StaticResource BoolVisibility}}"><DockPanel><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="Восстановить" Command="{Binding RestoreRecoveryCommand}" Style="{StaticResource Primary}"/><Button Content="Удалить копию" Command="{Binding DismissRecoveryCommand}" Style="{StaticResource Danger}" Margin="8,0,0,0"/></StackPanel><TextBlock Text="Найдена копия восстановления" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel></Border>
-                    <Grid Margin="0,28,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Учебные пространства" Style="{StaticResource Section}" Margin="0,0,0,12"/>
-                            <UniformGrid Columns="3">
-                                <Button Click="Demo_Click" IsEnabled="{Binding CanInteract}" Style="{StaticResource WelcomeAction}" Margin="0,0,8,0"><StackPanel><TextBlock Text="Пещера" FontWeight="SemiBold"/><TextBlock Text="Симуляция LiDAR" Style="{StaticResource Muted}" Margin="0,5,0,0"/></StackPanel></Button>
-                                <Button Command="{Binding LoadCollegeBuildingCommand}" Style="{StaticResource WelcomeAction}" Margin="0,0,8,0"><StackPanel><TextBlock Text="Корпус" FontWeight="SemiBold"/><TextBlock Text="Три этажа" Style="{StaticResource Muted}" Margin="0,5,0,0"/></StackPanel></Button>
-                                <Button Command="{Binding LoadTunnelDemoCommand}" Style="{StaticResource WelcomeAction}"><StackPanel><TextBlock Text="Тоннель" FontWeight="SemiBold"/><TextBlock Text="Ось и сечения" Style="{StaticResource Muted}" Margin="0,5,0,0"/></StackPanel></Button>
-                            </UniformGrid>
+                <StackPanel MaxWidth="1060" Margin="36,44,36,42" VerticalAlignment="Center">
+                    <DockPanel Margin="0,0,0,22">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Вернуться к проекту" Command="{Binding ContinueWorkspaceCommand}" Style="{StaticResource Ghost}"
+                                    Visibility="{Binding HasWorkspace, Converter={StaticResource BoolVisibility}}" Margin="0,0,8,0"/>
+                            <Button Content="Открыть проект…" Click="Open_Click" IsEnabled="{Binding CanInteract}" ToolTip="Открыть файл проекта · Ctrl+O"/>
                         </StackPanel>
+                        <TextBlock Text="Проекты" FontSize="35" FontWeight="SemiBold"/>
+                    </DockPanel>
+
+                    <Border Style="{StaticResource InsetCard}" Margin="0,0,0,20" Visibility="{Binding HasRecovery, Converter={StaticResource BoolVisibility}}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="Восстановить" Command="{Binding RestoreRecoveryCommand}" Style="{StaticResource Primary}"/>
+                                <Button Content="Удалить копию" Command="{Binding DismissRecoveryCommand}" Style="{StaticResource Danger}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="Найдена копия восстановления" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="3*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Border x:Name="ImportDropZone" Padding="22,20" AllowDrop="True" PreviewDragOver="Welcome_DragOver"
+                                    PreviewDragLeave="Welcome_DragLeave" PreviewDrop="Welcome_Drop">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                        <Style.Triggers>
+                                            <Trigger Property="Tag" Value="DragOver">
+                                                <Setter Property="Background" Value="{StaticResource SelectedBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="Импорт 3D-скана" FontSize="20" FontWeight="SemiBold"/>
+                                    <TextBlock Margin="0,7,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                                <Setter Property="Text" Value="Перетащите сюда скан или сохранённый проект."/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, ElementName=ImportDropZone}" Value="DragOver">
+                                                        <Setter Property="Text" Value="Отпустите файл, чтобы открыть."/>
+                                                        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Content="Выбрать скан…" Click="Import_Click" IsEnabled="{Binding CanInteract}" Style="{StaticResource Primary}"
+                                            Padding="15,9" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+                                    <TextBlock Text="PLY, GLB, ASC, XYZ, TXT" Style="{StaticResource Muted}" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Margin="0,24,0,0">
+                                <TextBlock Text="Недавние проекты" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding RecentSessions}">
+                                    <ItemsControl.Style>
+                                        <Style TargetType="ItemsControl">
+                                            <Style.Triggers>
+                                                <Trigger Property="HasItems" Value="False">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ItemsControl">
+                                                                <TextBlock Text="Недавних проектов пока нет." Style="{StaticResource Muted}"/>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ItemsControl.Style>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" ToolTip="{Binding Path}" Style="{StaticResource WelcomeAction}" Padding="0,5">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource MutedBrush}" FontSize="17" Margin="14,0,10,0"/>
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Недавние проекты" Style="{StaticResource Section}" Margin="0,0,0,12"/>
-                            <ItemsControl ItemsSource="{Binding RecentSessions}">
-                                <ItemsControl.Style><Style TargetType="ItemsControl"><Style.Triggers><Trigger Property="HasItems" Value="False"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ItemsControl"><TextBlock Text="Здесь появятся открытые проекты." Style="{StaticResource Muted}" Margin="0,10,0,0"/></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style></ItemsControl.Style>
-                                <ItemsControl.ItemTemplate><DataTemplate><Button Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" ToolTip="{Binding Path}" HorizontalContentAlignment="Left" Style="{StaticResource Ghost}" Padding="0,5" Margin="0,0,0,2"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></Button></DataTemplate></ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <TextBlock Text="Демо-сцены" Style="{StaticResource Section}"/>
+                            <TextBlock Text="Можно открыть в гостевом режиме." Style="{StaticResource Muted}" Margin="0,5,0,10"/>
+                            <Border Style="{StaticResource Divider}" Margin="0,0,0,3"/>
+                            <Button Click="Demo_Click" IsEnabled="{Binding CanInteract}" Style="{StaticResource WelcomeAction}" AutomationProperties.Name="Пещера">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource AccentBrush}" FontSize="20" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Пещера" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Виртуальное сканирование" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" Margin="0,3"/>
+                            <Button Command="{Binding LoadCollegeBuildingCommand}" Style="{StaticResource WelcomeAction}" AutomationProperties.Name="Учебный корпус">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource AccentBrush}" FontSize="20" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Учебный корпус" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Три этажа и план помещений" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" Margin="0,3"/>
+                            <Button Command="{Binding LoadTunnelDemoCommand}" Style="{StaticResource WelcomeAction}" AutomationProperties.Name="Тоннель">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource AccentBrush}" FontSize="20" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Тоннель" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Профиль и поперечные сечения" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Border Style="{StaticResource Divider}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
             </ScrollViewer>
         </Border>
-        <Border Grid.Row="1" Panel.ZIndex="29" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="620" Margin="20" Padding="14" CornerRadius="8" Background="#29382E" BorderBrush="#789C72" BorderThickness="1">
+        <Border Grid.Row="1" Panel.ZIndex="29" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="620" Margin="20" Padding="14" CornerRadius="8" Background="{StaticResource WarningSurfaceBrush}" BorderBrush="{StaticResource WarningBorderBrush}" BorderThickness="1">
             <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding HasRecovery}" Value="True"/><Condition Binding="{Binding IsWorkspaceVisible}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
             <StackPanel><TextBlock Text="Осталась копия предыдущего сеанса" FontWeight="SemiBold"/><TextBlock Text="Восстановите работу или удалите копию, чтобы продолжить редактирование." Style="{StaticResource Muted}" Margin="0,7,0,10"/><StackPanel Orientation="Horizontal"><Button Content="Восстановить" Command="{Binding RestoreRecoveryCommand}"/><Button Content="Удалить копию" Command="{Binding DismissRecoveryCommand}" Style="{StaticResource Danger}" Margin="8,0,0,0"/></StackPanel></StackPanel>
         </Border>
         <Border Grid.Row="1" Panel.ZIndex="30" HorizontalAlignment="Right" Width="360" Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolVisibility}}"><Grid Margin="18"><Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions><DockPanel><Button DockPanel.Dock="Right" Content="×" Command="{Binding ToggleSettingsCommand}" Style="{StaticResource Ghost}" Padding="8,0" AutomationProperties.Name="Закрыть настройки"/><TextBlock Text="Настройки просмотра" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel><views:ViewSettingsPanel Grid.Row="1"/></Grid></Border>
-        <Border Grid.Row="1" Panel.ZIndex="35" Background="#0B131B"
+        <Border Grid.Row="1" Panel.ZIndex="35" Background="{StaticResource CanvasBrush}"
                 Visibility="{Binding IsTrainingPanelOpen, Converter={StaticResource BoolVisibility}}">
             <views:PersonTrainingPanel IsEnabled="{Binding CanInteract}"/>
         </Border>
-        <Border Grid.Row="1" Panel.ZIndex="40" Background="#E60D1519" Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="320"><TextBlock Text="{Binding Status}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,18"/><ProgressBar Value="{Binding BusyProgress, Mode=OneWay}" IsIndeterminate="{Binding BusyIsIndeterminate}"/><Button Content="Отменить · Esc" Command="{Binding CancelOperationCommand}" Margin="0,18,0,0"/></StackPanel></Border>
-        <Border Grid.Row="1" Panel.ZIndex="41" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="680" Margin="24" Padding="14" Background="#322526" BorderBrush="#97665C" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasNotification, Converter={StaticResource BoolVisibility}}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding DismissNotificationCommand}" Content="×" Style="{StaticResource Ghost}" Padding="8,0" AutomationProperties.Name="Закрыть уведомление"/><TextBlock Text="{Binding Notification}" Foreground="#F4C8BA" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
-        <Border Grid.Row="2" Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"><DockPanel Margin="14,0"><TextBlock DockPanel.Dock="Right" Text="{Binding AccessLabel}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/><TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Style="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+        <Border Grid.Row="1" Panel.ZIndex="40" Background="#E6101319" Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="320"><TextBlock Text="{Binding Status}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,18"/><ProgressBar Value="{Binding BusyProgress, Mode=OneWay}" IsIndeterminate="{Binding BusyIsIndeterminate}"/><Button Content="Отменить · Esc" Command="{Binding CancelOperationCommand}" Margin="0,18,0,0"/></StackPanel></Border>
+        <Border Grid.Row="1" Panel.ZIndex="41" VerticalAlignment="Bottom" HorizontalAlignment="Center" MaxWidth="680" Margin="24" Padding="14" Background="{StaticResource WarningSurfaceBrush}" BorderBrush="{StaticResource WarningBorderBrush}" BorderThickness="1" CornerRadius="8" Visibility="{Binding HasNotification, Converter={StaticResource BoolVisibility}}"><DockPanel><Button DockPanel.Dock="Right" Command="{Binding DismissNotificationCommand}" Content="×" Style="{StaticResource Ghost}" Padding="8,0" AutomationProperties.Name="Закрыть уведомление"/><TextBlock Text="{Binding Notification}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
+        <Border Grid.Row="2" Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="14,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding AccessLabel}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding SceneSummary}" ToolTip="{Binding SceneSummary}" Style="{StaticResource Muted}"
+                           Visibility="{Binding IsWorkspaceVisible, Converter={StaticResource BoolVisibility}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="400" Margin="18,0,0,0"/>
+                <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Style="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
     </Grid></Border>
 </Window>

@@ -3,21 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="{DynamicResource TextBrush}">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
     <StackPanel>
-        <TextBlock Text="Поиск людей" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,6"/>
         <TextBlock Text="{Binding PeopleAvailabilityHint}" Style="{StaticResource Muted}" Margin="0,0,0,14"/>
         <Button Content="Найти людей" Command="{Binding FindPeopleCommand}" Style="{StaticResource Primary}"/>
-        <Button Content="Проверить только текущий вид" Command="{Binding DetectPeopleCommand}" Style="{StaticResource Ghost}" Margin="0,6,0,0"/>
+        <Button Content="Проверить текущий ракурс" Command="{Binding DetectPeopleCommand}" Style="{StaticResource Ghost}" Margin="0,4,0,0"/>
         <StackPanel Visibility="{Binding HasPeopleDetection, Converter={StaticResource BoolVisibility}}">
-            <Border Background="#14232D" CornerRadius="8" Padding="12" Margin="0,16,0,12"><StackPanel>
+            <Border Style="{StaticResource InsetCard}" Margin="0,14,0,12"><StackPanel>
                 <TextBlock Text="{Binding PeopleSummary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding PeopleRunMode}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
             </StackPanel></Border>
+            <Button Content="Открыть результаты" Command="{Binding ShowPeoplePreviewCommand}" Margin="0,0,0,10"/>
             <StackPanel Visibility="{Binding HasPeopleThresholdComparison, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,10">
                 <TextBlock Text="Порог просмотра" Style="{StaticResource Label}" Margin="0,0,0,5"/>
                 <ComboBox ItemsSource="{Binding PeopleComparisonThresholds}" SelectedItem="{Binding SelectedPeopleComparisonThreshold}" DisplayMemberPath="Label" AutomationProperties.Name="Порог сравнения рамок"/>
                 <TextBlock Text="Голубым выделены новые рамки относительно 30%. Проверенные рамки сохраняют цвет отметки." Style="{StaticResource Muted}" Margin="0,6,0,0"/>
             </StackPanel>
-            <Button Content="Открыть результат крупно" Command="{Binding ShowPeoplePreviewCommand}" Margin="0,0,0,10"/>
+            <TextBlock Text="Ракурс" Style="{StaticResource Label}" Margin="0,0,0,5"/>
             <ComboBox ItemsSource="{Binding PersonViews}" SelectedItem="{Binding SelectedPersonView}" DisplayMemberPath="Label" AutomationProperties.Name="Ракурс проверки людей" Margin="0,0,0,10"/>
             <TextBlock Text="Кандидатов в этом ракурсе не найдено." Style="{StaticResource Muted}" Visibility="{Binding PeopleViewIsEmpty, Converter={StaticResource BoolVisibility}}" Margin="0,2,0,10"/>
             <ListBox ItemsSource="{Binding CurrentPersonFindings}" SelectedItem="{Binding SelectedPerson}" MaxHeight="240" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Кандидаты людей">
@@ -41,7 +41,7 @@
                     Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}"/>
             <TextBlock Text="«Это человек» и «Ошибка» добавляют пример. Повторная отметка его заменяет. «Сбросить проверку» удаляет пример из набора для будущих запусков обучения." Style="{StaticResource Muted}" Margin="0,8,0,0"/>
         </StackPanel></Expander>
-        <Expander Header="Параметры и ограничения" Margin="0,18,0,0"><StackPanel Margin="0,10,0,0">
+        <Expander Header="Расширенный поиск" Margin="0,8,0,0"><StackPanel Margin="0,10,0,0">
             <Button Content="Поиск с крупными ракурсами" Command="{Binding FindPeopleInDetailCommand}" Margin="0,0,0,6"
                     Visibility="{Binding IsRoomMode, Converter={StaticResource BoolVisibility}}"
                     ToolTip="Дополняет обзор помещения более крупными изображениями. Всего до 16 ракурсов."/>
