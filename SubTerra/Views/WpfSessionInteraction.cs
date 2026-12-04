@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using SubTerra.Services;
+using static SubTerra.Localization.InterfaceLanguage;
 
 namespace SubTerra.Views;
 
@@ -14,7 +15,7 @@ public sealed class WpfSessionInteraction(Func<Window> owner) : ISessionInteract
     }
     public Task<string?> ChooseSavePathAsync()
     {
-        var dialog = new SaveFileDialog { Title = "Сохранить сеанс", Filter = "Сеанс Subterra (*.subterra)|*.subterra",
+        var dialog = new SaveFileDialog { Title = Translate("Сохранить сеанс"), Filter = Translate("Сеанс Subterra (*.subterra)") + "|*.subterra",
             DefaultExt = ".subterra", FileName = $"Subterra_{DateTime.Now:yyyy-MM-dd_HH-mm}" };
         return Task.FromResult(dialog.ShowDialog(owner()) == true ? dialog.FileName : null);
     }

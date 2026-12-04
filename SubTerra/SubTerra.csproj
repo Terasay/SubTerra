@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\SubTerra.ico" />
+    <EmbeddedResource Include="Localization\UiText.tsv" />
     <Content Include="Assets\Models\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\SceneAi\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="HelixToolkit.Wpf.SharpDX" Version="3.1.2" />

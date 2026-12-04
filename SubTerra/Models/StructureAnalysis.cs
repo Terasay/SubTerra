@@ -9,8 +9,11 @@ public readonly record struct StructureSample(SourcePointReference Source, Vecto
 
 public sealed record StructureSurface(int Id, StructureSurfaceKind Kind, Vector3 Normal, double Offset,
     Vector3 Center, Vector3[] Boundary, double AreaSquareMeters, double RmsMeters, StructureSample[] Samples,
-    StructureReviewState Review = StructureReviewState.Proposed, StructureSurfaceKind? SuggestedKind = null, double? NeuralScore = null)
+    StructureReviewState Review = StructureReviewState.Proposed, StructureSurfaceKind? SuggestedKind = null, double? NeuralScore = null,
+    bool IsDraftSupport = false)
 {
+    public double HeightAt(double x, double y) => -(Offset + Normal.X * x + Normal.Y * y) / Normal.Z;
+
     public string KindText => Kind switch
     {
         StructureSurfaceKind.Floor => "Пол", StructureSurfaceKind.Ceiling => "Потолок",
@@ -19,6 +22,7 @@ public sealed record StructureSurface(int Id, StructureSurfaceKind Kind, Vector3
     public string Title => $"{Id:00} · {KindText}";
     public string ReviewText => Review switch
     {
+        StructureReviewState.Confirmed when IsDraftSupport => "Опора черновика · проверьте на скане",
         StructureReviewState.Confirmed => "Подтверждено оператором",
         StructureReviewState.Rejected => "Отклонено · скрыто", _ => "Кандидат · требует проверки"
     };

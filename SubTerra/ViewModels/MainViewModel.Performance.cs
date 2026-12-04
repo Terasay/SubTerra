@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Windows;
 
 namespace SubTerra.ViewModels;
 
@@ -12,6 +13,8 @@ public sealed partial class MainViewModel
     public bool SsaoEnabled => IsCave && (!AdaptiveQuality || !IsCameraMoving);
     public string FrameRateText { get => _frameRateText; private set => Set(ref _frameRateText, value); }
     public string QualityStateText => IsCameraMoving ? "Движение · плотность точек сохранена" : "Плотность по выбранному лимиту";
+    public Size PointSpriteSize => AdaptiveQuality && IsCameraMoving && IsImported && RenderedPointCount >= 300_000
+        ? new Size(1.6, 1.6) : new Size(2, 2);
     private int EffectivePointLimit => PointQuality.PointLimit;
 
     public void NotifyCameraInteraction()
@@ -27,12 +30,22 @@ public sealed partial class MainViewModel
         if (!_isCameraMoving || Stopwatch.GetElapsedTime(_lastCameraInteraction).TotalMilliseconds < 250) return;
         _isCameraMoving = false;
         RefreshAdaptiveQuality();
+        UpdateDistantMesh();
     }
     private void RefreshAdaptiveQuality()
     {
         Raise(nameof(IsCameraMoving)); Raise(nameof(QualityStateText)); Raise(nameof(SsaoEnabled)); Raise(nameof(ShadowsVisible));
-        // Motion only changes lighting effects. Reuse the point buffers, including millions of points.
-        if (IsImported && IsSurface) RefreshGeometry();
+        Raise(nameof(PointSpriteSize));
+    }
+
+    private void UpdateDistantMesh()
+    {
+        if (!IsImported || !IsSurface || TexturedMeshParts.Count > 0 || IsTunnelSurfaceView || IsIndoorSurfaceView ||
+            _viewFrames == 0 || _importedGeometry is not { } geometry) return;
+        var mesh = geometry.Mesh(IsHeight, CoarseMesh);
+        if (ReferenceEquals(Surface, mesh)) return;
+        Surface = mesh;
+        Raise(nameof(MeshPreviewText));
     }
     public void UpdateFrameTiming((double Fps, double FrameMilliseconds)? timing) => FrameRateText = timing is { } value
         ? $"{value.Fps:F0} FPS · кадр {value.FrameMilliseconds:F1} мс" : "Кадры: покой";

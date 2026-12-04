@@ -7,7 +7,7 @@ public enum SceneClass
 {
     Unknown, Wall, Floor, Cabinet, Bed, Chair, Sofa, Table, Door, Window, Bookshelf,
     Picture, Counter, Desk, Curtain, Refrigerator, ShowerCurtain, Toilet, Sink, Bathtub,
-    OtherFurniture, Ceiling, Person
+    OtherFurniture, Ceiling, Person, Monitor, Board
 }
 
 public sealed record ScenePoint(SourcePointReference Source, SceneClass SuggestedClass, float Score, int RegionId);
@@ -25,9 +25,9 @@ public sealed record SceneRegion(int Id, SceneClass SuggestedClass, int PointCou
         SceneClass.Desk => "Рабочий стол", SceneClass.Curtain => "Занавеска", SceneClass.Refrigerator => "Холодильник",
         SceneClass.ShowerCurtain => "Шторка душа", SceneClass.Toilet => "Унитаз", SceneClass.Sink => "Раковина",
         SceneClass.Bathtub => "Ванна", SceneClass.OtherFurniture => "Другая мебель", SceneClass.Ceiling => "Потолок",
-        SceneClass.Person => "Человек", _ => "Не определено"
+        SceneClass.Person => "Человек", SceneClass.Monitor => "Экран", SceneClass.Board => "Доска", _ => "Не определено"
     };
 }
 
 public sealed record SceneUnderstandingDocument(int Version, string Model, DateTimeOffset CreatedAt,
-    StructureInputStamp[] Inputs, string ColorsHash, ScenePoint[] Points, SceneRegion[] Regions, bool IsStale = false);
+    StructureInputStamp[] Inputs, string ColorsHash, ScenePoint[] Points, SceneRegion[] Regions, bool IsStale = false, bool IsManual = false);

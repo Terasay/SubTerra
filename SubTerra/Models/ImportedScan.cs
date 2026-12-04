@@ -73,7 +73,8 @@ public sealed record MeshAppearance(Vector2[] TextureCoordinates, Vector3[] Norm
 
 public sealed class ImportedScan
 {
-    public const int MaximumPoints = 5_000_000;
+    // Import and project evaluation still need contiguous in-memory buffers.
+    public const int MaximumPoints = 20_000_000;
     public const int MaximumTriangles = 5_000_000;
     public required ImportMetadata Metadata { get; init; }
     public required ScanPoint[] Points { get; init; }

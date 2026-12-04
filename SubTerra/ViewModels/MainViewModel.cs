@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media.Media3D;
 using HelixToolkit.SharpDX;
 using HelixToolkit.Wpf.SharpDX;
+using SubTerra.Localization;
 using SubTerra.Models;
 using SubTerra.Navigation;
 using SubTerra.Rendering;
@@ -150,7 +151,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
     public int RenderedPointCount => IsPoints ? Cloud?.Positions?.Count ?? 0 : CloudOnly?.Positions?.Count ?? 0;
-    public string CloudDisplayText => $"На экране {RenderedPointCount:N0} из {(_viewFrames > 0 ? _pointOffsets[_viewFrames - 1] : 0):N0} точек";
+    public string CloudDisplayText => InterfaceLanguage.Format("На экране {0:N0} из {1:N0} точек",
+        RenderedPointCount, _viewFrames > 0 ? _pointOffsets[_viewFrames - 1] : 0);
     public double GeometryMilliseconds => _geometryMilliseconds;
     public double GenerationMilliseconds => _generationMilliseconds;
     public string PerformanceText => $"Подготовка 3D: {_geometryMilliseconds:F1} мс · Память: {_privateMemoryBytes / 1048576d:F0} МБ";
@@ -220,7 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public System.Windows.Media.Color WalkAmbientColor => IsImported ? System.Windows.Media.Color.FromRgb(112, 119, 131) : System.Windows.Media.Color.FromRgb(36, 44, 56);
     public float FlightSpeedScale => IsImported ? Math.Clamp((_importedBounds.Maximum - _importedBounds.Minimum).Length() / 10, .001f, 1) : 1;
     public float EffectiveFlightSpeed => _flightSpeed * FlightSpeedScale;
-    public string NavigationSpeedText => $"{EffectiveFlightSpeed:F3} м/с · колесо меняет скорость";
+    public string NavigationSpeedText => InterfaceLanguage.Format("{0:F3} м/с · колесо меняет скорость", EffectiveFlightSpeed);
     public bool GridVisible => ShowGrid && !IsWalking;
     public bool RouteVisible => IsSimulation && ShowRoute && !IsWalking;
     public bool MarkersVisible => IsSimulation && ShowMarkers && !IsWalking;
@@ -392,8 +394,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public int CapturedFrameCount => Math.Max(0, _capturedFrames);
     public double PlaybackFrame { get => _viewFrames; set => Seek((int)Math.Round(value)); }
     public bool IsReviewing => _viewFrames < _capturedFrames;
-    public string TimelineText => $"Кадр {_viewFrames} / {CapturedFrameCount} · {FormatDuration(_viewFrames)}";
-    public string RecordingText => IsImported ? ImportDetails : $"В сеансе {(_capturedFrames > 0 ? _pointOffsets[_capturedFrames - 1] : 0):N0} точек · {FormatDuration(CapturedFrameCount)}";
+    public string TimelineText => InterfaceLanguage.Format("Кадр {0} / {1} · {2}", _viewFrames, CapturedFrameCount, FormatDuration(_viewFrames));
+    public string RecordingText => IsImported ? ImportDetails : InterfaceLanguage.Format("В сеансе {0:N0} точек · {1}",
+        _capturedFrames > 0 ? _pointOffsets[_capturedFrames - 1] : 0, FormatDuration(CapturedFrameCount));
     public string ViewStateText => IsReviewing ? "Просмотр истории" : IsRunning ? "Текущий кадр" : "Последний кадр";
     private string FormatDuration(int count) => TimeSpan.FromMilliseconds(count *
         (double)(_dataset?.Session.Settings.FrameIntervalMilliseconds ?? FrameIntervalMilliseconds)).ToString(@"mm\:ss\.f");
@@ -843,7 +846,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(ControlsHint)); Raise(nameof(WalkPromptVisible));
         Raise(nameof(CanRepositionScanner)); Raise(nameof(ScannerControlHint));
     }
-    public void UpdateWalkPosition(ICameraNavigator navigator)
+    public void UpdateWalkPosition(ICameraNavigator navigator, bool updateStatus = true)
     {
         var p = navigator.Position; var d = navigator.Forward;
         Camera.Position = new(p.X, p.Y, p.Z);
@@ -856,6 +859,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             LampCamera.Position = new(lamp.X, lamp.Y, lamp.Z);
             LampCamera.LookDirection = new(d.X, d.Y, d.Z);
         }
+        if (!updateStatus) return;
         if (navigator is FlyNavigator flight)
         {
             if (Math.Abs(EffectiveFlightSpeed - flight.Speed) > .000001f) FlightSpeed = flight.Speed / FlightSpeedScale;

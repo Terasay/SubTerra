@@ -52,7 +52,12 @@ public sealed partial class MainViewModel
     public bool CanRedoProject => CanManageProject && _projectHistory.RedoChange is not null;
     public string UndoProjectText => _projectHistory.UndoChange is { } c ? "Отменить: " + c.Description : "Отменить действие";
     public string RedoProjectText => _projectHistory.RedoChange is { } c ? "Повторить: " + c.Description : "Повторить действие";
-    public string ProjectSummary => _scanProject is null ? "" : $"Объектов: {_scanProject.Objects.Length} · видимых: {_scanProject.Objects.Count(o => o.IsVisible)}";
+    public string ProjectSummary => _scanProject is null ? "" : Localization.InterfaceLanguage.Format("Объектов: {0} · видимых: {1}",
+        _scanProject.Objects.Length, _scanProject.Objects.Count(o => o.IsVisible));
+    public bool HasLargeProject => _scanProject?.SourcePointCount > ScanProject.PointWarningThreshold;
+    public string LargeProjectWarning => HasLargeProject
+        ? $"В проекте {_scanProject!.SourcePointCount:N0} исходных точек. Загрузка и обработка могут занять больше времени. Плотность просмотра можно снизить в настройках."
+        : "";
     public string EditPreviewText => _previewDescription;
     public string ObjectName { get => _objectName; set => Set(ref _objectName, value); }
     public double ObjectX { get => _objectX; set => Set(ref _objectX, value); }
@@ -203,7 +208,9 @@ public sealed partial class MainViewModel
         if (project.Structure is { } structure) project = project with { Structure = StructureProvenance.Refresh(structure, project) };
         if (project.Tunnel is { } tunnel) project = project with { Tunnel = TunnelAnalyzer.Refresh(tunnel, project) };
         var sameView = ReferenceEquals(_projectView, view);
+        var previousWarning = LargeProjectWarning;
         _scanProject = project; _projectView = view;
+        if (previousWarning.Length > 0 && Notification == previousWarning) Notification = LargeProjectWarning;
         SyncTunnelState();
         _dataset = new(null, project.ToSession(UserAnnotations.ToArray()));
         if (sameView)

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using SubTerra.Localization;
 using SubTerra.Models;
 
 namespace SubTerra.ViewModels;
@@ -35,10 +36,31 @@ public sealed partial class MainViewModel
     public double FastMultiplier { get => _preferences.FastMultiplier; set => ChangePreferences(_preferences with { FastMultiplier = value }); }
     public bool LevelFlight { get => _preferences.LevelFlight; set => ChangePreferences(_preferences with { LevelFlight = value }); }
     public bool AutoSaveEnabled { get => _preferences.AutoSaveEnabled; set => ChangePreferences(_preferences with { AutoSaveEnabled = value }); }
+    public UiLanguage Language => _preferences.Language;
+
+    public void SetInterfaceLanguage(UiLanguage language)
+    {
+        if (!Enum.IsDefined(language) || Language == language) return;
+        ChangePreferences(_preferences with { Language = language });
+        Raise(nameof(Language));
+        Raise(nameof(SceneSummary));
+        Raise(nameof(ProjectSummary));
+        Raise(nameof(CloudDisplayText));
+        Raise(nameof(NavigationSpeedText));
+        Raise(nameof(TimelineText));
+        Raise(nameof(RecordingText));
+        Raise(nameof(ReviewProgressText));
+    }
     public bool AdaptiveQuality
     {
         get => _preferences.AdaptiveQuality;
-        set { ChangePreferences(_preferences with { AdaptiveQuality = value }); RefreshAdaptiveQuality(); }
+        set
+        {
+            if (value == _preferences.AdaptiveQuality) return;
+            ChangePreferences(_preferences with { AdaptiveQuality = value });
+            RefreshAdaptiveQuality();
+            UpdateDistantMesh();
+        }
     }
 
     private void InitializeWorkspace()

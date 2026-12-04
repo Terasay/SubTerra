@@ -1,5 +1,8 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:SubTerra.Localization">
     <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SubTerra;component/Assets/Brand.xaml"/></ResourceDictionary.MergedDictionaries>
+    <DataTemplate x:Key="LocalizedName"><TextBlock Text="{loc:Display Name}"/></DataTemplate>
+    <DataTemplate x:Key="LocalizedLabel"><TextBlock Text="{loc:Display Label}"/></DataTemplate>
     <!-- Explicit control colors prevent the Windows light theme from introducing black labels. -->
     <SolidColorBrush x:Key="CanvasBrush" Color="#101319"/>
     <SolidColorBrush x:Key="ChromeBrush" Color="#141820"/>

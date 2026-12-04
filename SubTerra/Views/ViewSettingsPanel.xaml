@@ -1,6 +1,7 @@
 <UserControl x:Class="SubTerra.Views.ViewSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SubTerra.Localization"
              Foreground="{DynamicResource TextBrush}">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -30,83 +31,84 @@
     </UserControl.Resources>
     <ScrollViewer Padding="0,8,4,8" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <Expander Header="Управление" IsExpanded="True" Style="{StaticResource SettingGroup}">
+            <Expander Header="{loc:Text 'Управление'}" IsExpanded="True" Style="{StaticResource SettingGroup}">
                 <StackPanel>
                     <DockPanel>
                         <TextBlock Text="{Binding MouseSensitivity, StringFormat={}{0:F1}×}" Style="{StaticResource SettingValue}"/>
-                        <TextBlock Text="Чувствительность мыши" Style="{StaticResource SettingName}"/>
+                        <TextBlock Text="{loc:Text 'Чувствительность мыши'}" Style="{StaticResource SettingName}"/>
                     </DockPanel>
-                    <Slider Value="{Binding MouseSensitivity}" Minimum=".2" Maximum="3" TickFrequency=".1" IsSnapToTickEnabled="True" AutomationProperties.Name="Чувствительность мыши"/>
-                    <CheckBox Content="Инвертировать мышь по вертикали" IsChecked="{Binding InvertMouseY}" Margin="0,6,0,10"/>
+                    <Slider Value="{Binding MouseSensitivity}" Minimum=".2" Maximum="3" TickFrequency=".1" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Чувствительность мыши'}"/>
+                    <CheckBox Content="{loc:Text 'Инвертировать мышь по вертикали'}" IsChecked="{Binding InvertMouseY}" Margin="0,6,0,10"/>
                     <DockPanel>
                         <TextBlock Text="{Binding WalkSpeed, StringFormat={}{0:F1} м/с}" Style="{StaticResource SettingValue}"/>
-                        <TextBlock Text="Скорость ходьбы" Style="{StaticResource SettingName}"/>
+                        <TextBlock Text="{loc:Text 'Скорость ходьбы'}" Style="{StaticResource SettingName}"/>
                     </DockPanel>
-                    <Slider Value="{Binding WalkSpeed}" Minimum=".5" Maximum="8" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="Скорость ходьбы"/>
+                    <Slider Value="{Binding WalkSpeed}" Minimum=".5" Maximum="8" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Скорость ходьбы'}"/>
                     <DockPanel Margin="0,8,0,0">
                         <TextBlock Text="{Binding FlightSpeed, StringFormat={}{0:F1} м/с}" Style="{StaticResource SettingValue}"/>
-                        <TextBlock Text="Скорость полёта" Style="{StaticResource SettingName}"/>
+                        <TextBlock Text="{loc:Text 'Скорость полёта'}" Style="{StaticResource SettingName}"/>
                     </DockPanel>
-                    <Slider Value="{Binding FlightSpeed}" Minimum=".5" Maximum="40" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="Скорость полёта"/>
+                    <Slider Value="{Binding FlightSpeed}" Minimum=".5" Maximum="40" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Скорость полёта'}"/>
                     <DockPanel Margin="0,8,0,0">
                         <TextBlock Text="{Binding FastMultiplier, StringFormat={}{0:F1}×}" Style="{StaticResource SettingValue}"/>
-                        <TextBlock Text="Ускорение с Shift" Style="{StaticResource SettingName}"/>
+                        <TextBlock Text="{loc:Text 'Ускорение с Shift'}" Style="{StaticResource SettingName}"/>
                     </DockPanel>
-                    <Slider Value="{Binding FastMultiplier}" Minimum="1" Maximum="5" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="Множитель ускорения"/>
-                    <CheckBox Content="Сохранять высоту при полёте с WASD" IsChecked="{Binding LevelFlight}" Margin="0,8,0,0"
-                              ToolTip="Меняйте высоту клавишами Q и E. Снимите галочку, чтобы лететь туда, куда смотрите."/>
+                    <Slider Value="{Binding FastMultiplier}" Minimum="1" Maximum="5" TickFrequency=".5" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Множитель ускорения'}"/>
+                    <CheckBox Content="{loc:Text 'Сохранять высоту при полёте с WASD'}" IsChecked="{Binding LevelFlight}" Margin="0,8,0,0"
+                              ToolTip="{loc:Text 'Меняйте высоту клавишами Q и E. Снимите галочку, чтобы лететь туда, куда смотрите.'}"/>
                 </StackPanel>
             </Expander>
-            <Expander Header="Отображение облака" Style="{StaticResource SettingGroup}">
+            <Expander Header="{loc:Text 'Отображение облака'}" Style="{StaticResource SettingGroup}">
                 <StackPanel>
-                    <TextBlock Text="Лимит точек на экране" Style="{StaticResource SettingName}" Margin="0,0,0,6"/>
-                    <ComboBox ItemsSource="{Binding PointQualities}" SelectedItem="{Binding PointQuality}" DisplayMemberPath="Name" IsEnabled="{Binding CanInteract}" AutomationProperties.Name="Качество облака"/>
-                    <TextBlock Text="{Binding CloudDisplayText}" Style="{StaticResource Muted}" Margin="0,6,0,10"/>
-                    <CheckBox Content="Облегчать освещение при движении" IsChecked="{Binding AdaptiveQuality}"/>
-                    <TextBlock Text="Лимит точек остаётся прежним. Тени и затенение упрощаются при движении, а подробность далёкой сетки может снижаться в общем обзоре." Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                    <TextBlock Text="{loc:Text 'Лимит точек на экране'}" Style="{StaticResource SettingName}" Margin="0,0,0,6"/>
+                    <ComboBox ItemsSource="{Binding PointQualities}" SelectedItem="{Binding PointQuality}" ItemTemplate="{StaticResource LocalizedName}" IsEnabled="{Binding CanInteract}" AutomationProperties.Name="{loc:Text 'Качество облака'}"/>
+                    <TextBlock Text="{loc:Display CloudDisplayText}" Style="{StaticResource Muted}" Margin="0,6,0,10"/>
+                    <CheckBox Content="{loc:Text 'Плавный обзор'}" IsChecked="{Binding AdaptiveQuality}"
+                              ToolTip="{loc:Text 'Облегчает освещение пещер и немного уменьшает размер точек в плотных сканах при движении камеры.'}"/>
+                    <TextBlock Text="{loc:Text 'Плавный обзор сохраняет выбранное количество точек. На паузе восстанавливаются полный размер точек и освещение.'}" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
                 </StackPanel>
             </Expander>
-            <Expander Header="Автовосстановление" Style="{StaticResource SettingGroup}">
+            <Expander Header="{loc:Text 'Автовосстановление'}" Style="{StaticResource SettingGroup}">
                 <StackPanel>
-                    <CheckBox Content="Копия восстановления каждые 20 с" IsChecked="{Binding AutoSaveEnabled}"/>
-                    <TextBlock Text="{Binding AutoSaveText}" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
+                    <CheckBox Content="{loc:Text 'Копия восстановления каждые 20 с'}" IsChecked="{Binding AutoSaveEnabled}"/>
+                    <TextBlock Text="{loc:Display AutoSaveText}" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
                 </StackPanel>
             </Expander>
-            <Expander Header="Поверхности скана" Style="{StaticResource SettingGroup}" Visibility="{Binding IsRoomMode, Converter={StaticResource BoolVisibility}}">
+            <Expander Header="{loc:Text 'Поверхности скана'}" Style="{StaticResource SettingGroup}" Visibility="{Binding IsRoomMode, Converter={StaticResource BoolVisibility}}">
                 <StackPanel>
-                    <TextBlock Text="Реконструкция опирается на проверенные пол, стены и потолок из раздела «Анализ»." Style="{StaticResource Muted}" Margin="0,0,0,9"/>
-                    <Button Content="Реконструировать помещение" Command="{Binding ReconstructRoomCommand}" Style="{StaticResource Primary}"/>
-                    <TextBlock Text="Параметры изменились. Запустите реконструкцию заново." Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"
+                    <TextBlock Text="{loc:Text 'Реконструкция опирается на проверенные пол, стены и потолок из раздела «Анализ».'}" Style="{StaticResource Muted}" Margin="0,0,0,9"/>
+                    <Button Content="{loc:Text 'Реконструировать помещение'}" Command="{Binding ReconstructRoomCommand}" Style="{StaticResource Primary}"/>
+                    <TextBlock Text="{loc:Text 'Параметры изменились. Запустите реконструкцию заново.'}" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"
                                Margin="0,8,0,0" Visibility="{Binding ReconstructionSettingsPending, Converter={StaticResource BoolVisibility}}"/>
-                    <Expander Header="Параметры реконструкции" Margin="0,12,0,10">
+                    <Expander Header="{loc:Text 'Параметры реконструкции'}" Margin="0,12,0,10">
                         <StackPanel IsEnabled="{Binding CanPrepareIndoorPreview}">
-                            <CheckBox Content="Выровнять пол и вертикальные стены" IsChecked="{Binding AlignRoom}"
-                                      ToolTip="Выравнивание идёт по оси Z. Ступени между уровнями сохраняются."/>
+                            <CheckBox Content="{loc:Text 'Выровнять пол и вертикальные стены'}" IsChecked="{Binding AlignRoom}"
+                                      ToolTip="{loc:Text 'Выравнивание идёт по оси Z. Ступени между уровнями сохраняются.'}"/>
                             <TextBlock Text="{Binding FloorHoleSize, StringFormat=Пропуски пола и потолка до {0:F1} м}" Style="{StaticResource SettingName}" Margin="0,10,0,0"/>
-                            <Slider Value="{Binding FloorHoleSize}" Minimum="0" Maximum="3" TickFrequency=".1" IsSnapToTickEnabled="True" AutomationProperties.Name="Размер заполнения пола"/>
+                            <Slider Value="{Binding FloorHoleSize}" Minimum="0" Maximum="3" TickFrequency=".1" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Размер заполнения пола'}"/>
                             <TextBlock Text="{Binding WallHoleSize, StringFormat=Пропуски стен до {0:F2} м}" Style="{StaticResource SettingName}" Margin="0,8,0,0"/>
-                            <Slider Value="{Binding WallHoleSize}" Minimum="0" Maximum=".5" TickFrequency=".05" IsSnapToTickEnabled="True" AutomationProperties.Name="Размер заполнения стен"/>
-                            <CheckBox Content="Сохранить точки предметов и людей" IsChecked="{Binding KeepRoomObjects}" Margin="0,8,0,0"/>
-                            <CheckBox Content="Скрыть одиночные шумовые точки" IsChecked="{Binding CleanRoomNoise}" Margin="0,6,0,0"/>
-                            <CheckBox Content="Достроить пол и потолок до стен" IsChecked="{Binding CompleteRoomShell}" Margin="0,6,0,0"
-                                      ToolTip="Заполняет пропуски под мебелью при устойчивом замкнутом контуре."/>
-                            <CheckBox Content="Скрыть точки снаружи контура" IsChecked="{Binding ClipOutsideShell}" Margin="0,6,0,0"/>
-                            <CheckBox Content="Добавить условные окна" IsChecked="{Binding RepairWindows}" Margin="0,6,0,0"
-                                      ToolTip="Заполняет крупные прямоугольные отверстия над полом схематичными рамами."/>
-                            <CheckBox Content="Ограничить активной комнатой" IsChecked="{Binding LimitReconstructionToRoom}" Margin="0,6,0,0"
-                                      ToolTip="Для ограничения нужен план с высотой. Точки снаружи скрываются, исходный скан сохраняется."/>
+                            <Slider Value="{Binding WallHoleSize}" Minimum="0" Maximum=".5" TickFrequency=".05" IsSnapToTickEnabled="True" AutomationProperties.Name="{loc:Text 'Размер заполнения стен'}"/>
+                            <CheckBox Content="{loc:Text 'Сохранить точки предметов и людей'}" IsChecked="{Binding KeepRoomObjects}" Margin="0,8,0,0"/>
+                            <CheckBox Content="{loc:Text 'Скрыть одиночные шумовые точки'}" IsChecked="{Binding CleanRoomNoise}" Margin="0,6,0,0"/>
+                            <CheckBox Content="{loc:Text 'Достроить пол и потолок до стен'}" IsChecked="{Binding CompleteRoomShell}" Margin="0,6,0,0"
+                                      ToolTip="{loc:Text 'Заполняет пропуски под мебелью при устойчивом замкнутом контуре.'}"/>
+                            <CheckBox Content="{loc:Text 'Скрыть точки снаружи контура'}" IsChecked="{Binding ClipOutsideShell}" Margin="0,6,0,0"/>
+                            <CheckBox Content="{loc:Text 'Добавить условные окна'}" IsChecked="{Binding RepairWindows}" Margin="0,6,0,0"
+                                      ToolTip="{loc:Text 'Заполняет крупные прямоугольные отверстия над полом схематичными рамами.'}"/>
+                            <CheckBox Content="{loc:Text 'Ограничить активной комнатой'}" IsChecked="{Binding LimitReconstructionToRoom}" Margin="0,6,0,0"
+                                      ToolTip="{loc:Text 'Для ограничения нужен план с высотой. Точки снаружи скрываются, исходный скан сохраняется.'}"/>
                         </StackPanel>
                     </Expander>
-                    <TextBlock Text="Достроенные участки приблизительны. Чтобы вернуться к измерениям, переключитесь на точки." Style="{StaticResource Muted}" Margin="0,0,0,10"/>
-                    <Button Content="Подготовить поверхности для осмотра" Command="{Binding PrepareIndoorPreviewCommand}" Style="{StaticResource SettingAction}"/>
-                    <ComboBox ItemsSource="{Binding IndoorStyles}" SelectedItem="{Binding IndoorStyle}" DisplayMemberPath="Label"
-                              IsEnabled="{Binding HasIndoorPreview}" AutomationProperties.Name="Оформление предварительных поверхностей" Margin="0,8,0,5"/>
-                    <TextBlock Text="{Binding IndoorPreviewSummary}" Style="{StaticResource Muted}"/>
-                    <Button Content="Прогулка по поверхностям" Command="{Binding InsideCommand}" Style="{StaticResource SettingAction}" Margin="0,8,0,0"/>
-                    <Button Content="Свободный полёт" Command="{Binding FlyCommand}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{loc:Text 'Достроенные участки приблизительны. Чтобы вернуться к измерениям, переключитесь на точки.'}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+                    <Button Content="{loc:Text 'Подготовить поверхности для осмотра'}" Command="{Binding PrepareIndoorPreviewCommand}" Style="{StaticResource SettingAction}"/>
+                    <ComboBox ItemsSource="{Binding IndoorStyles}" SelectedItem="{Binding IndoorStyle}" ItemTemplate="{StaticResource LocalizedLabel}"
+                              IsEnabled="{Binding HasIndoorPreview}" AutomationProperties.Name="{loc:Text 'Оформление предварительных поверхностей'}" Margin="0,8,0,5"/>
+                    <TextBlock Text="{loc:Display IndoorPreviewSummary}" Style="{StaticResource Muted}"/>
+                    <Button Content="{loc:Text 'Прогулка по поверхностям'}" Command="{Binding InsideCommand}" Style="{StaticResource SettingAction}" Margin="0,8,0,0"/>
+                    <Button Content="{loc:Text 'Свободный полёт'}" Command="{Binding FlyCommand}" Margin="0,6,0,0"/>
                 </StackPanel>
             </Expander>
-            <Expander Header="Горячие клавиши" Style="{StaticResource SettingGroup}">
+            <Expander Header="{loc:Text 'Горячие клавиши'}" Style="{StaticResource SettingGroup}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="74"/>
@@ -119,16 +121,16 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="W A S D" Margin="0,0,0,6"/>
-                    <TextBlock Grid.Column="1" Text="Движение" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Column="1" Text="{loc:Text 'Движение'}" Style="{StaticResource Muted}"/>
                     <TextBlock Grid.Row="1" Text="Q / E" Margin="0,0,0,6"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Вниз / вверх в полёте" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Text 'Вниз / вверх в полёте'}" Style="{StaticResource Muted}"/>
                     <TextBlock Grid.Row="2" Text="Esc" Margin="0,0,0,6"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Выход из режима" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:Text 'Выход из режима'}" Style="{StaticResource Muted}"/>
                     <TextBlock Grid.Row="3" Text="Home / F11"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Общий вид / презентация" Style="{StaticResource Muted}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:Text 'Общий вид / презентация'}" Style="{StaticResource Muted}"/>
                 </Grid>
             </Expander>
-            <Expander Header="Диагностика" Style="{StaticResource SettingGroup}">
+            <Expander Header="{loc:Text 'Диагностика'}" Style="{StaticResource SettingGroup}">
                 <StackPanel>
                     <TextBlock Text="{Binding PerformanceText}" Style="{StaticResource Muted}"/>
                     <TextBlock Text="{Binding FrameRateText}" Style="{StaticResource Muted}" Margin="0,5,0,0"/>

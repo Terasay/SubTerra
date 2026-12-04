@@ -77,8 +77,10 @@ public sealed partial class MainViewModel
     public string DurationMetricTitle => IsImported ? "ГАБАРИТ Y" : "ВРЕМЯ СКАНА";
     public string CoverageMetricTitle => IsImported ? "ГАБАРИТ Z" : "ПОКРЫТИЕ";
     public string CoverageMetricText => IsImported ? $"{(_importedBounds.Maximum.Z - _importedBounds.Minimum.Z):F3} м" : $"{CoveragePercent:F0}%";
-    public string ImportDetails => IsImported ? $"{ProjectSummary}\nВидимых точек: {CurrentProjectView?.Data.VisibleScan?.Points.Length ?? 0:N0}\n" +
-        "Проект хранит исходники и очистку. PLY включает видимые объекты после очистки." : "3DeVOK MQ → Studio → ASC / PLY → SubTerra";
+    public string ImportDetails => IsImported ? ProjectSummary + "\n" +
+        Localization.InterfaceLanguage.Format("Видимых точек: {0:N0}", CurrentProjectView?.Data.VisibleScan?.Points.Length ?? 0) + "\n" +
+        Localization.InterfaceLanguage.Translate("Проект хранит исходники и очистку. PLY включает видимые объекты после очистки.") :
+        "3DeVOK MQ → Studio → ASC / PLY → SubTerra";
     public string ExportButtonText => IsImported ? CurrentProjectView?.Data.VisibleScan?.Appearance is not null ? "Экспорт PLY · цвета вершин" : "Экспорт скана в PLY" : "Экспорт точек в PLY";
     public string ImportTransformText => ActiveScanObject is { } o ? $"Исходные единицы: {o.Source.Metadata.Unit switch { ScanUnit.Meters => "м", ScanUnit.Centimeters => "см", _ => "мм" }} · вверх: {o.Source.Metadata.UpAxis}\n" +
         $"Смещение XYZ: {o.Source.Metadata.OriginX:G10}; {o.Source.Metadata.OriginY:G10}; {o.Source.Metadata.OriginZ:G10}" : "";
@@ -101,7 +103,7 @@ public sealed partial class MainViewModel
         try
         {
             var project = await Task.Run(() => Simulation.CollegeBuildingFactory.Create(token), token);
-            var view = await ScanProjectView.PrepareAsync(project, token);
+            var view = await PrepareProjectViewAsync(project, token);
             token.ThrowIfCancellationRequested();
             if (_disposed) return;
             Assign(new(null, project.ToSession()), 1, view);
@@ -123,7 +125,7 @@ public sealed partial class MainViewModel
         var token = BeginOperation("Импорт скана · чтение файла");
         try
         {
-            var scan = await new Services.ScanImporter().ImportAsync(path, options, token, OperationProgress(token, .9));
+            var scan = await new Services.ScanImporter().ImportAsync(path, options, token, OperationProgress(token, .8));
             var next = ScanProject.FromSession(scan.ToSession());
             if (append)
             {
@@ -132,7 +134,8 @@ public sealed partial class MainViewModel
                     o = o with { Transform = RelativePlacement(scan.Metadata, origin) };
                 next = _scanProject! with { Objects = [.. _scanProject.Objects, o], ActiveObjectId = o.Id };
             }
-            var view = await ScanProjectView.PrepareAsync(next, token);
+            Status = "Импорт скана · подготовка 3D-вида";
+            var view = await PrepareProjectViewAsync(next, token);
             token.ThrowIfCancellationRequested();
             if (_disposed || (append && !IsAdministrator)) return;
             if (append) { _projectHistory.Commit(_scanProject!, next, "добавление объекта"); SetProject(next, view); }
@@ -143,7 +146,7 @@ public sealed partial class MainViewModel
             Home();
             Status = scan.Appearance is { } appearance ? $"Модель GLB · {scan.Triangles.Length / 3:N0} треугольников · текстур: {appearance.Textures.Length}" : $"Импортировано {scan.Points.Length:N0} точек · проверьте размер по известному расстоянию";
             if (view.Geometry?.ReducedTextureCount > 0) Status += " · текстуры просмотра адаптированы, оригиналы сохранены";
-            Notification = "";
+            Notification = LargeProjectWarning;
             AddEvent("Импортирован скан " + Path.GetFileName(path));
             if (append) Inspect("Скан");
         }
@@ -151,6 +154,9 @@ public sealed partial class MainViewModel
         catch (Exception ex) { ReportError("Не удалось импортировать скан", ex); }
         finally { EndOperation(); }
     }
+    private Task<ScanProjectView> PrepareProjectViewAsync(ScanProject project, CancellationToken token = default) =>
+        ScanProjectView.PrepareAsync(project, token, EffectivePointLimit, IsGeometryShading);
+
     private static ScanTransform RelativePlacement(ImportMetadata scan, ImportMetadata project)
     {
         static (double X, double Y, double Z) ZUp(ImportMetadata m) => m.UpAxis == ScanUpAxis.Y
@@ -171,7 +177,7 @@ public sealed partial class MainViewModel
         _map = null; _geometry = null;
         _previewProject = null; _previewView = null; _projectHistory.Clear(); EndScreenSelection();
         var project = ScanProject.FromSession(dataset.Session);
-        var view = prepared ?? ScanProjectView.PrepareAsync(project).GetAwaiter().GetResult();
+        var view = prepared ?? PrepareProjectViewAsync(project).GetAwaiter().GetResult();
         _baselineSettings = null;
         var synthetic = project.Objects.Any(o => o.Source.Metadata.IsSynthetic);
         SelectedScenario = new("imported", project.AnalysisMode == ProjectAnalysisMode.Tunnel ? "Проект тоннеля" : synthetic ? "Модель корпуса" : "Проект сканов",
@@ -186,6 +192,7 @@ public sealed partial class MainViewModel
     }
     private void NotifySourceProperties()
     {
+        Raise(nameof(HasLargeProject)); Raise(nameof(LargeProjectWarning));
         foreach (var name in new[] { nameof(IsImported), nameof(IsSimulation), nameof(HasSyntheticScans), nameof(Scenarios), nameof(CanShowSurface), nameof(SurfaceModeText),
             nameof(DataSourceText), nameof(WalkAmbientColor), nameof(DistanceMetricTitle), nameof(DurationMetricTitle), nameof(CoverageMetricTitle),
             nameof(CoverageMetricText), nameof(ImportDetails), nameof(ExportButtonText), nameof(HeightMinText), nameof(HeightMaxText),
@@ -206,6 +213,7 @@ public sealed partial class MainViewModel
         NotifyTunnelWorkspace();
         _geometryMilliseconds = clock.Elapsed.TotalMilliseconds;
         Raise(nameof(GeometryMilliseconds)); Raise(nameof(PerformanceText)); Raise(nameof(RenderedPointCount)); Raise(nameof(CloudDisplayText)); Raise(nameof(MeshPreviewText));
+        Raise(nameof(PointSpriteSize));
     }
     public void RecoverRenderFailure(Exception error)
     {

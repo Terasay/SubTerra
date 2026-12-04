@@ -1,0 +1,58 @@
+name: Publish Windows demo
+
+on:
+  push:
+    branches: ['dev/release-v*-demo*']
+    tags: ['v*-demo*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag for this build, for example v0.1.0-demo'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install .NET 9 SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+        with:
+          dotnet-version: '9.0.x'
+      - name: Restore locked dependencies
+        run: dotnet restore ./SubTerra/SubTerra.sln --locked-mode
+      - name: Verify the project
+        run: dotnet test ./SubTerra/SubTerra.sln -c Release --no-restore --blame-hang-timeout 120s --blame-hang-dump-type none
+      - name: Package the self-contained Windows release
+        run: ./scripts/Publish-Demo.ps1 -OutputDirectory ./artifacts/windows-release
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          $tag = $env:REQUESTED_TAG
+          if (-not $tag) { $tag = $env:GITHUB_REF_NAME -replace '^dev/release-', '' }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+-demo(?:[.-][a-zA-Z0-9]+)*$') { throw "Invalid demo release tag." }
+          $archive = './artifacts/windows-release/SubTerra-Windows-x64.zip'
+          $notes = @'
+          Самодостаточная версия для Windows x64. Распакуйте ZIP целиком и откройте SubTerra.exe.
+          Начать можно с учебного корпуса, пещеры или тоннеля. Для работы с инструментами редактирования при первом входе создайте локального администратора.
+          Для отладки откройте SubTerra/SubTerra.sln в Visual Studio с компонентом разработки классических приложений .NET и SDK .NET 9.
+          '@
+          gh release create $tag $archive "$archive.sha256" ./presentation/SubTerra-demo.pptx --target $env:GITHUB_SHA --title "SubTerra $tag" --notes $notes --latest
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release publication failed." }

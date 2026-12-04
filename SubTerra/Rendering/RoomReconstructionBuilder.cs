@@ -28,7 +28,7 @@ public static partial class RoomReconstructionBuilder
         if (preview.ReconstructionOptions is null) throw new InvalidDataException("Сначала постройте реконструкцию.");
         var mesh = preview.Scan; var remaining = preview.RemainingPoints;
         var count = mesh.Points.Length + (remaining?.Points.Length ?? 0);
-        if (count > ImportedScan.MaximumPoints) throw new InvalidDataException("Реконструкция превышает лимит экспорта в 5 млн точек.");
+        if (count > ImportedScan.MaximumPoints) throw new InvalidDataException($"Реконструкция превышает лимит экспорта в {ImportedScan.MaximumPoints:N0} точек.");
         var points = new ScanPoint[count]; var colors = new uint[count];
         for (var i = 0; i < count; i++)
         {

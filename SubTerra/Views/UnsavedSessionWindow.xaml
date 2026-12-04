@@ -1,15 +1,16 @@
 <Window x:Class="SubTerra.Views.UnsavedSessionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Несохранённый сеанс" Width="510" SizeToContent="Height" ResizeMode="NoResize"
+             xmlns:loc="clr-namespace:SubTerra.Localization"
+        Title="{loc:Text 'Несохранённый сеанс'}" Width="510" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource CanvasBrush}" Foreground="{StaticResource TextBrush}">
     <StackPanel Margin="26">
-        <TextBlock Text="Сохранить измерения?" FontSize="22" FontWeight="SemiBold"/>
+        <TextBlock Text="{loc:Text 'Сохранить измерения?'}" FontSize="22" FontWeight="SemiBold"/>
         <TextBlock x:Name="MessageText" Style="{StaticResource Muted}" Margin="0,12,0,20"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="SaveButton" Content="Сохранить" Style="{StaticResource Primary}" Click="Save_Click" Margin="0,0,8,0"/>
-            <Button Content="Не сохранять" Click="Discard_Click" Margin="0,0,8,0"/>
-            <Button Content="Отмена" IsCancel="True" IsDefault="True"/>
+            <Button x:Name="SaveButton" Content="{loc:Text 'Сохранить'}" Style="{StaticResource Primary}" Click="Save_Click" Margin="0,0,8,0"/>
+            <Button Content="{loc:Text 'Не сохранять'}" Click="Discard_Click" Margin="0,0,8,0"/>
+            <Button Content="{loc:Text 'Отмена'}" IsCancel="True" IsDefault="True"/>
         </StackPanel>
     </StackPanel>
 </Window>

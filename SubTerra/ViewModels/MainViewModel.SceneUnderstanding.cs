@@ -20,6 +20,7 @@ public sealed partial class MainViewModel
     public ObservableCollection<SceneRegion> SceneRegions { get; } = [];
     public IReadOnlyList<SceneClassChoice> SceneClasses { get; } = Enum.GetValues<SceneClass>().Select(c => new SceneClassChoice(SceneRegion.Name(c), c)).ToArray();
     public AsyncRelayCommand AnalyzeSceneCommand { get; private set; } = null!;
+    public AsyncRelayCommand PrepareManualSceneCommand { get; private set; } = null!;
     public RelayCommand ConfirmSceneRegionCommand { get; private set; } = null!;
     public RelayCommand ResetSceneRegionCommand { get; private set; } = null!;
     public RelayCommand LabelSceneBoxCommand { get; private set; } = null!;
@@ -27,13 +28,17 @@ public sealed partial class MainViewModel
     public bool HasSceneUnderstanding => _sceneDocument is not null;
     public bool CanAnalyzeScene => CanManageProject && IsRoomMode && !IsScreenSelecting && _scanProject?.PointCount >= 64;
     public bool CanReviewScene => CanAnalyzeScene && _sceneDocument is { IsStale: false };
+    public int ReviewedScenePointCount => _sceneDocument?.Regions
+        .Where(r => r.ReviewedClass is not (null or SceneClass.Unknown)).Sum(r => r.PointCount) ?? 0;
+    public bool CanExportSceneTraining => CanReviewScene && ReviewedScenePointCount > 0;
+    public bool OfferManualScene => _sceneDocument is null or { IsStale: true };
     public bool SceneUnderstandingVisible => _sceneDocument is { IsStale: false } && IsImported && IsRoomMode && !HasEditPreview && ShowSceneUnderstanding;
     public bool ShowSceneUnderstanding { get => _showSceneUnderstanding; set { if (Set(ref _showSceneUnderstanding, value)) Raise(nameof(SceneUnderstandingVisible)); } }
     public string SceneUnderstandingSummary => _sceneDocument is null ?
         SceneUnderstandingService.IsInstalled ? "Локальная модель готова. Распознаёт стены, пол и предметы на цветном скане." :
         "Для первого запуска установите локальную модель по инструкции в scripts/Setup-SceneAi.ps1." :
-        _sceneDocument.IsStale ? "Скан изменился. Повторите распознавание или отмените изменение." :
-        $"{_sceneDocument.Model} · {_sceneDocument.Points.Length:N0} точек выборки · проверено областей {_sceneDocument.Regions.Count(r => r.ReviewedClass.HasValue)} из {_sceneDocument.Regions.Length}";
+        _sceneDocument.IsStale ? "Скан изменился. Подготовьте новую разметку или отмените изменение." :
+        $"{(_sceneDocument.IsManual ? "Ручная разметка" : _sceneDocument.Model)} · {_sceneDocument.Points.Length:N0} точек выборки · проверено областей {_sceneDocument.Regions.Count(r => r.ReviewedClass.HasValue)} из {_sceneDocument.Regions.Length}";
     public PointGeometry3D? SceneUnderstandingGeometry { get; private set; }
     public LineGeometry3D? SceneRegionOutline { get; private set; }
     public SceneClassChoice? SelectedSceneClass { get => _selectedSceneClass; set { if (value is not null && SceneClasses.Contains(value)) Set(ref _selectedSceneClass, value); } }
@@ -53,6 +58,8 @@ public sealed partial class MainViewModel
     {
         SelectedSceneClass = SceneClasses[0];
         AnalyzeSceneCommand = new(AnalyzeSceneAsync, () => CanAnalyzeScene, ex => ReportError("Не удалось распознать сцену", ex));
+        PrepareManualSceneCommand = new(PrepareManualSceneAsync, () => CanAnalyzeScene && OfferManualScene,
+            ex => ReportError("Не удалось открыть ручную разметку", ex));
         ConfirmSceneRegionCommand = new(() => ReviewSceneRegion(SelectedSceneClass?.Kind), () => CanReviewScene && SelectedSceneRegion is not null);
         ResetSceneRegionCommand = new(() => ReviewSceneRegion(null), () => CanReviewScene && SelectedSceneRegion?.ReviewedClass is not null);
         LabelSceneBoxCommand = new(LabelSceneBox, () => CanReviewScene && _measurementStart is not null && _measurementEnd is not null && SelectedSceneClass is not null);
@@ -66,6 +73,40 @@ public sealed partial class MainViewModel
         }, () => CanInteract && _sceneDocument is { IsStale: false } && SelectedSceneRegion is not null);
     }
 
+    private async Task PrepareManualSceneAsync()
+    {
+        if (!CanAnalyzeScene || !OfferManualScene || _scanProject is not { } snapshot) return;
+        EndInspection();
+        var token = BeginOperation("Подготовка ручной разметки");
+        try
+        {
+            var document = await Task.Run(() => SceneUnderstandingService.PrepareManual(snapshot, token), token);
+            token.ThrowIfCancellationRequested();
+            if (_disposed || !IsAdministrator || !ReferenceEquals(snapshot, _scanProject)) return;
+            CommitSceneUnderstanding(document, "ручная разметка сцены");
+            ShowSceneUnderstanding = true;
+            ShowStructure = false;
+            Status = "Выберите две противоположные точки области и задайте её класс.";
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { OperationCancelled(); }
+        catch (Exception ex) { ReportError("Не удалось открыть ручную разметку", ex); }
+        finally { EndOperation(); }
+    }
+
+    public async Task ExportSceneTrainingAsync(string path)
+    {
+        if (!CanExportSceneTraining || _scanProject is not { } project) return;
+        var token = BeginOperation("Экспорт обучающей разметки");
+        try
+        {
+            var count = await _storage.ExportSceneTrainingCsvAsync(path, project, token);
+            Status = $"Экспортировано размеченных точек: {count:N0}";
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { OperationCancelled(); }
+        catch (Exception ex) { ReportError("Не удалось экспортировать обучающую разметку", ex); }
+        finally { EndOperation(); }
+    }
+
     public async Task AnalyzeSceneAsync()
     {
         if (!CanAnalyzeScene || _scanProject is not { } snapshot) return;
@@ -74,7 +115,8 @@ public sealed partial class MainViewModel
         try
         {
             var progress = OperationProgress(token);
-            var document = await Task.Run(() => SceneUnderstandingService.AnalyzeAsync(snapshot, progress, token), token);
+            var document = await Task.Run(async () => SceneUnderstandingService.RetainReviews(
+                await SceneUnderstandingService.AnalyzeAsync(snapshot, progress, token), snapshot.SceneUnderstanding, token), token);
             token.ThrowIfCancellationRequested();
             if (_disposed || !IsAdministrator || !ReferenceEquals(snapshot, _scanProject)) return;
             CommitSceneUnderstanding(document, "распознавание сцены");
@@ -97,7 +139,7 @@ public sealed partial class MainViewModel
     {
         if (!CanReviewScene || _sceneDocument is not { } document || _scanProject is not { } project ||
             _measurementStart is not { } a || _measurementEnd is not { } b || SelectedSceneClass is not { } kind) return;
-        if (document.Regions.Length >= 512) { Notification = "Достигнут предел областей разметки."; return; }
+        if (document.Regions.Length >= SceneUnderstandingService.MaximumRegions) { Notification = "Достигнут предел областей разметки."; return; }
         var box = new ScanBox(Vector3.Min(a.Position, b.Position), Vector3.Max(a.Position, b.Position));
         var objects = project.Objects.ToDictionary(o => o.Id);
         var id = document.Regions.Select(r => r.Id).DefaultIfEmpty().Max() + 1;
@@ -123,7 +165,7 @@ public sealed partial class MainViewModel
 
     private void SyncSceneUnderstanding()
     {
-        Raise(nameof(CanAnalyzeScene)); Raise(nameof(CanReviewScene)); Raise(nameof(SceneUnderstandingVisible));
+        Raise(nameof(CanAnalyzeScene)); Raise(nameof(CanReviewScene)); Raise(nameof(CanExportSceneTraining)); Raise(nameof(SceneUnderstandingVisible));
         if (ReferenceEquals(_sceneSnapshot, _scanProject)) return;
         _sceneSnapshot = _scanProject;
         var selected = SelectedSceneRegion?.Id;
@@ -133,7 +175,8 @@ public sealed partial class MainViewModel
         SelectedSceneRegion = SceneRegions.FirstOrDefault(r => r.Id == selected) ?? SceneRegions.FirstOrDefault();
         UpdateSceneUnderstandingDisplay();
         Raise(nameof(HasSceneUnderstanding)); Raise(nameof(SceneUnderstandingSummary)); Raise(nameof(SceneUnderstandingVisible));
-        Raise(nameof(CanAnalyzeScene)); Raise(nameof(CanReviewScene));
+        Raise(nameof(CanAnalyzeScene)); Raise(nameof(CanReviewScene)); Raise(nameof(CanExportSceneTraining));
+        Raise(nameof(ReviewedScenePointCount)); Raise(nameof(OfferManualScene));
     }
 
     private static Vector3 ScenePosition(Dictionary<Guid, ScanObject> objects, ScenePoint point)
@@ -169,6 +212,7 @@ public sealed partial class MainViewModel
                 var position = ScenePosition(objects, point);
                 if (ActiveClipPlane is { } clip && !clip.Contains(position)) continue;
                 var kind = regions.GetValueOrDefault(point.RegionId)?.EffectiveClass ?? SceneClass.Unknown;
+                if (document.IsManual && kind == SceneClass.Unknown) continue;
                 var color = kind switch
                 {
                     SceneClass.Unknown => new Color4(.55f, .58f, .62f, 1), SceneClass.Floor => new(.35f, .85f, .55f, 1),

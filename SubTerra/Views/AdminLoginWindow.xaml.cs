@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using SubTerra.Services;
+using static SubTerra.Localization.InterfaceLanguage;
 
 namespace SubTerra.Views;
 
@@ -16,11 +17,11 @@ public partial class AdminLoginWindow : Window
         InitializeComponent();
         if (_setup)
         {
-            Heading.Text = "Создать администратора";
-            Explanation.Text = "Задайте пароль для входа на этом компьютере. Используйте от 10 до 128 символов.";
+            Heading.Text = Translate("Создать администратора");
+            Explanation.Text = Translate("Задайте пароль для входа на этом компьютере. Используйте от 10 до 128 символов.");
             LoginBox.IsReadOnly = true;
             ConfirmationPanel.Visibility = Visibility.Visible;
-            SubmitButton.Content = "Создать и войти";
+            SubmitButton.Content = Translate("Создать и войти");
         }
         Loaded += (_, _) => PasswordBox.Focus();
     }
@@ -28,19 +29,19 @@ public partial class AdminLoginWindow : Window
     {
         if (_submitting) return;
         if (_setup && PasswordBox.Password != ConfirmationBox.Password)
-        { ErrorText.Text = "Пароли не совпадают."; return; }
+        { ErrorText.Text = Translate("Пароли не совпадают."); return; }
         _submitting = true;
         SubmitButton.IsEnabled = CancelButton.IsEnabled = false;
-        ErrorText.Text = "Проверка учётной записи…";
+        ErrorText.Text = Translate("Проверка учётной записи…");
         try
         {
             var result = _setup ? await _access.CreateAdministratorAsync(PasswordBox.Password) :
                 await _access.LoginAsync(LoginBox.Text, PasswordBox.Password);
             _submitting = false;
-            ErrorText.Text = result.Message;
+            ErrorText.Text = Translate(result.Message);
             if (result.Success) DialogResult = true;
         }
-        catch { ErrorText.Text = "Не удалось выполнить вход. Попробуйте ещё раз."; }
+        catch { ErrorText.Text = Translate("Не удалось выполнить вход. Попробуйте ещё раз."); }
         finally
         {
             _submitting = false;

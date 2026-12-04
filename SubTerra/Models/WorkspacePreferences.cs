@@ -1,3 +1,5 @@
+using SubTerra.Localization;
+
 namespace SubTerra.Models;
 
 public sealed record WorkspacePreferences
@@ -11,6 +13,7 @@ public sealed record WorkspacePreferences
     public int DisplayPointLimit { get; init; } = 1_000_000;
     public bool AdaptiveQuality { get; init; } = true;
     public bool AutoSaveEnabled { get; init; } = true;
+    public UiLanguage Language { get; init; }
     public string[] RecentFiles { get; init; } = [];
 
     public WorkspacePreferences Normalize() => this with
@@ -20,6 +23,7 @@ public sealed record WorkspacePreferences
         FlightSpeed = Bounded(FlightSpeed, .5, 40, 6),
         FastMultiplier = Bounded(FastMultiplier, 1, 5, 3),
         DisplayPointLimit = PointCloudQuality.All.Any(q => q.PointLimit == DisplayPointLimit) ? DisplayPointLimit : 1_000_000,
+        Language = Enum.IsDefined(Language) ? Language : UiLanguage.Russian,
         RecentFiles = (RecentFiles ?? []).Where(path => !string.IsNullOrWhiteSpace(path) && path.Length <= 1024)
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToArray()
     };

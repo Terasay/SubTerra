@@ -45,7 +45,7 @@ public sealed class ImportedGeometry(ImportedScan scan)
     }
     private static readonly Vector3[] Palette = [new(.10f, .30f, .52f), new(.06f, .73f, .79f), new(.13f, .84f, .54f),
         new(.56f, .91f, .27f), new(.92f, .87f, .22f), new(.97f, .55f, .18f)];
-    public PointGeometry3D Cloud(int limit, PointClipPlane? clip, bool height = false, bool neutral = false)
+    public PointGeometry3D Cloud(int limit, PointClipPlane? clip, bool height = false, bool neutral = false, CancellationToken token = default)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
         limit = Math.Min(limit, scan.Points.Length);
@@ -59,6 +59,7 @@ public sealed class ImportedGeometry(ImportedScan scan)
         {
             for (var i = 0; i < size; i++)
             {
+                if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
                 var index = size < 2 ? 0 : (int)((long)i * (eligible - 1) / (size - 1));
                 positions.Add(scan.Points[index].Position); colors.Add(neutral ? new(.72f, .76f, .80f, 1) : Color(index, height));
             }
@@ -68,6 +69,7 @@ public sealed class ImportedGeometry(ImportedScan scan)
             var rank = 0; var next = 0;
             for (var i = 0; i < scan.Points.Length && next < size; i++)
             {
+                if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
                 if (!clip.Value.Contains(scan.Points[i].Position)) continue;
                 var target = size < 2 ? 0 : (int)((long)next * (eligible - 1) / (size - 1));
                 if (rank++ != target) continue;

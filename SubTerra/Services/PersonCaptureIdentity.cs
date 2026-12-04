@@ -14,7 +14,10 @@ public static class PersonCaptureIdentity
     private static readonly ConditionalWeakTable<ImportedScan, Identity> Cache = new();
 
     public static string[] Capture(ScanProject project, CancellationToken token = default) => project.Objects
-        .Where(o => o.IsVisible && o.PointCount > 0).Select(o => Cache.GetValue(o.Source, s => new(Create(s, token))).Value).Distinct().ToArray();
+        .Where(o => o.IsVisible && o.PointCount > 0).Select(o => CaptureSource(o.Source, token)).Distinct().ToArray();
+
+    internal static string CaptureSource(ImportedScan source, CancellationToken token) =>
+        Cache.GetValue(source, scan => new(Create(scan, token))).Value;
 
     private static string Create(ImportedScan scan, CancellationToken token)
     {

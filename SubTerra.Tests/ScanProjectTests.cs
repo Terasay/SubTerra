@@ -194,6 +194,31 @@ public sealed class ScanProjectTests
     }
 
     [Fact]
+    public Task ProjectAboveTheWarningThresholdRoundTripsAndOpensWithTheSelectedPreviewLimit() => ScanControlTests.OnSta(async () =>
+    {
+        using var files = new Files();
+        var points = new ScanPoint[ScanProject.PointWarningThreshold / 2 + 1];
+        points[^1] = new(1, 2, 3, 1);
+        var scan = new ImportedScan { Metadata = new("large.ply", ScanUnit.Meters, ScanUpAxis.Z, 0, 0, 0), Points = points };
+        var first = Object(scan);
+        var second = Object(scan) with { Transform = new(2) };
+        var project = new ScanProject([first, second], first.Id, scan.Metadata);
+        var path = Path.Combine(files.Directory, "large.subterra");
+        var storage = new SessionStorage();
+        await storage.SaveAsync(path, project.ToSession(), 1);
+        using var vm = new MainViewModel(new WorkspaceFeatureTests.MemoryScanSource(), storage, access: new TestAccess(false));
+        vm.PointQuality = PointCloudQuality.All[0];
+
+        await vm.OpenAsync(path);
+        Assert.True(vm.IsImported);
+        Assert.True(vm.HasLargeProject);
+        Assert.Equal(vm.LargeProjectWarning, vm.Notification);
+        Assert.Equal(project.SourcePointCount, vm.ScanObjects.Sum(scan => scan.OriginalPointCount));
+        Assert.Equal(100_000, vm.RenderedPointCount);
+        Assert.Equal(new Vector3(3, 2, 3), vm.Cloud!.Positions![^1]);
+    });
+
+    [Fact]
     public async Task ProjectRoundTripKeepsOriginalsMasksTransformsHiddenObjectsAndNotes()
     {
         using var files = new Files();

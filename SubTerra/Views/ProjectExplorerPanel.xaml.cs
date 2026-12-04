@@ -20,7 +20,7 @@ public partial class ProjectExplorerPanel : UserControl
     {
         if (DataContext is not MainViewModel vm || !vm.CanManageProject) return;
         var owner = Window.GetWindow(this);
-        var file = new OpenFileDialog { Title = "Добавить скан в проект", Filter = ScanImportWindow.ScanFilter, CheckFileExists = true };
+        var file = new OpenFileDialog { Title = Localization.InterfaceLanguage.Translate("Добавить скан в проект"), Filter = ScanImportWindow.ScanFilter, CheckFileExists = true };
         if (file.ShowDialog(owner) != true) return;
         var options = new ScanImportWindow(file.FileName, addToProject: true) { Owner = owner };
         if (options.ShowDialog() == true)

@@ -35,7 +35,11 @@ public sealed class NavigationQualityTests
         Assert.True(vm.IsSurface); Assert.True(vm.SceneLightingVisible);
         var sourceView = vm.Surface; Assert.NotNull(sourceView);
         var position = vm.Camera.Position; var direction = vm.Camera.LookDirection;
+        var updates = new List<string?>();
+        vm.PropertyChanged += (_, e) => updates.Add(e.PropertyName);
         vm.NotifyCameraInteraction(); Assert.Same(sourceView, vm.Surface);
+        Assert.DoesNotContain(nameof(vm.TexturedMeshParts), updates);
+        Assert.DoesNotContain(nameof(vm.GeometryMilliseconds), updates);
         vm.FlyCommand.Execute(null);
         Assert.True(vm.IsFlying); Assert.False(vm.IsOverview); Assert.True(vm.SceneLightingVisible);
         Assert.Equal(position, vm.Camera.Position); Assert.Same(sourceView, vm.Surface);
@@ -53,7 +57,7 @@ public sealed class NavigationQualityTests
         Assert.Contains(lit, e => e.Name.LocalName == "AmbientLight3D");
         Assert.Contains(lit, e => e.Name.LocalName == "DirectionalLight3D");
         Assert.Contains(shell.Descendants(), e => (string?)e.Attribute("Command") == "{Binding HomeCommand}" &&
-            (string?)e.Attribute("Content") == "Весь объект · Home");
+            (string?)e.Attribute("Content") == "{loc:Text 'Весь объект · Home'}");
     });
 
     [Fact]

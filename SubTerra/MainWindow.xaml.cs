@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using HelixToolkit.SharpDX;
 using HelixToolkit.SharpDX.Utilities;
 using Microsoft.Win32;
+using SubTerra.Localization;
 using SubTerra.Services;
 using SubTerra.Navigation;
 using HelixToolkit.Wpf.SharpDX;
@@ -15,6 +16,7 @@ using SubTerra.Simulation;
 using SubTerra.ViewModels;
 using SubTerra.Views;
 using SubTerra.Rendering;
+using static SubTerra.Localization.InterfaceLanguage;
 
 namespace SubTerra;
 
@@ -46,6 +48,7 @@ public partial class MainWindow : Window
         _interaction = new WpfSessionInteraction(() => this);
         _viewModel = new MainViewModel(new SimulatedScanSource(), new SessionStorage(), access: _access, interaction: _interaction,
             workspaceStore: workspaceStore ?? new WorkspaceStateStore());
+        InterfaceLanguage.Shared.Current = _viewModel.Language;
         InitializeComponent();
         DataContext = _viewModel;
         _walk = new WalkController(this, Viewport, _viewModel);
@@ -84,6 +87,13 @@ public partial class MainWindow : Window
         if (sender is not Button { ContextMenu: { } menu } button) return;
         menu.PlacementTarget = button;
         menu.IsOpen = true;
+    }
+    private void Language_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: UiLanguage language } item) return;
+        InterfaceLanguage.Shared.Current = language;
+        _viewModel.SetInterfaceLanguage(language);
+        item.SetCurrentValue(MenuItem.IsCheckedProperty, true);
     }
     private void Diagnostics_Tick(object? sender, EventArgs e)
     {
@@ -125,7 +135,7 @@ public partial class MainWindow : Window
     private async void Open_Click(object sender, RoutedEventArgs e)
     {
         if (!_viewModel.CanInteract) return;
-        var dialog = new OpenFileDialog { Title = "Открыть проект или 3D-скан", Filter = ScanImportWindow.ProjectOrScanFilter, CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = Translate("Открыть проект или 3D-скан"), Filter = ScanImportWindow.ProjectOrScanFilter, CheckFileExists = true };
         if (dialog.ShowDialog(this) == true) await OpenWorkspaceFileAsync(dialog.FileName);
     }
 
@@ -157,7 +167,7 @@ public partial class MainWindow : Window
     private async void Import_Click(object sender, RoutedEventArgs e)
     {
         if (!_viewModel.CanInteract) return;
-        var dialog = new OpenFileDialog { Title = "Новый проект из скана", Filter = ScanImportWindow.ScanFilter, CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = Translate("Новый проект из скана"), Filter = ScanImportWindow.ScanFilter, CheckFileExists = true };
         if (dialog.ShowDialog(this) == true) await ImportScanFileAsync(dialog.FileName);
     }
     private async Task ImportScanFileAsync(string path)
@@ -175,7 +185,7 @@ public partial class MainWindow : Window
         if (!_viewModel.ExportPersonModelCommand.CanExecute(null)) return;
         var dialog = new SaveFileDialog
         {
-            Title = "Сохранить модель для передачи", Filter = "Модель людей SubTerra (*.json)|*.json",
+            Title = Translate("Сохранить модель для передачи"), Filter = Translate("Модель людей SubTerra (*.json)") + "|*.json",
             DefaultExt = ".json", FileName = "person-models.shared.json"
         };
         if (dialog.ShowDialog(this) == true) _viewModel.ExportSelectedPersonModel(dialog.FileName);
@@ -184,13 +194,23 @@ public partial class MainWindow : Window
     {
         if (!_viewModel.CanExport) return;
         _viewModel.Pause();
-        var dialog = new SaveFileDialog { Title = "Экспорт облака точек", Filter = "Облако точек PLY (*.ply)|*.ply", DefaultExt = ".ply", FileName = "Subterra_scan" };
+        var dialog = new SaveFileDialog { Title = Translate("Экспорт облака точек"), Filter = Translate("Облако точек PLY (*.ply)") + "|*.ply", DefaultExt = ".ply", FileName = "Subterra_scan" };
         if (dialog.ShowDialog(this) == true) await _viewModel.ExportAsync(dialog.FileName);
+    }
+    private async void ExportRoomPlan_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanExportRoomPlan) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = Translate("Экспорт плана комнаты"), DefaultExt = ".png", FileName = "SubTerra-plan",
+            Filter = Translate("Чертёж с размерами (*.png)") + "|*.png|" + Translate("Чертёж с проекцией скана (*.png)") + "|*.png"
+        };
+        if (dialog.ShowDialog(this) == true) await _viewModel.ExportRoomPlanAsync(dialog.FileName, includeScan: dialog.FilterIndex == 2);
     }
     private async void ExportReconstruction_Click(object sender, RoutedEventArgs e)
     {
         if (!_viewModel.CanExportReconstruction) return;
-        var dialog = new SaveFileDialog { Title = "Экспорт реконструкции · содержит достроенные поверхности", Filter = "Модель PLY (*.ply)|*.ply", DefaultExt = ".ply", FileName = "Subterra_reconstruction" };
+        var dialog = new SaveFileDialog { Title = Translate("Экспорт реконструкции · содержит достроенные поверхности"), Filter = Translate("Модель PLY (*.ply)") + "|*.ply", DefaultExt = ".ply", FileName = "Subterra_reconstruction" };
         if (dialog.ShowDialog(this) == true) await _viewModel.ExportReconstructionAsync(dialog.FileName);
     }
     private async void ExportTunnelMesh_Click(object sender, RoutedEventArgs e) => await ExportTunnelMeshAsync(false);
@@ -200,8 +220,8 @@ public partial class MainWindow : Window
         if (!_viewModel.CanExportTunnelMesh) return;
         var dialog = new SaveFileDialog
         {
-            Title = completionOnly ? "Экспорт достроенных участков тоннеля" : "Экспорт сетки тоннеля",
-            Filter = "Модель PLY (*.ply)|*.ply",
+            Title = Translate(completionOnly ? "Экспорт достроенных участков тоннеля" : "Экспорт сетки тоннеля"),
+            Filter = Translate("Модель PLY (*.ply)") + "|*.ply",
             DefaultExt = ".ply",
             FileName = completionOnly ? "tunnel-completion" : "tunnel-mesh"
         };
@@ -210,7 +230,7 @@ public partial class MainWindow : Window
     private async void ExportTunnelLabels_Click(object sender, RoutedEventArgs e)
     {
         if (!_viewModel.CanExportTunnelLabels) return;
-        var dialog = new SaveFileDialog { Title = "Экспорт разметки тоннеля", Filter = "XYZ-разметка CSV (*.csv)|*.csv", DefaultExt = ".csv", FileName = "tunnel-xyz-labels" };
+        var dialog = new SaveFileDialog { Title = Translate("Экспорт разметки тоннеля"), Filter = Translate("XYZ-разметка CSV (*.csv)") + "|*.csv", DefaultExt = ".csv", FileName = "tunnel-xyz-labels" };
         if (dialog.ShowDialog(this) == true) await _viewModel.ExportTunnelLabelsAsync(dialog.FileName);
     }
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -252,7 +272,7 @@ public partial class MainWindow : Window
         // These shortcuts remain global, including while a slider or numeric field has focus.
         if (e.Key == Key.F11)
         {
-            if (!e.IsRepeat) _viewModel.IsPresentationMode = !_viewModel.IsPresentationMode;
+            if (!e.IsRepeat) _viewModel.PresentationCommand.Execute(null);
             e.Handled = true; return;
         }
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.S)
@@ -265,12 +285,12 @@ public partial class MainWindow : Window
             if (!e.IsRepeat) { if (e.Key == Key.S) Save_Click(this, new()); else Open_Click(this, new()); }
             e.Handled = true; return;
         }
-        if (_viewModel.IsWelcomeVisible) return;
         if (e.Key == Key.Escape && _viewModel.IsPresentationMode && !_viewModel.IsNavigating)
         {
             if (!e.IsRepeat) _viewModel.IsPresentationMode = false;
             e.Handled = true; return;
         }
+        if (_viewModel.IsWelcomeVisible) return;
         if (e.Key == Key.Escape && _viewModel.IsNavigating && Keyboard.FocusedElement is not ComboBox { IsDropDownOpen: true })
         {
             if (!e.IsRepeat) _viewModel.ReturnToOverview();

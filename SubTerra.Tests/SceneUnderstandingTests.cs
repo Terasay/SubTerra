@@ -150,6 +150,46 @@ public sealed class SceneUnderstandingTests
     }
 
     [Fact]
+    public async Task SceneTrainingExportsOnlyReviewedLabelsAndKeepsUnlabeledContext()
+    {
+        var directory = WorkspaceFeatureTests.TemporaryDirectory();
+        try
+        {
+            var project = Project(); var doc = SceneUnderstandingService.PrepareManual(project, default);
+            Assert.True(doc.IsManual); Assert.Empty(doc.Regions);
+            Assert.All(doc.Points, p => Assert.Equal(SceneClass.Unknown, p.SuggestedClass));
+            var storage = new SessionStorage(); var path = Path.Combine(directory, "training.csv");
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                storage.ExportSceneTrainingCsvAsync(path, project with { SceneUnderstanding = doc }));
+            Assert.False(File.Exists(path));
+
+            doc = Document(project);
+            var regions = new SceneRegion[] { new(1, SceneClass.Wall, 1, SceneClass.Board),
+                new(2, SceneClass.Window, 1, SceneClass.Unknown), new(3, SceneClass.Floor, 126) };
+            doc = doc with { Regions = regions, Points = doc.Points.Select((p, i) => p with { RegionId = Math.Min(i + 1, 3) }).ToArray() };
+            doc = SceneUnderstandingService.RetainReviews(Document(project) with
+            {
+                Regions = [new(1, SceneClass.Wall, 128)],
+            }, doc);
+            Assert.Equal(SceneClass.Board, doc.Regions.Single(region => region.Id == doc.Points[0].RegionId).ReviewedClass);
+            Assert.Equal(SceneClass.Unknown, doc.Regions.Single(region => region.Id == doc.Points[1].RegionId).ReviewedClass);
+            project = project with { SceneUnderstanding = doc };
+            Assert.Equal(1, await storage.ExportSceneTrainingCsvAsync(path, project));
+            var lines = await File.ReadAllLinesAsync(path);
+            Assert.Equal("capture_id,source_sha256,point_index,x_m,y_m,z_m,r,g,b,label", lines[0]);
+            var capture = Assert.Single(PersonCaptureIdentity.Capture(project));
+            Assert.Equal($"{capture},{Assert.Single(doc.Inputs).PointsHash},0,0,3,0,136,153,170,Board", lines[1]);
+            Assert.Equal(129, lines.Length);
+            Assert.All(lines.Skip(2), row => Assert.EndsWith(",", row));
+
+            var changed = project.Replace(project.Active! with { Transform = new(1) });
+            await Assert.ThrowsAsync<InvalidOperationException>(() => storage.ExportSceneTrainingCsvAsync(path, changed));
+            Assert.Equal(lines, await File.ReadAllLinesAsync(path));
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
     public Task ReviewingSceneClassesSupportsUndoAndGuestAccess() => ScanControlTests.OnSta(async () =>
     {
         var directory = WorkspaceFeatureTests.TemporaryDirectory();
@@ -162,6 +202,7 @@ public sealed class SceneUnderstandingTests
             using var vm = new MainViewModel(new WorkspaceFeatureTests.MemoryScanSource(), storage, access: access, interaction: new TestInteraction());
             await vm.OpenAsync(path);
             Assert.True(vm.HasSceneUnderstanding); Assert.True(vm.SceneUnderstandingVisible);
+            Assert.True(vm.CanExportSceneTraining);
             Assert.NotNull(vm.SceneUnderstandingGeometry);
             vm.SelectedSceneClass = vm.SceneClasses.Single(c => c.Kind == SceneClass.Floor);
             vm.ConfirmSceneRegionCommand.Execute(null);
@@ -197,6 +238,7 @@ public sealed class SceneUnderstandingTests
             access.Logout();
             Assert.False(vm.ConfirmSceneRegionCommand.CanExecute(null));
             Assert.False(vm.AnalyzeSceneCommand.CanExecute(null));
+            Assert.False(vm.CanExportSceneTraining);
         }
         finally { Directory.Delete(directory, true); }
     });

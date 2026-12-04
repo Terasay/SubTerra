@@ -307,7 +307,8 @@ internal static class Program
 
     private static int RunImportedStress(int count)
     {
-        if (count is < 1000 or > ImportedScan.MaximumPoints) throw new ArgumentOutOfRangeException(nameof(count), "Число точек: 1000–5000000.");
+        if (count is < 1000 or > ImportedScan.MaximumPoints)
+            throw new ArgumentOutOfRangeException(nameof(count), $"Число точек должно быть от 1000 до {ImportedScan.MaximumPoints:N0}.");
         var stem = Path.Combine(Path.GetTempPath(), $"subterra-stress-{Guid.NewGuid():N}");
         var scanPath = stem + ".ply"; var sessionPath = stem + ".subterra";
         using var cancellation = new CancellationTokenSource();

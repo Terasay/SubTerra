@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Numerics;
+using SubTerra.Localization;
 using SubTerra.Models;
 using SubTerra.Rendering;
 using SubTerra.Services;
@@ -49,10 +50,12 @@ public sealed class WorkspaceFeatureTests
                 vm.MouseSensitivity = 1.8; vm.InvertMouseY = true; vm.WalkSpeed = 4; vm.FlightSpeed = 12;
                 vm.FastMultiplier = 2; vm.AdaptiveQuality = false;
                 vm.LevelFlight = false; vm.PointQuality = PointCloudQuality.All[^1];
+                vm.SetInterfaceLanguage(UiLanguage.Kazakh);
                 Assert.True(await vm.SaveAsync(path));
                 await vm.FlushPreferencesAsync();
             }
             using var restored = new MainViewModel(new MemoryScanSource(), new SessionStorage(), workspaceStore: new WorkspaceStateStore(directory));
+            Assert.Equal(UiLanguage.Kazakh, restored.Language);
             Assert.Equal(1.8, restored.MouseSensitivity); Assert.True(restored.InvertMouseY);
             Assert.Equal(4, restored.WalkSpeed); Assert.Equal(12, restored.FlightSpeed);
             Assert.Equal(2, restored.FastMultiplier); Assert.False(restored.AdaptiveQuality);

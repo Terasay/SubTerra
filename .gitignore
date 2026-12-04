@@ -24,6 +24,7 @@
 
 # Captured sessions and exports (not source assets)
 *.subterra
+!/samples/indoor-analysis/Classroom.subterra
 *.ply
 !/samples/scan-import/*.ply
 !/samples/indoor-analysis/*.ply
@@ -47,6 +48,8 @@ person-models.json
 .codex/
 
 # Temporary and OS files
+__pycache__/
+*.pyc
 *.log
 *.tmp
 *.bak

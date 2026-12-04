@@ -43,9 +43,18 @@ public sealed partial class MainViewModel
     public bool StructureIsStale => _structureDocument?.IsStale == true;
     public bool CanReviewStructure => CanManageProject && !IsTunnelMode && !IsScreenSelecting && !StructureIsStale && SelectedStructureSurface is not null;
     public bool StructureVisible => HasStructureAnalysis && !StructureIsStale && ShowStructure && IsImported && !IsTunnelMode;
-    public string StructureCountsText => _structureAnalysis is { } result ?
-        $"Поверхностей: {result.Surfaces.Length} · подтверждено: {result.Surfaces.Count(s => s.Review == StructureReviewState.Confirmed)} · отклонено: {result.Surfaces.Count(s => s.Review == StructureReviewState.Rejected)}" :
-        "Пол, стены и потолок одного помещения";
+    public string StructureCountsText
+    {
+        get
+        {
+            if (_structureAnalysis is not { } result) return "Пол, стены и потолок одного помещения";
+            var confirmed = result.Surfaces.Count(s => s.Review == StructureReviewState.Confirmed && !s.IsDraftSupport);
+            var draft = result.Surfaces.Count(s => s.IsDraftSupport);
+            var rejected = result.Surfaces.Count(s => s.Review == StructureReviewState.Rejected);
+            return $"Поверхностей: {result.Surfaces.Length} · проверено: {confirmed} · отклонено: {rejected}" +
+                (draft == 0 ? "" : $" · опор черновика: {draft}");
+        }
+    }
     public string StructureDataText => _structureAnalysis is { } result ?
         $"Выборка {result.SampleCount:N0} из {result.SourcePointCount:N0} точек · допуск {result.Options.DistanceTolerance:F3} м" :
         "Анализ видимых сканов. Вертикаль — Z. Классы проверяет оператор.";
@@ -58,11 +67,10 @@ public sealed partial class MainViewModel
     public string StructureSummary => _structureAnalysis is not { } result ?
         "Видимые сканы одного помещения · вертикаль Z. Результаты — геометрические кандидаты." :
         (StructureIsStale ? "АНАЛИЗ УСТАРЕЛ · сканы изменились. Подсветка скрыта; повторите анализ или отмените изменение. " : "") +
-        $"Поверхностей: {result.Surfaces.Length} · подтверждено: {result.Surfaces.Count(s => s.Review == StructureReviewState.Confirmed)} · " +
-        $"отклонено: {result.Surfaces.Count(s => s.Review == StructureReviewState.Rejected)}. " +
+        StructureCountsText + ". " +
         $"Выборка {result.SampleCount:N0} из {result.SourcePointCount:N0} · допуск {result.Options.DistanceTolerance:F3} м. " +
         (result.Surfaces.Length == 0 ? "Не найдено достаточно крупных плоских участков." :
-            result.Surfaces.Any(s => s.Review == StructureReviewState.Proposed) ? "Кандидаты требуют проверки оператором." : "Проверка поверхностей завершена.");
+            result.Surfaces.Any(s => s.Review == StructureReviewState.Proposed || s.IsDraftSupport) ? "Кандидаты требуют проверки оператором." : "Проверка поверхностей завершена.");
     public StructureSurface? SelectedStructureSurface
     {
         get => _selectedStructureSurface;
@@ -131,7 +139,7 @@ public sealed partial class MainViewModel
         if (!CanReviewStructure || SelectedStructureSurface is not { } surface || _structureDocument is not { } document) return;
         var kind = review == StructureReviewState.Proposed ? surface.SuggestedKind!.Value :
             review == StructureReviewState.Confirmed ? SelectedStructureClass?.Kind ?? surface.Kind : surface.Kind;
-        var changed = surface with { Kind = kind, Review = review };
+        var changed = surface with { Kind = kind, Review = review, IsDraftSupport = false };
         if (changed == surface) return;
         var result = document.Result with { Surfaces = document.Result.Surfaces.Select(s => s.Id == surface.Id ? changed : s).ToArray() };
         CommitStructureDocument(document with { Result = result }, review switch

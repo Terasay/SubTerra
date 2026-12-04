@@ -32,6 +32,10 @@ public static class RoomPlanner
     public static bool IsCurrent(StructureAnalysisDocument document) =>
         document.Room is { } room && !document.IsStale && room.SourceSignature == Signature(document, room.SurfaceIds);
 
+    public static bool UsesDraftSupports(StructureAnalysisDocument? document, RoomPlan room) =>
+        document?.Result.Surfaces.Any(surface => surface.IsDraftSupport &&
+            (surface.Id == room.FloorSurfaceId || surface.Id == room.CeilingSurfaceId || room.WallSurfaceIds.Contains(surface.Id))) == true;
+
     public static RoomBuildResult Build(StructureAnalysisDocument document, string name, CancellationToken token = default, int[]? surfaceIds = null, Vector3? interiorPoint = null)
     {
         token.ThrowIfCancellationRequested();
@@ -77,8 +81,8 @@ public static class RoomPlanner
             }
         var hull = Hull(intersections);
         if (hull.Length is < 3 or > 24) return Fail("Не удалось получить устойчивый выпуклый контур комнаты.");
-        var bottom = hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)Height(floor, p))).ToArray();
-        var top = ceiling is null ? [] : hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)Height(ceiling, p))).ToArray();
+        var bottom = hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)floor.HeightAt(p.X, p.Y))).ToArray();
+        var top = ceiling is null ? [] : hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)ceiling.HeightAt(p.X, p.Y))).ToArray();
         if (bottom.Concat(top).Any(p => !InspectionPoint.From(p).IsValid)) return Fail("Контур выходит за допустимые координаты проекта.");
         for (var i = 0; i < bottom.Length; i++)
         {
@@ -125,7 +129,7 @@ public static class RoomPlanner
             double minZ = double.PositiveInfinity, maxZ = double.NegativeInfinity;
             foreach (var sample in side.Samples)
             {
-                var p = sample.Position; var relativeZ = p.Z - Height(floor, new(p.X, p.Y));
+                var p = sample.Position; var relativeZ = p.Z - floor.HeightAt(p.X, p.Y);
                 minZ = Math.Min(minZ, relativeZ); maxZ = Math.Max(maxZ, relativeZ);
                 var t = ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / (length * length);
                 if (relativeZ >= .15 && relativeZ <= bandTop && t >= 0 && t <= 1) observed[Math.Min(bins - 1, (int)(t * bins))] = true;
@@ -142,7 +146,6 @@ public static class RoomPlanner
         room = room with { Gaps = gaps.ToArray(), IncompleteWallIds = incomplete.Distinct().ToArray() };
         return new(room, "План построен по опорным плоскостям. Проверьте контур и возможные проёмы.");
     }
-    private static double Height(StructureSurface plane, Point p) => -(plane.Offset + plane.Normal.X * p.X + plane.Normal.Y * p.Y) / plane.Normal.Z;
     private static Point[] Hull(List<Point> points)
     {
         var sorted = points.OrderBy(p => p.X).ThenBy(p => p.Y).ToArray(); var distinct = new List<Point>();
@@ -185,7 +188,7 @@ public static class RoomPlanEditor
         Vector3 Position(int surfaceId)
         {
             var plane = document.Result.Surfaces.Single(s => s.Id == surfaceId);
-            var z = -(plane.Offset + plane.Normal.X * x + plane.Normal.Y * y) / plane.Normal.Z;
+            var z = plane.HeightAt(x, y);
             return new((float)x, (float)y, (float)z);
         }
         var bottom = room.FloorContour.ToArray(); bottom[index] = Position(room.FloorSurfaceId);
@@ -278,6 +281,11 @@ public static class RoomTopology
     public static bool Contains(RoomPlan room, Vector3 point)
     {
         if (!room.HasHeight || point.Z < room.FloorContour.Min(p => p.Z) - .1f || point.Z > room.CeilingContour.Max(p => p.Z) + .1f) return false;
+        return ContainsXY(room, point);
+    }
+
+    public static bool ContainsXY(RoomPlan room, Vector3 point)
+    {
         for (var i = 0; i < room.FloorContour.Length; i++)
         {
             var a = room.FloorContour[i]; var b = room.FloorContour[(i + 1) % room.FloorContour.Length];

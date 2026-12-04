@@ -145,7 +145,7 @@ public sealed class ThemeRenderingTests
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
         var document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "ThemeExamples", "MainWindow.xaml"));
         var root = document.Root!; root.Name = p + "Border";
-        var events = new HashSet<string> { "Loaded", "Closing", "Closed", "PreviewKeyDown", "StateChanged", "SizeChanged", "MouseLeftButtonDown", "Click", "SelectionChanged", "KeyDown", "PreviewDragOver", "PreviewDragLeave", "PreviewDrop", "SaveAsRequested", "ExportRequested", "ExportReconstructionRequested" };
+        var events = new HashSet<string> { "Loaded", "Closing", "Closed", "PreviewKeyDown", "StateChanged", "SizeChanged", "MouseLeftButtonDown", "Click", "SelectionChanged", "KeyDown", "PreviewDragOver", "PreviewDragLeave", "PreviewDrop", "SaveAsRequested", "ExportRequested", "ExportReconstructionRequested", "ExportPlanRequested" };
         foreach (var attribute in root.DescendantsAndSelf().Attributes().ToArray())
             if (attribute.Name == x + "Class" || events.Contains(attribute.Name.LocalName)) attribute.Remove();
         foreach (var attribute in root.Attributes().Where(a => !a.IsNamespaceDeclaration).ToArray())
@@ -153,6 +153,7 @@ public sealed class ThemeRenderingTests
             { root.SetAttributeValue("TextElement." + attribute.Name.LocalName, attribute.Value); attribute.Remove(); }
             else if (attribute.Name.LocalName is not ("Width" or "Height" or "MinWidth" or "MinHeight" or "Background" or "UseLayoutRounding" or "SnapsToDevicePixels")) attribute.Remove();
         root.SetAttributeValue(XNamespace.Xmlns + "views", "clr-namespace:SubTerra.Views;assembly=SubTerra");
+        root.SetAttributeValue(XNamespace.Xmlns + "loc", "clr-namespace:SubTerra.Localization;assembly=SubTerra");
         foreach (var element in root.Descendants().Where(e => e.Name.NamespaceName == "clr-namespace:SubTerra.Views"))
             element.Name = XName.Get(element.Name.LocalName, "clr-namespace:SubTerra.Views;assembly=SubTerra");
         root.Elements().Where(e => e.Name.LocalName == "WindowChrome.WindowChrome").Remove();

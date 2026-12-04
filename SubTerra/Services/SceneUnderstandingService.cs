@@ -12,6 +12,7 @@ namespace SubTerra.Services;
 public static class SceneUnderstandingService
 {
     public const int MaximumPoints = 120_000;
+    public const int MaximumRegions = 512;
     public const string ModelName = "PTv3 · ScanNet-20";
     public static string RuntimeDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SubTerra", "SceneAi");
     public static string PythonPath => Path.Combine(RuntimeDirectory, ".venv", "Scripts", "python.exe");
@@ -43,13 +44,52 @@ public static class SceneUnderstandingService
         IsStale = !document.Inputs.SequenceEqual(StructureProvenance.CaptureInputs(project)) || document.ColorsHash != ColorsHash(project)
     };
 
+    public static SceneUnderstandingDocument PrepareManual(ScanProject project, CancellationToken token)
+    {
+        project.Validate(token);
+        var inputs = StructureProvenance.CaptureInputs(project, token);
+        var total = VisiblePointCount(project);
+        var points = SamplePoints(project, total, Math.Min(total, MaximumPoints), token)
+            .Select(point => new ScenePoint(point.Source, SceneClass.Unknown, 0, 0)).ToArray();
+        return new(1, ModelName, DateTimeOffset.UtcNow, inputs, ColorsHash(project), points, [], IsManual: true);
+    }
+
+    private static int VisiblePointCount(ScanProject project)
+    {
+        var total = project.Objects.Where(o => o.IsVisible).Sum(o => o.PointCount);
+        if (total < 64) throw new InvalidOperationException("Для разметки нужно хотя бы 64 видимые точки.");
+        return total;
+    }
+
+    private static IEnumerable<(SourcePointReference Source, Vector3 Position, uint Color)> SamplePoints(
+        ScanProject project, int total, int count, CancellationToken token)
+    {
+        var ordinal = 0; var sampled = 0;
+        foreach (var obj in project.Objects.Where(o => o.IsVisible))
+        {
+            var matrix = obj.Matrix;
+            for (var i = 0; i < obj.Source.Points.Length && sampled < count; i++)
+            {
+                if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
+                if (!obj.Includes(i)) continue;
+                if (ordinal == (long)sampled * total / count)
+                {
+                    var position = Vector3.Transform(obj.Source.Points[i].Position, matrix);
+                    var color = obj.Source.Colors.Length > 0 ? obj.Source.Colors[i] : 0x808080u;
+                    yield return (new(obj.Id, i), position, color);
+                    sampled++;
+                }
+                ordinal++;
+            }
+        }
+    }
+
     public static async Task<SceneUnderstandingDocument> AnalyzeAsync(ScanProject project, IProgress<double>? progress, CancellationToken token)
     {
         if (!IsInstalled) throw new InvalidOperationException("Установите локальную модель с помощью scripts/Setup-SceneAi.ps1 и повторите анализ.");
         project.Validate(token);
         var inputs = StructureProvenance.CaptureInputs(project, token);
-        var total = project.Objects.Where(o => o.IsVisible).Sum(o => o.PointCount);
-        if (total < 64) throw new InvalidOperationException("Для анализа нужно хотя бы 64 видимые точки.");
+        var total = VisiblePointCount(project);
         var count = Math.Min(total, MaximumPoints);
         var sources = new List<SourcePointReference>(count);
         var positions = new List<Vector3>(count);
@@ -61,24 +101,12 @@ public static class SceneUnderstandingService
             var outputPath = Path.Combine(directory, "output.json");
             using (var writer = new BinaryWriter(File.Create(inputPath)))
             {
-                var ordinal = 0;
-                foreach (var obj in project.Objects.Where(o => o.IsVisible))
+                foreach (var point in SamplePoints(project, total, count, token))
                 {
-                    var matrix = obj.Matrix;
-                    for (var i = 0; i < obj.Source.Points.Length; i++)
-                    {
-                        if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
-                        if (!obj.Includes(i)) continue;
-                        if (sources.Count < count && ordinal == (long)sources.Count * total / count)
-                        {
-                            var p = Vector3.Transform(obj.Source.Points[i].Position, matrix);
-                            var color = obj.Source.Colors.Length > 0 ? obj.Source.Colors[i] : 0x808080u;
-                            sources.Add(new(obj.Id, i)); positions.Add(p);
-                            writer.Write(p.X); writer.Write(p.Y); writer.Write(p.Z);
-                            writer.Write((float)(color >> 16 & 255)); writer.Write((float)(color >> 8 & 255)); writer.Write((float)(color & 255));
-                        }
-                        ordinal++;
-                    }
+                    var (source, p, color) = point;
+                    sources.Add(source); positions.Add(p);
+                    writer.Write(p.X); writer.Write(p.Y); writer.Write(p.Z);
+                    writer.Write((float)(color >> 16 & 255)); writer.Write((float)(color >> 8 & 255)); writer.Write((float)(color & 255));
                 }
             }
             progress?.Report(10);
@@ -155,6 +183,36 @@ public static class SceneUnderstandingService
         return new(1, ModelName, DateTimeOffset.UtcNow, inputs, ColorsHash(project), points, regions.ToArray());
     }
 
+    public static SceneUnderstandingDocument RetainReviews(SceneUnderstandingDocument current,
+        SceneUnderstandingDocument? previous, CancellationToken token = default)
+    {
+        if (previous is null || previous.IsStale || previous.ColorsHash != current.ColorsHash ||
+            !previous.Inputs.SequenceEqual(current.Inputs)) return current;
+        var reviewed = previous.Regions.Where(r => r.ReviewedClass.HasValue).ToArray();
+        if (reviewed.Length == 0) return current;
+
+        var reviewedIds = reviewed.Select((r, index) => (r.Id, NewId: index + 1)).ToDictionary(r => r.Id, r => r.NewId);
+        var reviewedPoints = previous.Points.Where(p => reviewedIds.ContainsKey(p.RegionId))
+            .ToDictionary(p => p.Source, p => reviewedIds[p.RegionId]);
+        var proposals = current.Regions.OrderByDescending(r => r.PointCount).ThenBy(r => r.Id)
+            .Take(MaximumRegions - reviewed.Length).OrderBy(r => r.Id).ToArray();
+        var proposalIds = proposals.Select((r, index) => (r.Id, NewId: reviewed.Length + index + 1))
+            .ToDictionary(r => r.Id, r => r.NewId);
+        var counts = new int[reviewed.Length + proposals.Length + 1];
+        var points = new ScenePoint[current.Points.Length];
+        for (var i = 0; i < points.Length; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            var point = current.Points[i];
+            var id = reviewedPoints.TryGetValue(point.Source, out var oldId) ? oldId : proposalIds.GetValueOrDefault(point.RegionId);
+            points[i] = point with { RegionId = id };
+            counts[id]++;
+        }
+        var regions = reviewed.Select(r => r with { Id = reviewedIds[r.Id], PointCount = counts[reviewedIds[r.Id]] })
+            .Concat(proposals.Select(r => r with { Id = proposalIds[r.Id], PointCount = counts[proposalIds[r.Id]] }));
+        return current with { Points = points, Regions = regions.Where(r => r.PointCount > 0).ToArray() };
+    }
+
     public static void Validate(ScanProject project, SceneUnderstandingDocument document)
     {
         static bool Hash(string? value) => value is { Length: 64 } && value.All(Uri.IsHexDigit);
@@ -166,7 +224,7 @@ public static class SceneUnderstandingService
                 (i.MaskHash != "all" && !Hash(i.MaskHash)) || (i.MaskHash == "all" && i.IncludedCount != i.PointCount) || i.Transform is null) ||
             document.Inputs.Sum(i => (long)i.PointCount) > ImportedScan.MaximumPoints || !Hash(document.ColorsHash) ||
             document.Points is null || document.Points.Length is < 1 or > MaximumPoints || document.Points.Any(p => p is null) ||
-            document.Regions is null || document.Regions.Length > 512 || document.Regions.Any(r => r is null) ||
+            document.Regions is null || document.Regions.Length > MaximumRegions || document.Regions.Any(r => r is null) ||
             document.Regions.Select(r => r.Id).Distinct().Count() != document.Regions.Length)
             throw new InvalidDataException("Повреждена разметка сцены.");
         foreach (var input in document.Inputs) input.Transform.Validate();
@@ -177,6 +235,7 @@ public static class SceneUnderstandingService
         foreach (var point in document.Points)
         {
             if (!references.Add(point.Source) || !Enum.IsDefined(point.SuggestedClass) || point.SuggestedClass > SceneClass.OtherFurniture ||
+                document.IsManual && (point.SuggestedClass != SceneClass.Unknown || point.Score != 0) ||
                 !float.IsFinite(point.Score) || point.Score is < 0 or > 1 || point.RegionId < 0 || point.RegionId != 0 && !regions.ContainsKey(point.RegionId) ||
                 !inputs.TryGetValue(point.Source.ObjectId, out var stamp) || !stamp.IsVisible || point.Source.PointIndex < 0 || point.Source.PointIndex >= stamp.PointCount ||
                 !document.IsStale && (!objects.TryGetValue(point.Source.ObjectId, out var obj) || !obj.IsVisible ||

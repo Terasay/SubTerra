@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using SubTerra.Models;
+using SubTerra.Rendering;
 using SubTerra.Services;
 using SubTerra.ViewModels;
 using SubTerra.Views;
@@ -15,6 +16,20 @@ namespace SubTerra.Tests;
 
 public sealed class RoomWorkflowTests
 {
+    [Fact]
+    public Task PackagedClassroomOpensWithACurrentPlanForGuests() => ScanControlTests.OnSta(async () =>
+    {
+        using var vm = Vm(new(false));
+        await vm.OpenAsync(Path.Combine(AppContext.BaseDirectory, "ScanExamples", "Classroom.subterra"));
+        Assert.False(vm.HasNotification, vm.Notification);
+        Assert.True(vm.RoomPlanVisible);
+        Assert.False(vm.RoomIsStale);
+        Assert.InRange(vm.CurrentRoomPlan!.AreaSquareMeters, 29.8, 30.2);
+        vm.SelectWorkspaceViewCommand.Execute("План 2D");
+        Assert.True(vm.IsPlanView);
+        Assert.False(vm.CanExportRoomPlan);
+    });
+
     [Fact]
     public Task SwitchingRoomsPreservesOtherPlansAndGuestAccess() => ScanControlTests.OnSta(async () =>
     {
@@ -83,6 +98,90 @@ public sealed class RoomWorkflowTests
         Assert.Equal(3747, (await new SessionStorage().LoadAsync(path)).Project!.Active!.Source.Points.Length);
         vm.RemoveRoomCommand.Execute(null); Assert.False(vm.HasRoom); await vm.UndoProjectCommand.ExecuteAsync(); Assert.True(vm.HasRoom);
     });
+
+    [Fact]
+    public Task OpeningADraftRoomStartsInTheOriginalPointCloud() => ScanControlTests.OnSta(async () =>
+    {
+        using var files = new Files();
+        var project = await RoomPlannerTests.PlannedRoom();
+        var document = project.Structure!;
+        var result = document.Result with
+        {
+            Options = document.Result.Options with { UseNeuralClasses = true },
+            Surfaces = document.Result.Surfaces.Select(surface => surface with
+            {
+                IsDraftSupport = surface.Review == StructureReviewState.Confirmed
+            }).ToArray()
+        };
+        document = document with { Result = result, Algorithm = StructureAnalysisResult.NeuralAlgorithm };
+        var room = document.Room!;
+        document = document with { Room = room with { SourceSignature = RoomPlanner.Signature(document, room.SurfaceIds) } };
+        var file = Path.Combine(files.Directory, "draft.subterra");
+        await new SessionStorage().SaveAsync(file, (project with { Structure = document }).ToSession(), 1);
+
+        using var guest = Vm(new(false));
+        await guest.OpenAsync(file);
+        Assert.False(guest.HasNotification, guest.Notification);
+        Assert.True(guest.RoomPlanVisible);
+        Assert.True(guest.IsPoints);
+        Assert.Equal(project.PointCount, guest.RenderedPointCount);
+        Assert.Contains("проверено: 0", guest.StructureCountsText);
+    });
+
+    [Fact]
+    public Task PlanPngExportsTheCurrentRoomAtA4AndRequiresAdmin() => ScanControlTests.OnSta(async () =>
+    {
+        using var files = new Files(); using var vm = Vm(); await Prepare(vm); await vm.BuildRoomAsync();
+        Assert.True(vm.CanExportRoomPlan);
+        var png = Path.Combine(files.Directory, "room.png");
+        await vm.ExportRoomPlanAsync(png);
+        using (var stream = File.OpenRead(png))
+        {
+            var frame = Assert.Single(new PngBitmapDecoder(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames);
+            Assert.Equal(3508, frame.PixelWidth);
+            Assert.Equal(2480, frame.PixelHeight);
+            Assert.InRange(frame.DpiX, 299.95, 300.05);
+            Assert.InRange(frame.DpiY, 299.95, 300.05);
+        }
+        var overlay = Path.Combine(files.Directory, "room-scan.png");
+        await vm.ExportRoomPlanAsync(overlay, includeScan: true);
+        Assert.False(vm.HasNotification, vm.Notification);
+        Assert.False(File.ReadAllBytes(png).SequenceEqual(File.ReadAllBytes(overlay)));
+        var project = Path.Combine(files.Directory, "room.subterra"); Assert.True(await vm.SaveAsync(project));
+        using var guest = Vm(new(false)); await guest.OpenAsync(project);
+        var forbidden = Path.Combine(files.Directory, "forbidden.png");
+        Assert.False(guest.CanExportRoomPlan); await guest.ExportRoomPlanAsync(forbidden, includeScan: true); Assert.False(File.Exists(forbidden));
+        vm.SelectedStructureSurface = vm.StructureSurfaces.First(s => s.Kind == StructureSurfaceKind.Wall);
+        vm.RejectStructureSurfaceCommand.Execute(null);
+        Assert.False(vm.CanExportRoomPlan); await vm.ExportRoomPlanAsync(forbidden); Assert.False(File.Exists(forbidden));
+    });
+
+    [Fact]
+    public async Task PlanProjectionKeepsTheHighestVisibleMeasurementBelowTheCut()
+    {
+        var project = await RoomPlannerTests.PlannedRoom();
+        var room = project.Structure!.Room!;
+        var contour = room.FloorContour;
+        var x = contour.Average(p => p.X);
+        var y = (contour.Max(p => p.Y) + contour.Average(p => p.Y)) / 2;
+        var z = contour.Average(p => p.Z);
+        var source = new ImportedScan
+        {
+            Metadata = project.Active!.Source.Metadata,
+            Points = [new(x-1,y,z,1), new(x-1,y,z+.8f,1), new(x-1,y,z+2.9f,1),
+                new(x-1,y,z+1.5f,1), new(x+100,y,z+.6f,1)],
+            Colors = [0x110000, 0x2244DD, 0xFFFFFF, 0x00FF00, 0xFF0088]
+        };
+        var obj = project.Active! with { Source = source, Transform = new(1), Mask = new([true, true, true, false, true]) };
+        project = project with { Objects = [obj, obj with { Id = Guid.NewGuid(), Mask = null, IsVisible = false }] };
+        var image = RoomScanProjection.Create(project, room);
+        var pixels = new uint[image.PixelWidth * image.PixelHeight];
+        image.CopyPixels(pixels, image.PixelWidth * 4, 0);
+        Assert.Equal(0xFF2244DDu, Assert.Single(pixels, color => color != 0));
+        var column = (int)((x - (double)contour.Min(p => p.X)) / (contour.Max(p => p.X) - (double)contour.Min(p => p.X)) * image.PixelWidth);
+        var row = (int)((contour.Max(p => p.Y) - (double)y) / (contour.Max(p => p.Y) - (double)contour.Min(p => p.Y)) * image.PixelHeight);
+        Assert.Equal(0xFF2244DDu, pixels[row * image.PixelWidth + column]);
+    }
 
     [Fact]
     public Task GuestAndRevokedAccessCannotCreateOrDeleteARoom() => ScanControlTests.OnSta(async () =>

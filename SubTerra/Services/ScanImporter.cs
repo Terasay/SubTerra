@@ -17,7 +17,7 @@ public sealed class ScanImporter
         token.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(options.UpAxis) || !Enum.IsDefined(options.TextLayout)) throw new InvalidDataException("Неизвестные параметры импорта.");
         _ = options.Scale;
-        using var file = File.OpenRead(path);
+        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.SequentialScan);
         if (Path.GetExtension(path).Equals(".glb", StringComparison.OrdinalIgnoreCase))
             return new GlbReader(file, path, options.LocalOrigin, token).Read(progress);
         var builder = new ImportBuilder(path, options);
@@ -35,16 +35,44 @@ public sealed class ScanImporter
     {
         using var reader = new StreamReader(file, Encoding.UTF8, true, 65536, leaveOpen: true);
         var lineNumber = 0;
-        while (ReadBoundedLine(reader) is { } line)
+        // Most rows fit entirely in the read buffer. Copy only rows split across reads.
+        var buffer = new char[65536];
+        var partial = new char[16384];
+        var partialLength = 0;
+        int count;
+        while ((count = reader.Read(buffer.AsSpan())) != 0)
+        {
+            var rest = buffer.AsSpan(0, count);
+            while (!rest.IsEmpty)
+            {
+                var newline = rest.IndexOf('\n');
+                var row = newline >= 0 ? rest[..newline] : rest;
+                if (row.Length > partial.Length - partialLength)
+                    throw new InvalidDataException($"Строка {lineNumber + 1}: слишком длинная строка данных.");
+                if (newline < 0 || partialLength > 0)
+                {
+                    row.CopyTo(partial.AsSpan(partialLength));
+                    partialLength += row.Length;
+                    if (newline < 0) break;
+                    row = partial.AsSpan(0, partialLength);
+                    partialLength = 0;
+                }
+                AddRow(row);
+                rest = rest[(newline + 1)..];
+            }
+        }
+        if (partialLength > 0) AddRow(partial.AsSpan(0, partialLength));
+
+        void AddRow(ReadOnlySpan<char> row)
         {
             if ((lineNumber++ & 4095) == 0) { token.ThrowIfCancellationRequested(); progress?.Report(file.Position * 95d / Math.Max(1, file.Length)); }
-            if (line.AsSpan().Trim().SequenceEqual("# subterra_contains_synthetic_data"))
+            var line = row.Trim();
+            if (line.SequenceEqual("# subterra_contains_synthetic_data"))
                 builder.IsSynthetic = true;
-            var fields = TextFields(line);
-            if (fields is null) continue;
+            if (line.IsEmpty || line[0] == '#' || line.StartsWith("//", StringComparison.Ordinal)) return;
             try
             {
-                var point = ParseTextPoint(fields, options.TextLayout);
+                var point = ParseTextPoint(line, options.TextLayout);
                 builder.Add(point.X, point.Y, point.Z, 1, point.Color);
             }
             catch (Exception ex) when (ex is FormatException or OverflowException or InvalidDataException)
@@ -62,20 +90,37 @@ public sealed class ScanImporter
         return line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
     }
 
-    internal static (double X, double Y, double Z, uint? Color) ParseTextPoint(string[] fields, TextPointLayout layout)
+    internal static (double X, double Y, double Z, uint? Color) ParseTextPoint(ReadOnlySpan<char> line, TextPointLayout layout)
     {
+        line = line.Trim();
+        Span<Range> fields = stackalloc Range[10];
+        var separator = line.Contains(';') ? ';' : line.Contains(',') ? ',' : '\0';
+        var fieldCount = 0;
+        if (separator != '\0') fieldCount = line.Split(fields, separator);
+        else
+        {
+            var end = 0;
+            while (end < line.Length && fieldCount < fields.Length)
+            {
+                while (end < line.Length && line[end] is ' ' or '\t') end++;
+                if (end == line.Length) break;
+                var start = end;
+                while (end < line.Length && line[end] is not (' ' or '\t')) end++;
+                fields[fieldCount++] = start..end;
+            }
+        }
         var required = layout switch { TextPointLayout.XyzRgb => 6, TextPointLayout.XyzNormalRgb => 9, _ => 3 };
-        if (fields.Length < required)
+        if (fieldCount < required)
             throw new InvalidDataException($"Для выбранного формата ожидается не менее {required} столбцов.");
         try
         {
             uint? color = layout switch
             {
-                TextPointLayout.XyzRgb => PackColor(Number(fields[3]), Number(fields[4]), Number(fields[5])),
-                TextPointLayout.XyzNormalRgb => PackColor(NormalizedColor(fields[6]), NormalizedColor(fields[7]), NormalizedColor(fields[8])),
+                TextPointLayout.XyzRgb => PackColor(Number(line[fields[3]]), Number(line[fields[4]]), Number(line[fields[5]])),
+                TextPointLayout.XyzNormalRgb => PackColor(NormalizedColor(line[fields[6]]), NormalizedColor(line[fields[7]]), NormalizedColor(line[fields[8]])),
                 _ => null
             };
-            return (Number(fields[0]), Number(fields[1]), Number(fields[2]), color);
+            return (Number(line[fields[0]]), Number(line[fields[1]]), Number(line[fields[2]]), color);
         }
         catch (FormatException ex)
         {
@@ -83,7 +128,7 @@ public sealed class ScanImporter
         }
     }
 
-    private static double NormalizedColor(string field)
+    private static double NormalizedColor(ReadOnlySpan<char> field)
     {
         var value = Number(field);
         if (value is < 0 or > 1) throw new InvalidDataException("Для девяти столбцов 3DeVOK значения RGB должны быть от 0 до 1.");
@@ -121,8 +166,13 @@ public sealed class ScanImporter
             if (parts.Length == 0 || parts[0] is "comment" or "obj_info") continue;
             if (parts[0] == "format" && parts.Length == 3 && parts[2] == "1.0" && format is null) format = parts[1];
             else if (parts[0] == "element" && parts.Length == 3 && elements.Count < 16 &&
-                int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count is >= 0 and <= ImportedScan.MaximumPoints &&
-                elements.All(e => e.Name != parts[1])) elements.Add(new(parts[1], count, []));
+                int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var count) && count >= 0 &&
+                elements.All(e => e.Name != parts[1]))
+            {
+                if (count > ImportedScan.MaximumPoints)
+                    throw new InvalidDataException($"В разделе PLY «{parts[1]}» больше {ImportedScan.MaximumPoints:N0} записей.");
+                elements.Add(new(parts[1], count, []));
+            }
             else if (parts[0] == "property" && elements.Count > 0 && elements[^1].Properties.Count < 64)
             {
                 var property = parts.Length == 3 ? new Property(parts[2], parts[1]) :
@@ -201,23 +251,12 @@ public sealed class ScanImporter
         if (r is < 0 or > 255 || g is < 0 or > 255 || b is < 0 or > 255) throw new InvalidDataException("RGB должен быть в диапазоне 0–255.");
         return (uint)Math.Round(r) << 16 | (uint)Math.Round(g) << 8 | (uint)Math.Round(b);
     }
-    private static double Number(string text)
+    private static double Number(ReadOnlySpan<char> text)
     {
         var value = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
         if (!double.IsFinite(value)) throw new InvalidDataException("Число должно быть конечным.");
         return value;
     }
-    private static string? ReadBoundedLine(StreamReader reader)
-    {
-        var line = new StringBuilder(); int c;
-        while ((c = reader.Read()) >= 0 && c != '\n')
-        {
-            if (line.Length >= 16384) throw new InvalidDataException("Слишком длинная строка данных.");
-            if (c != '\r') line.Append((char)c);
-        }
-        return c < 0 && line.Length == 0 ? null : line.ToString();
-    }
-
     private sealed class ImportBuilder(string path, ScanImportOptions options)
     {
         private readonly List<ScanPoint> _points = [];
@@ -229,7 +268,8 @@ public sealed class ScanImporter
         public bool IsSynthetic { get; set; }
         public void Add(double x, double y, double z, double intensity, uint? color)
         {
-            if (_points.Count >= ImportedScan.MaximumPoints) throw new InvalidDataException("Лимит импорта — 5 млн точек. Уменьшите плотность в 3DeVOK Studio.");
+            if (_points.Count >= ImportedScan.MaximumPoints)
+                throw new InvalidDataException($"В скане больше {ImportedScan.MaximumPoints:N0} точек. Разделите экспорт на несколько проектов.");
             if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) || Math.Abs(x) > 1e12 || Math.Abs(y) > 1e12 || Math.Abs(z) > 1e12)
                 throw new InvalidDataException("Некорректные исходные координаты.");
             if (_points.Count == 0 && options.LocalOrigin) { _ox = x; _oy = y; _oz = z; }
@@ -662,7 +702,8 @@ internal sealed class GlbReader(FileStream file, string path, bool localOrigin, 
                 normal is not null && normal.Count != position.Count || uv is not null && uv.Count != position.Count || color is not null && (color.Count != position.Count || color.Components is not (3 or 4))) throw Bad("неверный материал или размеры атрибутов сетки");
             var material = _materials[materialId];
             if (new[] { material.BaseColorTexture, material.NormalTexture, material.MetallicRoughnessTexture, material.EmissiveTexture, material.OcclusionTexture }.Any(i => i >= 0) && uv is null) throw Bad("материал с текстурой не содержит TEXCOORD_0");
-            if ((long)_points.Count + position.Count > ImportedScan.MaximumPoints) throw Bad("больше 5 млн вершин; упростите модель перед экспортом");
+            if ((long)_points.Count + position.Count > ImportedScan.MaximumPoints)
+                throw Bad($"больше {ImportedScan.MaximumPoints:N0} вершин; упростите модель перед экспортом");
             var start = _points.Count; var firstIndex = _indices.Count;
             var textureTransform = materialId == _defaultMaterial ? default : MasterTransform(At("materials", materialId));
             if (Integer(textureTransform, "texCoord") != 0) throw Bad("преобразование текстуры требует TEXCOORD_0");

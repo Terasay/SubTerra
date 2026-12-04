@@ -1,4 +1,5 @@
 import argparse
+import csv
 import hashlib
 import importlib.util
 import json
@@ -16,6 +17,9 @@ from prepare_scenenn import PILOT_DIRECTORY, PROJECT_ROOT, ROOT, TEST, TRAIN, VA
 
 CLASSES = ["other", "wall", "floor", "chair", "table_or_desk", "door", "window", "ceiling", "monitor", "board"]
 BASE_CLASSES = np.array([1, 2, 0, 0, 3, 0, 4, 5, 6, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0])
+REVIEWED_CLASSES = {"Wall": 1, "Floor": 2, "Chair": 3, "Table": 4, "Desk": 4, "Door": 5,
+                    "Window": 6, "Ceiling": 7, "Monitor": 8, "Board": 9}
+REVIEWED_HEADER = "capture_id,source_sha256,point_index,x_m,y_m,z_m,r,g,b,label".split(",")
 BASE_SHA = "40206376ff2f83f48e4d1bc27d5c5d96be7c87c5d11eb45fe7be501959040e7f"
 BASE_URL = (
     "https://huggingface.co/Pointcept/PointTransformerV3/resolve/"
@@ -131,6 +135,54 @@ def combine(room_ids):
     return usable, tuple(np.concatenate(column) for column in zip(*rows))
 
 
+def read_reviewed(path):
+    coords, colors, labels, point_keys = [], [], [], set()
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != REVIEWED_HEADER:
+            raise ValueError(f"{path}: expected a SubTerra scene training CSV")
+        for row in reader:
+            try:
+                if None in row or None in row.values() or len(coords) == 120000:
+                    raise ValueError("invalid columns or more than 120,000 rows")
+                capture, source = (row[field].upper() for field in ("capture_id", "source_sha256"))
+                index = int(row["point_index"])
+                key = (capture, source, index)
+                if index < 0 or key in point_keys or not all(re.fullmatch(r"[0-9A-F]{64}", h) for h in (capture, source)):
+                    raise ValueError("invalid or duplicate source point")
+                xyz = tuple(float(row[field]) for field in ("x_m", "y_m", "z_m"))
+                if not all(np.isfinite(value) and abs(value) <= np.finfo(np.float32).max for value in xyz):
+                    raise ValueError("invalid coordinates")
+                rgb = [row[channel] for channel in "rgb"]
+                rgb = tuple(map(int, rgb)) if any(rgb) else (128, 128, 128)
+                if not all(0 <= value <= 255 for value in rgb):
+                    raise ValueError("RGB values must be between 0 and 255")
+            except (TypeError, ValueError) as error:
+                raise ValueError(f"{path}:{reader.line_num}: {error}") from error
+            point_keys.add(key)
+            coords.append(xyz)
+            colors.append(rgb)
+            labels.append(REVIEWED_CLASSES.get(row["label"], -1))
+    if len(coords) < 64 or not any(label >= 0 for label in labels):
+        raise ValueError(f"{path}: need at least 64 context points and a reviewed label supported by this model")
+    return np.asarray(coords, np.float32), np.asarray(colors, np.uint8), np.asarray(labels), {key[0] for key in point_keys}
+
+
+def reviewed_features(model, paths):
+    batches, used_captures = [], set()
+    for path in paths:
+        coords, colors, labels, captures = read_reviewed(path)
+        if used_captures.intersection(captures):
+            raise ValueError(f"{path}: a capture appears in an earlier CSV; use one reviewed export per capture")
+        used_captures.update(captures)
+        features, _ = infer_features(model, coords, colors)
+        known = np.flatnonzero(labels >= 0)
+        # Keep large project exports from dominating the external rooms in the training split.
+        known = np.sort(np.random.default_rng(123).choice(known, min(len(known), 8000), replace=False))
+        batches.append((features[known], labels[known]))
+    return batches, len(used_captures)
+
+
 def metrics(y, prediction):
     c = len(CLASSES)
     confusion = np.bincount(y * c + prediction, minlength=c*c).reshape(c, c)
@@ -159,10 +211,13 @@ def overlay(base, scores, features, thresholds, check_ceiling=True):
     return np.where(accepted, prediction, base)
 
 
-def fit():
+def fit(reviewed=(), capture_count=0):
     training_rooms, (train_x, train_y, _) = combine(TRAIN)
     validation_rooms, (valid_x, valid_y, _) = combine(VALIDATION)
     test_rooms, (test_x, test_y, base_test) = combine(TEST)
+    if reviewed:
+        train_x = np.concatenate([train_x, *(features for features, _ in reviewed)])
+        train_y = np.concatenate([train_y, *(labels for _, labels in reviewed)])
     mean, std = train_x.mean(0), train_x.std(0).clip(.001)
     x, y = torch.from_numpy((train_x - mean) / std), torch.from_numpy(train_y)
     xv = torch.from_numpy((valid_x - mean) / std)
@@ -221,6 +276,9 @@ def fit():
         "base_with_geometry_check": metrics(test_y, guarded_test),
         "thresholds_from_validation": thresholds,
     }
+    if reviewed:
+        counts = np.bincount(np.concatenate([labels for _, labels in reviewed]), minlength=len(CLASSES))
+        result["reviewed_training"] = {"captures": capture_count, "points_by_class": dict(zip(CLASSES, counts.tolist()))}
     (ROOT / "metrics.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     np.savez_compressed(ROOT / "scene-head-pilot.npz", mean=mean, std=std, weight=state["weight"].numpy(),
                         bias=state["bias"].numpy(), classes=CLASSES, checkpoint_sha256=BASE_SHA,
@@ -313,6 +371,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scan", type=Path)
     parser.add_argument("--head", type=Path, default=PUBLISHED_HEAD, help="Head for prediction or evaluation")
+    parser.add_argument("--reviewed-train", type=Path, nargs="+", default=[], help="Reviewed SubTerra CSV exports for the training split")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--extract-only", action="store_true")
     modes.add_argument("--fit-only", action="store_true")
@@ -322,8 +381,10 @@ def main():
     args = parser.parse_args()
     if (args.predict or args.scan_only) and args.scan is None:
         parser.error("--scan is required for prediction")
+    if args.reviewed_train and (args.predict or args.scan_only or args.extract_only or args.evaluate):
+        parser.error("--reviewed-train requires fitting")
     torch.set_num_threads(4)
-    model = None if args.fit_only else backbone(ROOT / "ptv3-scannet.pth")
+    model = None if args.fit_only and not args.reviewed_train else backbone(ROOT / "ptv3-scannet.pth")
     if args.predict:
         apply_to_scan(model, args.scan, args.head)
         return
@@ -337,7 +398,7 @@ def main():
     if not args.fit_only:
         extract(model, TRAIN + VALIDATION + TEST)
     if not args.extract_only:
-        fit()
+        fit(*reviewed_features(model, args.reviewed_train))
         if args.scan:
             if model is None:
                 model = backbone(ROOT / "ptv3-scannet.pth")

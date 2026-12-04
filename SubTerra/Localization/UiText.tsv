@@ -1,0 +1,822 @@
+# Russian source, English, Kazakh. UTF-8, tab separated.
+Язык	Language	Тіл
+SubTerra — цифровая модель пространства	SubTerra — digital space model	SubTerra — кеңістіктің цифрлық моделі
+К списку проектов	Back to projects	Жобалар тізіміне
+Файл  ▾	File  ▾	Файл  ▾
+Открыть проект…	Open project…	Жобаны ашу…
+Новый проект из скана…	New project from scan…	Сканнан жаңа жоба…
+Сохранить	Save	Сақтау
+Сохранить как…	Save as…	Басқаша сақтау…
+Экспорт  ▾	Export  ▾	Экспорт  ▾
+План комнаты с размерами · PNG…	Dimensioned room plan · PNG…	Өлшемдері бар бөлме жоспары · PNG…
+Видимые объекты после очистки	Visible objects after cleanup	Тазалаудан кейін көрінетін нысандар
+Реконструкция помещения · PLY	Room reconstruction · PLY	Бөлмені қалпына келтіру · PLY
+Сетка тоннеля · PLY	Tunnel mesh · PLY	Тоннель торы · PLY
+Только достройка тоннеля · PLY	Tunnel infill only · PLY	Тоннельдің толықтырылған бөлігі · PLY
+XYZ-разметка тоннеля · CSV	Tunnel XYZ labels · CSV	Тоннельдің XYZ белгілеуі · CSV
+Войти для экспорта	Sign in to export	Экспорттау үшін кіру
+Вид  ▾	View  ▾	Көрініс  ▾
+Свойства объекта	Object properties	Нысан сипаттары
+Настройки просмотра	View settings	Көрініс параметрлері
+Режим презентации	Presentation mode	Көрсетілім режимі
+Обучение модели	Model training	Модельді оқыту
+Свернуть	Minimize	Кішірейту
+Развернуть	Maximize	Үлкейту
+Закрыть	Close	Жабу
+Рядом	Split view	Қатар
+Показать 3D и чертёж рядом	Show 3D and plan side by side	3D көрінісі мен сызбаны қатар көрсету
+Показать или скрыть объекты проекта	Show or hide project objects	Жоба нысандарын көрсету не жасыру
+Очистка, совмещение, срез облака или виртуальное сканирование	Cleanup, registration, slicing, or virtual scanning	Тазалау, сәйкестендіру, нүктелер қимасы немесе виртуалды сканерлеу
+Анализ	Analysis	Талдау
+Поверхности, сечения тоннеля и поиск людей	Surfaces, tunnel sections, and people detection	Беттер, тоннель қималары және адамдарды анықтау
+Результаты	Results	Нәтижелер
+План, измерения и метки проекта	Project plan, measurements, and markers	Жоба жоспары, өлшемдер және белгілер
+Инструменты  ▾	Tools  ▾	Құралдар  ▾
+Измерить расстояние	Measure distance	Қашықтықты өлшеу
+Координаты точки	Point coordinates	Нүкте координаталары
+Очистить скан…	Clean up scan…	Сканды тазалау…
+Совместить сканы…	Align scans…	Скандарды сәйкестендіру…
+Срез облака…	Slice point cloud…	Нүктелер бұлтының қимасы…
+Поверхности помещения…	Room surfaces…	Бөлме беттері…
+Сечения тоннеля…	Tunnel sections…	Тоннель қималары…
+Найти людей…	Detect people…	Адамдарды анықтау…
+Виртуальный сканер…	Virtual scanner…	Виртуалды сканер…
+План помещения и измерения…	Room plan and measurements…	Бөлме жоспары мен өлшемдер…
+Результаты и метки…	Results and markers…	Нәтижелер мен белгілер…
+Измерения и метки…	Measurements and markers…	Өлшемдер мен белгілер…
+Скрыть инструменты	Hide tools	Құралдарды жасыру
+Очистка	Cleanup	Тазалау
+Совмещение	Alignment	Сәйкестендіру
+Срез	Slice	Қима
+Поверхности	Surfaces	Беттер
+Тоннель	Tunnel	Тоннель
+Люди	People	Адамдар
+Свойства активного скана	Active scan properties	Белсенді скан сипаттары
+Активный скан	Active scan	Белсенді скан
+Демо-сцена	Demo scene	Демо көрініс
+Пространство	Space	Кеңістік
+Координатная сетка	Coordinate grid	Координаталық тор
+Маршрут сканера	Scanner route	Сканер бағыты
+Метки на карте	Map markers	Карта белгілері
+Скрыть потолок	Hide ceiling	Төбені жасыру
+Следовать за сканером	Follow scanner	Сканерді қадағалау
+Тени	Shadows	Көлеңкелер
+Анализ импортированных сканов	Imported scan analysis	Импортталған скандарды талдау
+Для поиска стен, пола и потолка импортируйте облако точек помещения.	Import a room point cloud to detect walls, floor, and ceiling.	Қабырға, еден мен төбені анықтау үшін бөлменің нүктелер бұлтын импорттаңыз.
+Импортировать скан	Import scan	Сканды импорттау
+Сечения тоннеля	Tunnel sections	Тоннель қималары
+Открыть сечение	Open section	Қиманы ашу
+К анализу тоннеля	Go to tunnel analysis	Тоннельді талдауға өту
+Сверху	Top	Үстінен
+Вид сверху	Top view	Үстінен көрініс
+Измерить	Measure	Өлшеу
+Вписать	Fit	Сыйғызу
+Вписать сцену целиком · Home	Fit entire scene · Home	Көріністі толық сыйғызу · Home
+Вписать сцену целиком	Fit entire scene	Көріністі толық сыйғызу
+Отображение 3D	3D display	3D көрінісі
+Окраска по высоте	Color by height	Биіктігі бойынша бояу
+Облако точек	Point cloud	Нүктелер бұлты
+Рельеф без RGB	Surface without RGB	RGB түсінсіз бедер
+Кандидаты поверхностей	Candidate surfaces	Ықтимал беттер
+Предметы	Objects	Заттар
+Все актуальные комнаты	All current rooms	Барлық өзекті бөлмелер
+Границы комнаты	Room boundaries	Бөлме шекаралары
+Предпросмотр изменения	Preview change	Өзгерісті алдын ала көру
+Применить	Apply	Қолдану
+Отменить · Esc	Cancel · Esc	Болдырмау · Esc
+Выйти в обзор · Esc	Exit to overview · Esc	Шолуға оралу · Esc
+Весь объект · Home	Fit object · Home	Нысанды толық көрсету · Home
+Выйти из полёта и отдалить камеру, если потеряли сцену или оказались в стене	Exit flight and zoom out if you lose sight of the scene or enter a wall	Көріністі жоғалтсаңыз немесе қабырға ішіне кірсеңіз, ұшудан шығып, камераны алыстатыңыз
+Готово · Esc	Done · Esc	Дайын · Esc
+Вернуться к свободному просмотру 3D	Return to free 3D view	Еркін 3D көрінісіне оралу
+Результат поиска	Detection result	Іздеу нәтижесі
+Ракурс результата ИИ	AI detection view	ЖИ нәтижесінің ракурсы
+Результат распознавания людей	People detection result	Адамдарды анықтау нәтижесі
+Кандидатов в этом ракурсе не найдено	No candidates found in this view	Бұл ракурста ықтимал адам табылмады
+Это человек	Person	Бұл адам
+Ошибка	False positive	Қате
+Показать в 3D	Show in 3D	3D көрінісінде көрсету
+Выберите рамку и проверьте её. Ваша отметка сохранит пример для локального обучения.	Select a box and review it. Your label is saved as a local training example.	Жақтауды таңдап, тексеріңіз. Белгіңіз жергілікті оқыту үлгісі ретінде сақталады.
+Запись	Record	Жазу
+Начать / продолжить запись · нужен администратор	Start or resume recording · admin required	Жазуды бастау не жалғастыру · әкімші қажет
+Пауза	Pause	Кідірту
+Стоп	Stop	Тоқтату
+Временная шкала	Timeline	Уақыт шкаласы
+К концу	Go to end	Соңына өту
+К последнему кадру	Go to last frame	Соңғы кадрға өту
+Очистить	Clear	Тазалау
+Очистить карту	Clear map	Картаны тазалау
+Закрыть свойства	Close properties	Сипаттарды жабу
+Вернуться к проекту	Back to project	Жобаға оралу
+Открыть файл проекта · Ctrl+O	Open project file · Ctrl+O	Жоба файлын ашу · Ctrl+O
+Проекты	Projects	Жобалар
+Восстановить	Restore	Қалпына келтіру
+Удалить копию	Delete recovery copy	Қалпына келтіру көшірмесін жою
+Найдена копия восстановления	Recovery copy found	Қалпына келтіру көшірмесі табылды
+Импорт 3D-скана	Import a 3D scan	3D сканды импорттау
+Выбрать скан…	Choose scan…	Сканды таңдау…
+Недавние проекты	Recent projects	Соңғы жобалар
+Недавних проектов пока нет.	No recent projects yet.	Әзірге соңғы жобалар жоқ.
+Демо-сцены	Demo scenes	Демо көріністер
+Можно открыть в гостевом режиме.	Available in guest mode.	Қонақ режимінде ашуға болады.
+Пещера	Cave	Үңгір
+Виртуальное сканирование	Virtual scanning	Виртуалды сканерлеу
+Учебный корпус	Campus building	Оқу корпусы
+Три этажа и план помещений	Three floors and an interior plan	Үш қабат және бөлмелер жоспары
+Профиль и поперечные сечения	Profile and cross-sections	Профиль және көлденең қималар
+Осталась копия предыдущего сеанса	A copy of the previous session is available	Алдыңғы сеанс көшірмесі бар
+Восстановите работу или удалите копию, чтобы продолжить редактирование.	Restore your work or delete the copy to continue editing.	Өңдеуді жалғастыру үшін жұмысты қалпына келтіріңіз немесе көшірмені жойыңыз.
+Закрыть настройки	Close settings	Параметрлерді жабу
+Закрыть уведомление	Dismiss notification	Хабарландыруды жабу
+Доступ администратора	Administrator access	Әкімші рұқсаты
+Вход администратора	Admin sign-in	Әкімші ретінде кіру
+Войдите, чтобы редактировать проекты, сохранять и экспортировать результаты.	Sign in to edit projects, save and export results.	Жобаларды өңдеу, нәтижелерді сақтау және экспорттау үшін кіріңіз.
+Логин	Username	Пайдаланушы аты
+Логин администратора	Administrator username	Әкімшінің пайдаланушы аты
+Пароль	Password	Құпиясөз
+Пароль администратора	Administrator password	Әкімші құпиясөзі
+Повторите пароль	Repeat password	Құпиясөзді қайталаңыз
+Повтор пароля	Password confirmation	Құпиясөзді растау
+Отмена	Cancel	Бас тарту
+Войти	Sign in	Кіру
+Площадь	Area	Аудан
+Открыть план 2D	Open 2D plan	2D жоспарын ашу
+Удалить план комнаты	Delete room plan	Бөлме жоспарын жою
+Учебная сцена	Training scene	Оқу көрінісі
+Длина виртуального маршрута	Virtual route length	Виртуалды маршрут ұзындығы
+Приблизить выбранный предмет	Zoom to selected object	Таңдалған затты жақындату
+Название предмета оператором	Operator-assigned object name	Оператор қойған зат атауы
+Подтвердить название	Confirm name	Атауын растау
+Отклонить группу	Reject group	Топты қабылдамау
+Разделить пополам по длинной оси	Split along the longest axis	Ұзын ось бойымен екіге бөлу
+Вторая группа для объединения	Second group to merge	Біріктірілетін екінші топ
+Объединить с выбранной группой	Merge with selected group	Таңдалған топпен біріктіру
+Группа точек, без автоматического названия нейросетью. Подтверждение и название задаёт оператор.	A group of points. The operator verifies and names the group.	Нүктелер тобы. Топты оператор тексеріп, атайды.
+Найти людей	Detect people	Адамдарды анықтау
+Проверить текущий ракурс	Check current view	Ағымдағы ракурсты тексеру
+Открыть результаты	Open results	Нәтижелерді ашу
+Порог просмотра	Display threshold	Көрсету шегі
+Порог сравнения рамок	Box comparison threshold	Жақтауларды салыстыру шегі
+Голубым выделены новые рамки относительно 30%. Проверенные рамки сохраняют цвет отметки.	Cyan highlights boxes added below the 30% threshold. Reviewed boxes keep their label color.	30% шегінен төмен қосылған жақтаулар көгілдір түспен көрсетіледі. Тексерілген жақтаулар белгі түсін сақтайды.
+Ракурс	Viewpoint	Ракурс
+Ракурс проверки людей	Viewpoint for reviewing people	Адамдарды тексеру ракурсы
+Кандидатов в этом ракурсе не найдено.	No candidates found in this view.	Бұл ракурста ықтимал адам табылмады.
+Кандидаты людей	Potential people	Ықтимал адамдар
+Сбросить проверку	Clear review	Тексеру белгісін өшіру
+Отметить рамки этой группы на всех доступных ракурсах. Группу с подтверждённым человеком можно проверять по отдельным рамкам.	Label this group's boxes in all available views. Once a person is confirmed, you can review the boxes individually.	Топтың жақтауларын барлық қолжетімді ракурста белгілеңіз. Адам расталғаннан кейін жақтауларды жеке тексеруге болады.
+Показать ракурс в 3D	Show viewpoint in 3D	Ракурсты 3D көрінісінде көрсету
+Рамки людей в 3D	People boxes in 3D	Адамдардың 3D жақтаулары
+Обучение по отметкам	Train from labels	Белгілер бойынша оқыту
+Открыть панель обучения	Open training panel	Оқыту панелін ашу
+«Это человек» и «Ошибка» добавляют пример. Повторная отметка его заменяет. «Сбросить проверку» удаляет пример из набора для будущих запусков обучения.	Person and False positive add a training example. A new label replaces it. Clear review removes the example from future training runs.	«Бұл адам» және «Қате» оқыту үлгісін қосады. Жаңа белгі оны ауыстырады. Тексеру белгісін өшіру үлгіні алдағы оқытудан алып тастайды.
+Расширенный поиск	Extended detection	Кеңейтілген іздеу
+Поиск с крупными ракурсами	Detect using close-up views	Жақын ракурстар арқылы іздеу
+Дополняет обзор помещения более крупными изображениями. Всего до 16 ракурсов.	Adds close-up images to the room overview, up to 16 views in total.	Бөлме шолуына жақыннан түсірілген суреттерді қосады. Барлығы 16 ракурсқа дейін.
+Сравнить 25%, 27% и 30%	Compare 25%, 27%, and 30%	25%, 27% және 30% шектерін салыстыру
+Один поиск базовой YOLOX от 25%. Пороги фильтруют те же рамки на тех же ракурсах.	Runs base YOLOX once at 25%. The thresholds filter the same boxes in the same views.	Негізгі YOLOX 25% шегімен бір рет іске қосылады. Шектер сол ракурстардағы сол жақтауларды сүзеді.
+Порог детектора людей	People detector threshold	Адамдарды анықтау шегі
+YOLOX-Nano предлагает рамки на цветных ракурсах. Локальная модель учится оценивать эти рамки по вашим отметкам. Близкие 3D-рамки с разных ракурсов объединяются в группы. Движение человека при сканировании может дать две отдельные фигуры.	YOLOX-Nano proposes boxes in color views. The local model learns from your review labels. Nearby 3D boxes from different views are grouped. Someone moving during the scan may appear twice.	YOLOX-Nano түрлі түсті ракурстарда жақтаулар ұсынады. Жергілікті модель белгілеріңізден үйренеді. Әртүрлі ракурстағы жақын 3D жақтаулар топталады. Сканерлеу кезінде қозғалған адам екі рет көрінуі мүмкін.
+Закрыть · Esc	Close · Esc	Жабу · Esc
+Администрирование модели людей	People detector administration	Адамдарды анықтау моделін басқару
+Связать экспорты одной съёмки	Link exports from the same capture	Бір түсірілімнің экспорттарын байланыстыру
+Укажите одинаковое уникальное имя для связанных сканов. Оно сохраняется в проекте и объединяет их примеры для проверки обучения.	Give related scans the same unique name. The project stores it and keeps their examples together for training validation.	Байланысты скандарға бірдей бірегей атау беріңіз. Ол жобада сақталады және оқытуды тексеру кезінде үлгілерді біріктіреді.
+Группа съёмки	Capture group	Түсірілім тобы
+Применить к видимым сканам	Apply to visible scans	Көрінетін скандарға қолдану
+Порог поиска и сравнения моделей	Threshold for detection and model comparison	Іздеу және модельдерді салыстыру шегі
+Собрать рамки на текущем скане	Collect boxes from current scan	Ағымдағы сканнан жақтауларды жинау
+Открывает RGB-поиск от порога 10 %. Проверьте предложенные рамки кнопками «Это человек» и «Ошибка».	Runs RGB detection from 10%. Review the proposed boxes with Person and False positive.	RGB іздеуі 10% шектен басталады. Ұсынылған жақтауларды «Бұл адам» және «Қате» түймелерімен тексеріңіз.
+Обучить новую версию	Train new version	Жаңа нұсқаны оқыту
+Версии модели	Model versions	Модель нұсқалары
+Версии модели людей	People detector versions	Адамдарды анықтау моделінің нұсқалары
+Применить выбранную	Use selected version	Таңдалған нұсқаны қолдану
+Вернуть базовую YOLOX	Restore base YOLOX	Негізгі YOLOX моделін қайтару
+Сохранить для передачи…	Save to share…	Бөлісу үшін сақтау…
+Сохранить веса и результаты обучения в файл. Сканы и обучающие примеры в него не входят.	Save weights and training results to a file. Scans and training examples are excluded.	Модель салмақтары мен оқыту нәтижелерін файлға сақтаңыз. Скандар мен оқыту үлгілері файлға кірмейді.
+Результат запуска	Run results	Іске қосу нәтижесі
+Потери при обучении	Training loss	Оқыту шығыны
+График потерь за 100 шагов обучения	Loss over 100 training steps	100 оқыту қадамындағы шығын графигі
+100 шагов	100 steps	100 қадам
+Старт	Start	Бастау
+На отложенном скане	On the held-out scan	Тексеруге қалдырылған сканда
+Новая модель	New model	Жаңа модель
+Сохранить чертёж с размерами. В типах файлов доступен вариант с проекцией скана.	Save a dimensioned drawing. To include a scan projection, choose it under file type.	Өлшемдері бар сызбаны сақтаңыз. Скан проекциясын қосу үшін оны файл түрінен таңдаңыз.
+Экспорт плана в PNG	Export plan to PNG	Жоспарды PNG файлына экспорттау
+Отдалить план	Zoom out	Жоспарды алыстату
+Приблизить план	Zoom in	Жоспарды жақындату
+План помещения	Room plan	Бөлме жоспары
+Метрический план комнаты	Metric room plan	Бөлменің метрлік жоспары
+Бирюзовая линия — проём оператора. Оранжевый пунктир — возможный проём.	Cyan marks an operator-defined opening. Orange dashes mark a possible opening.	Көгілдір сызық — оператор белгілеген ойық. Қызғылт сары үзік сызық — ықтимал ойық.
+Колесо — масштаб · ПКМ — перемещение	Scroll to zoom · right-drag to pan	Тінтуір дөңгелегі — масштаб · оң батырма — жылжыту
+Поперечное сечение	Cross-section	Көлденең қима
+Выбор поперечного сечения	Select cross-section	Көлденең қиманы таңдау
+Большой профиль тоннеля	Enlarged tunnel profile	Тоннельдің үлкейтілген профилі
+Нет актуального сечения	No current section	Өзекті қима жоқ
+Задайте ось тоннеля и рассчитайте сечения по точкам скана.	Set the tunnel axis and calculate sections from scan points.	Тоннель осін орнатып, скан нүктелері бойынша қималарды есептеңіз.
+Голубая точка — ось. Разрывы между измеренными участками оставлены открытыми.	The cyan point marks the axis. Gaps between measured areas are left open.	Көгілдір нүкте осьті көрсетеді. Өлшенген бөліктер арасындағы саңылаулар ашық қалдырылған.
+Добавить скан	Add scan	Скан қосу
+Дерево проекта	Project tree	Жоба құрылымы
+Сканы	Scans	Скандар
+Комнаты и этажи	Rooms and floors	Бөлмелер мен қабаттар
+Свойства скана	Scan properties	Скан сипаттары
+Показать только выбранный	Show selected only	Тек таңдалғанын көрсету
+Скрыть другие сканы и этажи	Hide other scans and floors	Басқа скандар мен қабаттарды жасыру
+Показать все сканы	Show all scans	Барлық скандарды көрсету
+Настройки проекта	Project settings	Жоба параметрлері
+Тип пространства	Space type	Кеңістік түрі
+Габариты видимой области	Visible area dimensions	Көрінетін аймақ өлшемдері
+Вертикаль Z. Проверьте масштаб по известному расстоянию.	Z is up. Check the scale against a known distance.	Тік ось — Z. Масштабты белгілі қашықтықпен тексеріңіз.
+Вершины и проёмы	Vertices and openings	Төбелер мен ойықтар
+Вершина комнаты	Room vertex	Бөлме контурының төбесі
+Координаты X и Y, м	X and Y coordinates, m	X және Y координаталары, м
+Координата X вершины	Vertex X coordinate	Төбенің X координатасы
+Координата Y вершины	Vertex Y coordinate	Төбенің Y координатасы
+Применить координаты	Apply coordinates	Координаталарды қолдану
+Добавить после	Insert after	Кейін қосу
+Удалить вершину	Delete vertex	Төбені жою
+Новая вершина вставляется в середину следующего ребра. Контур должен оставаться выпуклым, без пересечений.	The new vertex is inserted at the midpoint of the next edge. Keep the outline convex and free of intersections.	Жаңа төбе келесі қабырғаның ортасына қосылады. Контур дөңес және қиылысусыз болуы керек.
+Проём на ребре от выбранной вершины: начало и конец, м	Opening along the edge from the selected vertex: start and end, m	Таңдалған төбеден басталатын қабырғадағы ойық: басы мен соңы, м
+Начало проёма в метрах	Opening start in meters	Ойықтың басы, метрмен
+Конец проёма в метрах	Opening end in meters	Ойықтың соңы, метрмен
+Добавить проём	Add opening	Ойық қосу
+Удалить проём или разрыв	Remove opening or gap	Ойықты не саңылауды жою
+Вернуть автоматический контур	Restore automatic outline	Автоматты контурды қайтару
+Все правки сохраняются и поддерживают отмену. Пересчёт не заменит ручной контур без явного возврата к автоматическому.	Edits are saved and can be undone. Recalculation keeps the manual outline until you restore the automatic outline.	Барлық түзету сақталады және оларды болдырмауға болады. Автоматты контурды қайтарғанға дейін қайта есептеу қолмен жасалған контурды сақтайды.
+Комната проекта	Project room	Жобадағы бөлме
+Свойства комнаты	Room properties	Бөлме сипаттары
+Параметры комнаты	Room settings	Бөлме параметрлері
++ Новая комната	+ New room	+ Жаңа бөлме
+Название	Name	Атау
+Название комнаты	Room name	Бөлме атауы
+Этаж / уровень	Floor / level	Қабат / деңгей
+Этаж комнаты	Room floor	Бөлменің қабаты
+Применить название и этаж	Apply name and floor	Атауы мен қабатын қолдану
+Поверхности этой комнаты	Surfaces in this room	Осы бөлменің беттері
+Использовать точку внутри комнаты	Use a point inside the room	Бөлме ішіндегі нүктені пайдалану
+Выбрать точку в 3D	Pick point in 3D	3D көрінісінен нүкте таңдау
+При общем полу выберите внутреннюю точку и стены нужного помещения.	If rooms share a floor, pick an interior point and the walls of the room you want.	Еден ортақ болса, қажет бөлменің ішкі нүктесі мен қабырғаларын таңдаңыз.
+Связи и содержимое комнат	Room links and contents	Бөлмелердің байланысы мен мазмұны
+Импорт скана	Import scan	Сканды импорттау
+Исходный файл	Source file	Бастапқы файл
+GLB · метры, ось Y вверх	GLB · meters, Y up	GLB · метр, Y осі жоғары
+SubTerra повернёт модель в систему Z вверх и загрузит встроенные текстуры.	SubTerra rotates the model to Z-up and loads embedded textures.	SubTerra модельді Z осі жоғары болатындай бұрып, ендірілген текстураларды жүктейді.
+Масштаб и ориентация	Scale and orientation	Масштаб және бағдар
+Укажите параметры экспорта. После импорта проверьте масштаб по известной длине.	Enter the source export settings. Check the scale against a known length after importing.	Бастапқы экспорт параметрлерін көрсетіңіз. Импорттан кейін масштабты белгілі ұзындықпен тексеріңіз.
+Единицы измерения	Units	Өлшем бірліктері
+Единицы исходного скана	Source scan units	Бастапқы скан өлшем бірліктері
+Метры (м)	Meters (m)	Метр (м)
+Сантиметры (см)	Centimeters (cm)	Сантиметр (см)
+Миллиметры (мм)	Millimeters (mm)	Миллиметр (мм)
+Вертикальная ось	Up axis	Тік ось
+Ось высоты скана	Scan height axis	Сканның биіктік осі
+Z вверх	Z up	Z осі жоғары
+Y вверх	Y up	Y осі жоғары
+Столбцы текстового файла	Text file columns	Мәтіндік файл бағандары
+Столбцы текстового облака	Text point cloud columns	Мәтіндік нүктелер бұлтының бағандары
+XYZ · только координаты	XYZ · coordinates only	XYZ · тек координаталар
+XYZ и цвет · RGB от 0 до 255	XYZ and color · RGB from 0 to 255	XYZ және түс · RGB 0–255
+3DeVOK · XYZ, нормали, RGB от 0 до 1	3DeVOK · XYZ, normals, RGB from 0 to 1	3DeVOK · XYZ, нормальдар, RGB 0–1
+Разделители: пробел, табуляция, запятая или точка с запятой. Дробный разделитель — точка.	Separate columns with spaces, tabs, commas, or semicolons. Use a period for decimals.	Бағандарды бос орынмен, табуляциямен, үтірмен немесе нүктелі үтірмен бөліңіз. Ондық бөлшек үшін нүкте қолданыңыз.
+Начало координат и ограничения	Coordinate origin and limits	Координаталар басы және шектеулер
+Локальное начало у первой точки	Use first point as local origin	Бірінші нүктені жергілікті координаталар басы ету
+Сохраняет точность при больших координатах. Исходное смещение записывается в проект.	Preserves precision for large coordinates. The original offset is stored in the project.	Үлкен координаталарда дәлдікті сақтайды. Бастапқы ығысу жобаға жазылады.
+До 20 млн точек и 5 млн треугольников. Свыше 5 млн точек загрузка может занять больше времени.	Up to 20 million points and 5 million triangles. Scans above 5 million points may take longer to load.	20 млн нүктеге және 5 млн үшбұрышқа дейін. 5 млн нүктеден көп сканды жүктеу ұзаққа созылуы мүмкін.
+Для очистки и совмещения нужен вход администратора.	Sign in as administrator to clean up or align scans.	Скандарды тазалау немесе сәйкестендіру үшін әкімші ретінде кіріңіз.
+Опорный скан	Reference scan	Тірек скан
+Он останется на месте. Переместится только активный скан.	The reference stays in place. Only the active scan moves.	Тірек скан орнында қалады. Тек белсенді скан жылжиды.
+Найдите на обоих сканах минимум три пары точек, которые не лежат на одной прямой.	Find at least three corresponding point pairs on both scans that are not collinear.	Екі сканнан бір түзудің бойында жатпайтын кемінде үш сәйкес нүктелер жұбын табыңыз.
+Выбирать точки в 3D	Pick points in 3D	3D көрінісінен нүктелер таңдау
+Принять точку активного скана	Accept active-scan point	Белсенді скан нүктесін қабылдау
+Принять точку опорного скана	Accept reference-scan point	Тірек скан нүктесін қабылдау
+Предпросмотр совмещения	Preview alignment	Сәйкестендіруді алдын ала көру
+Очистить пары	Clear pairs	Жұптарды тазалау
+Уточнение совмещения	Alignment refinement	Сәйкестендіруді нақтылау
+Уточнить по облаку точек	Refine using point cloud	Нүктелер бұлты бойынша нақтылау
+Дистанция совпадения, м	Matching distance, m	Сәйкестік қашықтығы, м
+Дистанция совмещения в метрах	Alignment distance in meters	Сәйкестендіру қашықтығы, метрмен
+Проверьте размеры после совмещения. При новом положении зависимые результаты нужно проверить заново.	Check dimensions after alignment. Review dependent results after changing scan positions.	Сәйкестендіргеннен кейін өлшемдерді тексеріңіз. Скан орындары өзгерсе, оларға тәуелді нәтижелерді қайта тексеріңіз.
+Выделите участок в 3D. Перед применением проверьте результат в предпросмотре.	Select an area in 3D. Preview the result before applying.	3D көрінісінде аймақты таңдаңыз. Қолданар алдында нәтижені алдын ала көріңіз.
+Рамка	Box	Жақтау
+Кисть	Brush	Қылқалам
+Оставить выделенное	Keep selection	Таңдалғанын қалдыру
+Радиус кисти	Brush radius	Қылқалам радиусы
+Выйти из выделения · Esc	Exit selection · Esc	Таңдаудан шығу · Esc
+Область XYZ	XYZ region	XYZ аймағы
+Границы в метрах, в системе проекта. Слева минимум, справа максимум.	Bounds in meters, in project coordinates. Minimum on the left, maximum on the right.	Шекаралар жоба жүйесінде, метрмен. Сол жақта минимум, оң жақта максимум.
+Минимум X	Minimum X	X минимумы
+Максимум X	Maximum X	X максимумы
+Минимум Y	Minimum Y	Y минимумы
+Максимум Y	Maximum Y	Y максимумы
+Минимум Z	Minimum Z	Z минимумы
+Максимум Z	Maximum Z	Z максимумы
+Оставить	Keep	Қалдыру
+Удалить	Delete	Жою
+Границы объекта	Object bounds	Нысан шекаралары
+Плотность и выбросы	Density and outliers	Тығыздық және ауытқулар
+Шаг сетки, м · только облака без граней	Grid spacing, m · point clouds without faces	Тор қадамы, м · жақтары жоқ нүктелер бұлты үшін
+Шаг уменьшения плотности	Downsampling step	Тығыздықты азайту қадамы
+Уменьшить плотность	Reduce density	Тығыздықты азайту
+Радиус соседства, м	Neighbor radius, m	Көрші нүктелер радиусы, м
+Радиус поиска соседей	Neighbor search radius	Көрші нүктелерді іздеу радиусы
+Минимум соседей (1–64)	Minimum neighbors (1–64)	Көршілердің минимумы (1–64)
+Минимальное число соседей	Minimum number of neighbors	Көрші нүктелердің ең аз саны
+Удалить изолированные точки	Remove isolated points	Оқшауланған нүктелерді жою
+Восстановить исходник	Restore original	Түпнұсқаны қалпына келтіру
+Срез доступен в режиме облака точек.	Slicing is available in point cloud mode.	Қима нүктелер бұлты режимінде қолжетімді.
+Показать точки	Show points	Нүктелерді көрсету
+Включить срез	Enable slicing	Қиманы қосу
+Азимут	Azimuth	Азимут
+Азимут среза	Slice azimuth	Қима азимуты
+Наклон	Tilt	Еңіс
+Наклон среза	Slice tilt	Қима еңісі
+Смещение, м	Offset, m	Ығысу, м
+Смещение плоскости	Plane offset	Жазықтық ығысуы
+Смещение среза	Slice offset	Қима ығысуы
+Срез меняет только просмотр. Полный скан сохраняется и экспортируется целиком.	Slicing affects the view only. Saving and exporting include the entire scan.	Қима тек көрініске әсер етеді. Сақтау және экспорттау кезінде скан толық қамтылады.
+Показать весь скан	Show entire scan	Сканды толық көрсету
+Имя объекта	Object name	Нысан атауы
+Цвет	Color	Түс
+Цвет объекта	Object color	Нысан түсі
+Сдвиг XYZ, м	XYZ translation, m	XYZ ығысуы, м
+Сдвиг X	X translation	X ығысуы
+Сдвиг Y	Y translation	Y ығысуы
+Сдвиг Z	Z translation	Z ығысуы
+Поворот XYZ, градусы	XYZ rotation, degrees	XYZ бұрылысы, градус
+Поворот X	X rotation	X бойынша бұрылу
+Поворот Y	Y rotation	Y бойынша бұрылу
+Поворот Z	Z rotation	Z бойынша бұрылу
+Применить свойства	Apply properties	Сипаттарды қолдану
+Удалить скан из проекта	Remove scan from project	Сканды жобадан жою
+Измерения и метки	Measurements and markers	Өлшемдер мен белгілер
+Координаты	Coordinates	Координаталар
+Расстояние	Distance	Қашықтық
+Название метки	Marker name	Белгі атауы
+Название своей метки	Custom marker name	Жеке белгі атауы
+Добавить метку	Add marker	Белгі қосу
+Сначала выберите координаты на карте. Для записи метки нужен администратор.	Pick a point on the map first. Administrator access is required to save a marker.	Алдымен картадан нүкте таңдаңыз. Белгіні сақтау үшін әкімші рұқсаты керек.
+Свои метки сохраняются в проекте. Добавление доступно администратору.	Custom markers are stored in the project. Administrators can add markers.	Жеке белгілер жобада сақталады. Белгіні әкімші қоса алады.
+Удалить метку	Delete marker	Белгіні жою
+Места в сценарии	Scenario locations	Сценарийдегі орындар
+Выберите место, чтобы переместить камеру.	Choose a location to move the camera.	Камераны жылжыту үшін орын таңдаңыз.
+Журнал событий	Event log	Оқиғалар журналы
+В режиме просмотра можно осмотреть сцену. Для записи измерений нужен вход администратора.	You can inspect the scene in view mode. Sign in as administrator to record measurements.	Көру режимінде көріністі шолуға болады. Өлшемдерді жазу үшін әкімші ретінде кіріңіз.
+Параметры прохода	Scan pass settings	Өту параметрлері
+Дальность	Range	Қашықтық
+Дальность в метрах	Range in meters	Қашықтық, метрмен
+м	m	м
+Плотность измерений	Sampling density	Өлшемдер тығыздығы
+Частота кадров	Frame rate	Кадр жиілігі
+Старт на маршруте	Route start	Бағыттың басталуы
+Показать старт на карте	Show start on map	Басталу нүктесін картадан көрсету
+Скорость симуляции	Simulation speed	Симуляция жылдамдығы
+Переставить датчик	Reposition sensor	Датчикті жылжыту
+Маршрут	Route	Бағыт
+Позиция датчика	Sensor position	Датчик орны
+Поперёк	Lateral	Көлденең
+Поперечное смещение	Lateral offset	Көлденең ығысу
+По высоте	By height	Биіктігі бойынша
+Смещение по высоте	Height offset	Биіктік бойынша ығысу
+Поворот	Rotation	Бұрылыс
+Поворот датчика	Sensor rotation	Датчиктің бұрылысы
+Применить позицию	Apply position	Орнын қолдану
+Войдите, чтобы запускать анализ и редактировать результаты	Sign in to run analysis and edit results	Талдауды іске қосу және нәтижелерді өңдеу үшін кіріңіз
+Гостевой режим	Guest mode	Қонақ режимі
+Новый анализ заменяет предыдущий. Изменение можно отменить.	A new analysis replaces the previous one. You can undo this change.	Жаңа талдау алдыңғысын ауыстырады. Өзгерісті болдырмауға болады.
+Свойства поверхности	Surface properties	Бет сипаттары
+Подсвечивать классы в сцене	Highlight classes in the scene	Көріністегі сыныптарды ерекшелеу
+К построению плана	Go to plan creation	Жоспар құруға өту
+ИИ-разметка сцены	AI scene labeling	Көріністі ЖИ арқылы белгілеу
+Экспериментальная разметка помещения. Людей и потолок проверяйте отдельно.	Experimental room labeling. Review people and ceilings separately.	Бөлмені тәжірибелік белгілеу. Адамдар мен төбені бөлек тексеріңіз.
+Число областей не равно числу предметов.	An object can span several regions.	Бір зат бірнеше аймақты қамтуы мүмкін.
+Распознать сцену	Recognize scene	Көріністі тану
+Начать ручную разметку	Start manual labeling	Қолмен белгілеуді бастау
+Готовит точки для разметки без запуска ИИ. При устаревшем анализе начинает новую разметку.	Prepares points for manual labeling. If analysis is out of date, it starts a fresh labeling session.	Нүктелерді қолмен белгілеуге дайындайды. Талдау ескірген болса, жаңа белгілеуді бастайды.
+Показывать цветную разметку	Show color labels	Түрлі түсті белгілерді көрсету
+Области ИИ-разметки	AI label regions	ЖИ белгілеген аймақтар
+Показать область	Show region	Аймақты көрсету
+Класс области сцены	Scene region class	Көрініс аймағының сыныбы
+Подтвердить класс	Confirm class	Сыныпты растау
+Сбросить отметку	Clear label	Белгіні өшіру
+Выделить пропущенную область	Mark missed region	Өткізіп алған аймақты белгілеу
+Укажите две противоположные точки области в 3D и выберите класс выше.	Pick two opposite corners of the region in 3D and select a class above.	Аймақтың қарама-қарсы екі бұрышын 3D көрінісінен нұсқап, жоғарыдан сыныпты таңдаңыз.
+Выбрать точки в 3D	Pick points in 3D	3D көрінісінен нүктелер таңдау
+Разметить область	Label region	Аймақты белгілеу
+Выгрузить для обучения · CSV…	Export training data · CSV…	Оқыту деректерін экспорттау · CSV…
+Включает XYZ/RGB выборки. Метку получают только проверенные точки.	Includes XYZ/RGB samples. Only reviewed points receive a label.	XYZ/RGB үлгілерін қамтиды. Белгі тек тексерілген нүктелерге беріледі.
+Области объединены по классу и близости точек. Проверьте их границы. Разметка сохраняется вместе с проектом.	Regions group nearby points by class. Review their boundaries. Labels are saved with the project.	Аймақтар жақын нүктелерді сынып бойынша біріктіреді. Шекараларын тексеріңіз. Белгілер жобамен бірге сақталады.
+Параметры поиска	Detection settings	Іздеу параметрлері
+Допуск анализа плоскостей	Plane detection tolerance	Жазықтықты анықтау ауытқуы
+Экспериментальные классы MLP	Experimental MLP classes	Тәжірибелік MLP сыныптары
+MLP обучена на синтетических признаках. Оценка модели — не измеренная точность. Предметы и двери сеть не распознаёт.	The MLP was trained on synthetic features. Its score is a model estimate. Object and door recognition are unavailable.	MLP синтетикалық сипаттармен оқытылған. Ұпай — модель бағасы. Заттар мен есіктерді тану қолжетімсіз.
+Найти и подготовить 3D	Detect and prepare 3D	Анықтау және 3D көрінісін дайындау
+Поиск с MLP и построение предварительных поверхностей для осмотра	Detect surfaces with MLP and build a preview for inspection	Беттерді MLP арқылы анықтап, тексеруге арналған алдын ала көрініс құру
+Реконструкция	Reconstruction	Қалпына келтіру
+Восстановите поверхности и заполните небольшие пропуски. Достройка выделяется отдельно.	Reconstruct surfaces and fill small gaps. Inferred areas are marked separately.	Беттерді қалпына келтіріп, шағын саңылауларды толтырыңыз. Толықтырылған жерлер бөлек белгіленеді.
+Реконструировать помещение	Reconstruct room	Бөлмені қалпына келтіру
+Настроить реконструкцию →	Reconstruction settings →	Қалпына келтіру параметрлері →
+Группы предметов	Object groups	Зат топтары
+Размер ячейки, м	Cell size, m	Ұяшық өлшемі, м
+Размер ячейки предметов	Object grouping cell size	Заттарды топтау ұяшығының өлшемі
+Минимум точек выборки	Minimum sample points	Үлгідегі ең аз нүкте саны
+Минимум точек предмета	Minimum object points	Заттағы ең аз нүкте саны
+Исключить подтверждённые плоскости	Exclude confirmed planes	Расталған жазықтықтарды алып тастау
+Выделить предметы	Extract objects	Заттарды бөлу
+Цвета и рамка предметов	Object colors and boxes	Заттардың түстері мен жақтаулары
+Свойства выбранного предмета →	Selected object properties →	Таңдалған зат сипаттары →
+Дополнительно	Advanced	Қосымша
+Удалить анализ	Delete analysis	Талдауды жою
+Приблизить поверхность	Zoom to surface	Бетті жақындату
+Класс выбранной поверхности	Selected surface class	Таңдалған беттің сыныбы
+Класс поверхности	Surface class	Бет сыныбы
+Отклонить	Reject	Қабылдамау
+Сбросить класс	Reset class	Сыныпты бастапқыға қайтару
+Вернуть класс, предложенный алгоритмом, и статус кандидата	Restore the suggested class and candidate status	Алгоритм ұсынған сынып пен үміткер күйін қайтару
+Анализ устарел. Повторите обнаружение перед проверкой.	Analysis is out of date. Run detection again before reviewing.	Талдау ескірген. Тексерер алдында анықтауды қайта іске қосыңыз.
+Активная ветвь тоннеля	Active tunnel branch	Тоннельдің белсенді тармағы
+Поперечный профиль тоннеля	Tunnel cross profile	Тоннельдің көлденең профилі
+Показать положение в 3D	Show position in 3D	Орнын 3D көрінісінде көрсету
+Ось и ветви	Axis and branches	Ось және тармақтар
+Добавить ветвь	Add branch	Тармақ қосу
+Удалить ветвь	Delete branch	Тармақты жою
+Название ветви	Branch name	Тармақ атауы
+Сохранить название ветви	Save branch name	Тармақ атауын сақтау
+Одна строка — точка XYZ в метрах. Розовым показан черновик, голубым — применённая ось.	Enter one XYZ point per line in meters. Pink shows the draft and cyan the applied axis.	Әр жолға метрмен бір XYZ нүктесін енгізіңіз. Қызғылт түс нобайды, көгілдір түс қолданылған осьті көрсетеді.
+Точки оси тоннеля	Tunnel axis points	Тоннель осінің нүктелері
+Предложить маршрут по XYZ	Suggest route from XYZ	XYZ бойынша бағыт ұсыну
+Точка в середине измерения	Measurement midpoint	Өлшемнің орта нүктесі
+Измерьте расстояние между противоположными сторонами прохода. Добавится середина этих двух точек.	Measure between opposite sides of the passage to add the midpoint of those two points.	Өткелдің қарама-қарсы жақтарының арасын өлшеңіз. Екі нүктенің ортасы қосылады.
+Точка в положении камеры	Point at camera position	Камера орнындағы нүкте
+Добавляйте точки во время полёта внутри тоннеля, затем выйдите в обзор для расчёта.	Add points while flying inside the tunnel, then return to overview to calculate sections.	Тоннель ішінде ұшу кезінде нүктелерді қосыңыз, кейін есептеу үшін шолуға оралыңыз.
+Проверьте, что предложенная ось проходит внутри тоннеля. Для ответвления добавьте ось от развилки.	Check that the suggested axis stays inside the tunnel. For a side passage, start a new axis at the junction.	Ұсынылған ось тоннель ішінде жатқанын тексеріңіз. Бүйір өткел үшін жаңа осьті айырылатын жерден бастаңыз.
+Шаг сечений, м	Section spacing, m	Қималар аралығы, м
+Шаг сечений тоннеля	Tunnel section spacing	Тоннель қималарының аралығы
+Толщина слоя, м	Slice thickness, m	Қима қалыңдығы, м
+Толщина сечения тоннеля	Tunnel slice thickness	Тоннель қимасының қалыңдығы
+Радиус поиска, м	Search radius, m	Іздеу радиусы, м
+Радиус сечения тоннеля	Tunnel section radius	Тоннель қимасының радиусы
+Изменения оси / параметров ещё не применены	Axis or settings changes are pending	Ось немесе параметр өзгерістері әлі қолданылған жоқ
+Применить ось	Apply axis	Осьті қолдану
+Сбросить черновик	Reset draft	Нобайды қалпына келтіру
+Рассчитать сечения	Calculate sections	Қималарды есептеу
+Сетка тоннеля	Tunnel mesh	Тоннель торы
+Шаг сетки, м	Mesh spacing, m	Тор қадамы, м
+Шаг сетки тоннеля	Tunnel mesh spacing	Тоннель торының қадамы
+Достроить пропуски до, м	Fill gaps up to, m	Саңылауларды осы өлшемге дейін толтыру, м
+Максимальная достройка тоннеля	Maximum tunnel gap to fill	Толтырылатын тоннель саңылауының ең үлкен өлшемі
+Построить сетку из точек	Build mesh from points	Нүктелерден тор құру
+Поверхность по наблюдениям	Observed surface	Өлшенген бет
+Достройка · оранжевым	Inferred surface · orange	Толықтырылған бет · қызғылт сары
+Прогулка по сетке	Walk through mesh	Тор ішінде жүру
+Достройка 0 м сохраняет все разрывы. Исходные точки остаются в проекте.	An infill limit of 0 m keeps all gaps open. The original points stay in the project.	0 м толықтыру шегі барлық саңылауды ашық қалдырады. Бастапқы нүктелер жобада сақталады.
+Распознавание и разметка XYZ	XYZ recognition and labeling	XYZ тану және белгілеу
+Распознать 3D-геометрию	Recognize 3D geometry	3D геометрияны тану
+Показать классы в 3D	Show classes in 3D	Сыныптарды 3D көрінісінде көрсету
+Зелёный — нижняя поверхность; синий — борта; фиолетовый — свод; серый — непроверенные группы.	Green marks the floor, blue the sides, purple the roof, and gray unreviewed groups.	Жасыл — төменгі бет, көк — бүйірлер, күлгін — күмбез, сұр — тексерілмеген топтар.
+Группы XYZ для разметки	XYZ groups to label	Белгіленетін XYZ топтары
+Показать группу в 3D	Show group in 3D	Топты 3D көрінісінде көрсету
+Проверенный класс XYZ	Reviewed XYZ class	Тексерілген XYZ сыныбы
+Снять подтверждение	Remove confirmation	Растаудан бас тарту
+Если группа не найдена или склеена: инструментом измерения задайте два противоположных угла её 3D-области, затем выделите и подтвердите класс.	If a group is missing or merged, use the measure tool to pick two opposite corners of its 3D region. Then select the region and confirm its class.	Топ табылмаса немесе басқа топпен бірігіп кетсе, өлшеу құралы арқылы 3D аймағының қарама-қарсы екі бұрышын көрсетіңіз. Содан кейін аймақты таңдап, сыныбын растаңыз.
+Разметить область измерения	Label measured region	Өлшенген аймақты белгілеу
+Крепь и оборудование предлагаются по форме и требуют проверки. В экспорт обучающих меток входят только подтверждения оператора; гипотезы сохраняются отдельно.	Supports and equipment are suggested by shape and require review. Training exports include operator-confirmed labels. Proposals are saved separately.	Бекітпе мен жабдық пішіні бойынша ұсынылады және тексеруді қажет етеді. Оқыту экспортына оператор растаған белгілер кіреді. Ұсыныстар бөлек сақталады.
+Несохранённый сеанс	Unsaved session	Сақталмаған сеанс
+Сохранить измерения?	Save measurements?	Өлшемдерді сақтау керек пе?
+Не сохранять	Discard	Сақтамау
+Управление	Controls	Басқару
+Чувствительность мыши	Mouse sensitivity	Тінтуір сезімталдығы
+Инвертировать мышь по вертикали	Invert vertical mouse movement	Тінтуірдің тік қозғалысын инверсиялау
+Скорость ходьбы	Walking speed	Жүру жылдамдығы
+Скорость полёта	Flight speed	Ұшу жылдамдығы
+Ускорение с Shift	Shift boost	Shift пернесімен жылдамдату
+Множитель ускорения	Boost multiplier	Жылдамдату көбейткіші
+Сохранять высоту при полёте с WASD	Maintain altitude when flying with WASD	WASD арқылы ұшқанда биіктікті сақтау
+Меняйте высоту клавишами Q и E. Снимите галочку, чтобы лететь туда, куда смотрите.	Change altitude with Q and E. Clear the checkbox to fly in the viewing direction.	Биіктікті Q және E пернелерімен өзгертіңіз. Қарап тұрған бағытта ұшу үшін құсбелгіні алып тастаңыз.
+Отображение облака	Point cloud display	Нүктелер бұлтын көрсету
+Лимит точек на экране	On-screen point limit	Экрандағы нүктелер шегі
+Качество облака	Point cloud quality	Нүктелер бұлтының сапасы
+Плавный обзор	Smooth navigation	Бірқалыпты шолу
+Облегчает освещение пещер и немного уменьшает размер точек в плотных сканах при движении камеры.	Simplifies cave lighting and slightly reduces point size in dense scans while the camera moves.	Камера қозғалғанда үңгір жарығын жеңілдетіп, тығыз скандардағы нүктелерді сәл кішірейтеді.
+Плавный обзор сохраняет выбранное количество точек. На паузе восстанавливаются полный размер точек и освещение.	Smooth navigation preserves the selected point count. Full point size and lighting are restored when you stop moving.	Бірқалыпты шолу таңдалған нүкте санын сақтайды. Қозғалыс тоқтағанда нүктелердің толық өлшемі мен жарық қалпына келеді.
+Автовосстановление	Auto recovery	Автоматты қалпына келтіру
+Копия восстановления каждые 20 с	Recovery copy every 20 seconds	Әр 20 секунд сайын қалпына келтіру көшірмесі
+Поверхности скана	Scan surfaces	Скан беттері
+Реконструкция опирается на проверенные пол, стены и потолок из раздела «Анализ».	Reconstruction uses the floor, walls, and ceiling reviewed in Analysis.	Қалпына келтіру «Талдау» бөлімінде тексерілген еденге, қабырғаға және төбеге сүйенеді.
+Параметры изменились. Запустите реконструкцию заново.	Settings changed. Run reconstruction again.	Параметрлер өзгерді. Қалпына келтіруді қайта іске қосыңыз.
+Параметры реконструкции	Reconstruction settings	Қалпына келтіру параметрлері
+Выровнять пол и вертикальные стены	Level the floor and straighten vertical walls	Еден мен тік қабырғаларды тегістеу
+Выравнивание идёт по оси Z. Ступени между уровнями сохраняются.	Alignment follows the Z axis. Steps between levels are preserved.	Тегістеу Z осі бойынша жүргізіледі. Деңгейлер арасындағы сатылар сақталады.
+Размер заполнения пола	Floor gap fill limit	Еден саңылауын толтыру шегі
+Размер заполнения стен	Wall gap fill limit	Қабырға саңылауын толтыру шегі
+Сохранить точки предметов и людей	Keep object and person points	Заттар мен адамдар нүктелерін сақтау
+Скрыть одиночные шумовые точки	Hide isolated noise points	Жеке шу нүктелерін жасыру
+Достроить пол и потолок до стен	Extend floor and ceiling to walls	Еден мен төбені қабырғаларға дейін толықтыру
+Заполняет пропуски под мебелью при устойчивом замкнутом контуре.	Fills gaps beneath furniture when there is a reliable closed outline.	Сенімді тұйық контур болса, жиһаз астындағы саңылауларды толтырады.
+Скрыть точки снаружи контура	Hide points outside the outline	Контурдан тыс нүктелерді жасыру
+Добавить условные окна	Add approximate windows	Шартты терезелер қосу
+Заполняет крупные прямоугольные отверстия над полом схематичными рамами.	Fills large rectangular openings above the floor with simplified frames.	Еденнен жоғары тікбұрышты үлкен ойықтарға шартты жақтаулар орнатады.
+Ограничить активной комнатой	Limit to active room	Белсенді бөлмемен шектеу
+Для ограничения нужен план с высотой. Точки снаружи скрываются, исходный скан сохраняется.	Requires a plan with height. Points outside are hidden and the original scan is retained.	Биіктігі бар жоспар қажет. Сырттағы нүктелер жасырылады, бастапқы скан сақталады.
+Достроенные участки приблизительны. Чтобы вернуться к измерениям, переключитесь на точки.	Inferred areas are approximate. Switch back to points to see the scan measurements.	Толықтырылған аймақтар шамамен берілген. Скан өлшемдерін көру үшін нүктелер режиміне ауысыңыз.
+Подготовить поверхности для осмотра	Prepare surfaces for inspection	Беттерді шолуға дайындау
+Оформление предварительных поверхностей	Surface preview style	Беттердің алдын ала көрінісінің стилі
+Прогулка по поверхностям	Walk through surfaces	Беттер бойымен жүру
+Свободный полёт	Free flight	Еркін ұшу
+Горячие клавиши	Keyboard shortcuts	Пернелер тіркесімі
+Движение	Movement	Қозғалыс
+Вниз / вверх в полёте	Down / up in flight	Ұшу кезінде төмен / жоғары
+Выход из режима	Exit mode	Режимнен шығу
+Общий вид / презентация	Overview / presentation	Жалпы көрініс / көрсетілім
+Диагностика	Diagnostics	Диагностика
+Перетащите сюда скан или сохранённый проект.	Drop a scan or saved project here.	Сканды немесе сақталған жобаны осында сүйреп әкеліңіз.
+Отпустите файл, чтобы открыть.	Drop the file to open it.	Файлды ашу үшін жіберіңіз.
+План ещё не построен	No room plan yet	Жоспар әлі жасалған жоқ
+План нужно обновить	The plan needs updating	Жоспарды жаңарту қажет
+Войти для расчёта	Sign in to calculate	Есептеу үшін кіру
+Скрыть скан	Hide scan	Сканды жасыру
+Показать скан	Show scan	Сканды көрсету
+Построить план	Build plan	Жоспар құру
+Обновить план	Update plan	Жоспарды жаңарту
+Найти поверхности	Detect surfaces	Беттерді анықтау
+Повторить поиск	Run detection again	Іздеуді қайталау
+Администратор · admin	Administrator · admin	Әкімші · admin
+Гость · просмотр	Guest · view only	Қонақ · тек көру
+Выйти	Sign out	Шығу
+Только просмотр	View only	Тек көру
+● Не сохранено	● Unsaved	● Сақталмаған
+Сохранено	Saved	Сақталды
+Без изменений	No changes	Өзгерістер жоқ
+● Есть несохранённые изменения	● Unsaved changes	● Сақталмаған өзгерістер бар
+Объекты	Objects	Нысандар
+Сцена	Scene	Көрініс
+Обработка	Processing	Өңдеу
+Сканирование	Scanning	Сканерлеу
+Виртуальный сканер	Virtual scanner	Виртуалды сканер
+Совмещение сканов	Scan alignment	Скандарды сәйкестендіру
+Срез облака	Point cloud slice	Нүктелер бұлтының қимасы
+Очистка скана	Scan cleanup	Сканды тазалау
+Поиск людей	People detection	Адамдарды анықтау
+Поверхности помещения	Room surfaces	Бөлме беттері
+Результаты тоннеля	Tunnel results	Тоннель нәтижелері
+Помещения	Rooms	Бөлмелер
+Сечение	Section	Қима
+План	Plan	Жоспар
+Свойства предмета	Object properties	Зат сипаттары
+Рабочее пространство	Workspace	Жұмыс кеңістігі
+Синтетические данные · рельеф без RGB	Synthetic data · surface without RGB	Синтетикалық деректер · RGB түсінсіз бедер
+Рельеф · нейтральный материал	Surface · neutral material	Бедер · бейтарап материал
+Исходная модель · материалы и текстуры	Original model · materials and textures	Бастапқы модель · материалдар мен текстуралар
+Реконструкция · гипотеза геометрии	Reconstruction · inferred geometry	Қалпына келтіру · болжамды геометрия
+Есть синтетические данные	Contains synthetic data	Синтетикалық деректер бар
+Импортированный скан	Imported scan	Импортталған скан
+Синтетическая сцена	Synthetic scene	Синтетикалық көрініс
+Классы предложены экспериментальной MLP · требуется проверка	Classes suggested by experimental MLP · review required	Сыныптарды тәжірибелік MLP ұсынды · тексеру қажет
+Геометрические классы · требуется проверка	Geometry-based classes · review required	Геометрия бойынша сыныптар · тексеру қажет
+Данные изменились	Data changed	Деректер өзгерді
+Найдите поверхности	Detect surfaces	Беттерді анықтаңыз
+План готов	Plan ready	Жоспар дайын
+Можно построить план	Ready to build plan	Жоспар құруға болады
+Проверьте поверхности	Review surfaces	Беттерді тексеріңіз
+Найдите плоские участки в видимых сканах.	Detect flat areas in the visible scans.	Көрінетін скандардағы жазық аймақтарды анықтаңыз.
+Геометрия изменилась. Старые результаты скрыты.	Geometry changed. Previous results are hidden.	Геометрия өзгерді. Алдыңғы нәтижелер жасырылды.
+План готов. Откройте его переключателем над сценой.	The plan is ready. Use the view selector above the scene to open it.	Жоспар дайын. Оны көріністің үстіндегі ауыстырғышпен ашыңыз.
+Постройте план по подтверждённым поверхностям.	Build a plan from confirmed surfaces.	Расталған беттер бойынша жоспар құрыңыз.
+Подтвердите пол и стены нужной комнаты.	Confirm the floor and walls of the target room.	Қажет бөлменің едені мен қабырғаларын растаңыз.
+Войти для построения	Sign in to build plan	Жоспар құру үшін кіру
+К анализу поверхностей	Go to surface analysis	Беттерді талдауға өту
+Для построения плана нужны права администратора.	Administrator access is required to build a plan.	Жоспар құру үшін әкімші рұқсаты қажет.
+Постройте план по проверенным поверхностям.	Build a plan from reviewed surfaces.	Тексерілген беттер бойынша жоспар құрыңыз.
+Найдите и подтвердите пол и стены одной комнаты.	Detect and confirm the floor and walls of a room.	Бір бөлменің едені мен қабырғаларын анықтап, растаңыз.
+Нет видимых точек	No visible points	Көрінетін нүктелер жоқ
+Начало записи	Start of recording	Жазбаның басы
+Готово к сканированию	Ready to scan	Сканерлеуге дайын
+Добавьте объект, включите его видимость или отмените очистку	Add an object, show it, or undo cleanup	Нысан қосыңыз, оны көрсетіңіз немесе тазалаудан бас тартыңыз
+Передвиньте временную шкалу или нажмите «К последнему»	Move the timeline slider or go to the last frame	Уақыт шкаласын жылжытыңыз немесе соңғы кадрға өтіңіз
+Запустите проход, чтобы увидеть, как формируется карта	Start a scan pass to watch the map take shape	Картаның қалай құрылатынын көру үшін сканерлеуді бастаңыз
+Прогулка по тоннелю	Walk through tunnel	Тоннель ішінде жүру
+Прогулка внутри	Walk inside	Ішінде жүру
+Прогулка по скану	Walk through scan	Скан ішінде жүру
+Прогулка по пещере	Walk through cave	Үңгір ішінде жүру
+Щёлкните по сцене для полёта · Q / E — вниз / вверх	Click the scene to fly · Q / E to descend / ascend	Ұшу үшін көріністі басыңыз · Q / E — төмен / жоғары
+Щёлкните по сцене, чтобы идти · мышь — осмотр	Click the scene to walk · use the mouse to look around	Жүру үшін көріністі басыңыз · тінтуір арқылы айналаға қараңыз
+WASD — полёт · Q / E — высота · Shift — быстрее · колесо — скорость · Tab — курсор · Home — весь объект · Esc — обзор	WASD fly · Q / E altitude · Shift boost · Scroll speed · Tab cursor · Home fit · Esc overview	WASD — ұшу · Q / E — биіктік · Shift — жылдамдату · Дөңгелек — жылдамдық · Tab — меңзер · Home — сыйғызу · Esc — шолу
+WASD — идти · мышь — осмотр · Shift — быстрее · Tab — курсор · Esc — обзор	WASD walk · Mouse look · Shift boost · Tab cursor · Esc overview	WASD — жүру · Тінтуір — қарау · Shift — жылдамдату · Tab — меңзер · Esc — шолу
+ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · Home — общий вид	Left-drag rotate · Right-drag pan · Scroll zoom · Home fit	Сол батырма — бұру · Оң батырма — жылжыту · Дөңгелек — масштаб · Home — шолу
+Сетка	Mesh	Тор
+Построить сетку	Build mesh	Тор құру
+Поверхность	Surface	Бет
+Показать поверхности	Show surfaces	Беттерді көрсету
+Построить криволинейную сетку по осям ветвей во вкладке «Тоннель».	Build a curved mesh from branch axes on the Tunnel tab.	«Тоннель» қойындысында тармақ осьтерінен қисық тор құрыңыз.
+Восстановить поверхности по имеющемуся анализу	Reconstruct surfaces from existing analysis	Беттерді бар талдау бойынша қалпына келтіру
+Экспорт PLY · цвета вершин	Export PLY · vertex colors	PLY экспорты · төбе түстері
+Экспорт скана в PLY	Export scan to PLY	Сканды PLY файлына экспорттау
+Экспорт точек в PLY	Export points to PLY	Нүктелерді PLY файлына экспорттау
+Автосохранение готово	Autosave ready	Автоматты сақтау дайын
+Сначала восстановите или удалите найденную копию	Restore or delete the recovery copy first	Алдымен табылған көшірмені қалпына келтіріңіз немесе жойыңыз
+Движение · плотность точек сохранена	Camera moving · point density maintained	Камера қозғалыста · нүктелер тығыздығы сақталды
+Плотность по выбранному лимиту	Density based on the selected limit	Тығыздық таңдалған шекке сай
+Точка не выбрана	No point selected	Нүкте таңдалмаған
+Нужен вход администратора	Administrator sign-in required	Әкімші ретінде кіру қажет
+Сканирование идёт	Scanning in progress	Сканерлеу жүріп жатыр
+Продолжить сканирование	Resume scanning	Сканерлеуді жалғастыру
+Начать сканирование	Start scanning	Сканерлеуді бастау
+Просмотр истории	Reviewing history	Тарихты қарау
+Текущий кадр	Current frame	Ағымдағы кадр
+Последний кадр	Last frame	Соңғы кадр
+Статический скан	Static scan	Статикалық скан
+Отменить действие	Undo	Әрекетті болдырмау
+Повторить действие	Redo	Әрекетті қайталау
+Поиск ещё не запускался	Detection has not run yet	Іздеу әлі іске қосылған жоқ
+Импортируйте цветной скан для поиска людей.	Import a color scan to detect people.	Адамдарды анықтау үшін түрлі түсті сканды импорттаңыз.
+Откройте проект, импортируйте скан или выберите демонстрацию	Open a project, import a scan, or choose a demo	Жобаны ашыңыз, сканды импорттаңыз немесе демо көріністі таңдаңыз
+Импорт скана · подготовка 3D-вида	Importing scan · preparing 3D view	Скан импортталуда · 3D көрінісі дайындалуда
+Синтетический корпус: 3 этажа, 18 аудиторий и лестница. Выберите этаж → «Только выбранный» → «Анализ».	Synthetic campus building: 3 floors, 18 classrooms, and stairs. Select a floor → Show selected only → Analysis.	Синтетикалық оқу корпусы: 3 қабат, 18 аудитория және баспалдақ. Қабатты таңдаңыз → Тек таңдалғанын көрсету → Талдау.
+Создать администратора	Create administrator	Әкімші жасау
+Задайте пароль для входа на этом компьютере. Используйте от 10 до 128 символов.	Set a password for this computer. Use 10 to 128 characters.	Осы компьютерде кіру үшін құпиясөз орнатыңыз. 10–128 таңба қолданыңыз.
+Создать и войти	Create and sign in	Жасау және кіру
+Пароли не совпадают.	Passwords do not match.	Құпиясөздер сәйкес келмейді.
+Проверка учётной записи…	Checking account…	Тіркелгі тексерілуде…
+Не удалось выполнить вход. Попробуйте ещё раз.	Sign-in failed. Try again.	Кіру сәтсіз аяқталды. Қайта көріңіз.
+Добавить скан в проект	Add a scan to the project	Жобаға скан қосу
+Новый проект из скана	New project from scan	Сканнан жаңа жоба
+Добавить в проект	Add to project	Жобаға қосу
+Создать проект	Create project	Жоба жасау
+Статические сетки до 20 млн вершин и 5 млн треугольников со встроенными PNG/JPEG. Для импорта нужен GLB без Draco-сжатия.	Static meshes up to 20 million vertices and 5 million triangles with embedded PNG/JPEG. Import requires a GLB without Draco compression.	Ендірілген PNG/JPEG бар, 20 млн төбеге және 5 млн үшбұрышқа дейінгі статикалық торлар. Импорттау үшін Draco қысуынсыз GLB қажет.
+Будут прочитаны только XYZ. Чтобы сохранить RGB, выберите соответствующие столбцы.	Only XYZ will be read. To retain RGB, choose the matching columns.	Тек XYZ оқылады. RGB түстерін сақтау үшін сәйкес бағандарды таңдаңыз.
+Будут прочитаны координаты XYZ.	XYZ coordinates will be read.	XYZ координаталары оқылады.
+Первая строка данных ({0} ст.): {1}	First data row ({0} columns): {1}	Деректердің бірінші жолы ({0} баған): {1}
+Цвет первой точки: #{0:X6}.	First point color: #{0:X6}.	Бірінші нүктенің түсі: #{0:X6}.
+Первая точка: {0}	First point: {0}	Бірінші нүкте: {0}
+3D-сканы и модели	3D scans and models	3D скандар мен модельдер
+Модель GLB с текстурами	GLB model with textures	Текстуралары бар GLB моделі
+Сканы PLY / ASC / XYZ / TXT	PLY / ASC / XYZ / TXT scans	PLY / ASC / XYZ / TXT скандары
+Проекты и 3D-сканы	Projects and 3D scans	Жобалар мен 3D скандар
+Проект SubTerra	SubTerra project	SubTerra жобасы
+Открыть проект или 3D-скан	Open project or 3D scan	Жобаны немесе 3D сканды ашу
+Сохранить модель для передачи	Save model to share	Бөлісу үшін модельді сақтау
+Модель людей SubTerra (*.json)	SubTerra people detector (*.json)	SubTerra адамдарды анықтау моделі (*.json)
+Экспорт облака точек	Export point cloud	Нүктелер бұлтын экспорттау
+Облако точек PLY (*.ply)	PLY point cloud (*.ply)	PLY нүктелер бұлты (*.ply)
+Экспорт плана комнаты	Export room plan	Бөлме жоспарын экспорттау
+Чертёж с размерами (*.png)	Dimensioned drawing (*.png)	Өлшемдері бар сызба (*.png)
+Чертёж с проекцией скана (*.png)	Drawing with scan projection (*.png)	Скан проекциясы бар сызба (*.png)
+Экспорт реконструкции · содержит достроенные поверхности	Export reconstruction · includes inferred surfaces	Қалпына келтірілген көрініс экспорты · толықтырылған беттерді қамтиды
+Модель PLY (*.ply)	PLY model (*.ply)	PLY моделі (*.ply)
+Экспорт достроенных участков тоннеля	Export inferred tunnel surfaces	Тоннельдің толықтырылған беттерін экспорттау
+Экспорт сетки тоннеля	Export tunnel mesh	Тоннель торын экспорттау
+Экспорт разметки тоннеля	Export tunnel labels	Тоннель белгілерін экспорттау
+XYZ-разметка CSV (*.csv)	XYZ labels CSV (*.csv)	XYZ белгілері CSV (*.csv)
+Сохранить сеанс	Save session	Сеансты сақтау
+Сеанс Subterra (*.subterra)	SubTerra session (*.subterra)	SubTerra сеансы (*.subterra)
+В сеансе есть несохранённые изменения. Сохраните их, прежде чем {0}.	This session has unsaved changes. Save them before you {0}.	Сеанста сақталмаған өзгерістер бар. Келесі әрекетке дейін оларды сақтаңыз: {0}.
+Для сохранения вернитесь в приложение и войдите администратором.	To save, return to the app and sign in as administrator.	Сақтау үшін қолданбаға оралып, әкімші ретінде кіріңіз.
+сменить демонстрационную сцену	switch demo scenes	демо көріністі ауыстыру
+начать новый проход	start a new pass	жаңа өтуді бастау
+очистить карту	clear the map	картаны тазалау
+создать модель корпуса	create the campus model	корпус моделін жасау
+импортировать скан	import a scan	сканды импорттау
+открыть другой сеанс	open another session	басқа сеансты ашу
+закрыть приложение	close the app	қолданбаны жабу
+выйти из учётной записи	sign out	тіркелгіден шығу
+открыть учебный тоннель	open the training tunnel	оқу тоннелін ашу
+Пароль должен содержать от 10 до 128 символов.	Your password must be 10 to 128 characters long.	Құпиясөз 10–128 таңбадан тұруы керек.
+Администратор уже настроен. Войдите с существующим паролем.	An administrator already exists. Sign in with the existing password.	Әкімші бұрыннан орнатылған. Бар құпиясөзбен кіріңіз.
+Администратор создан.	Administrator created.	Әкімші тіркелгісі жасалды.
+Не удалось сохранить учётную запись. Проверьте доступ к папке профиля.	Could not save the account. Check access to your profile folder.	Тіркелгі сақталмады. Профиль қалтасына кіру рұқсатын тексеріңіз.
+Неверный логин или пароль.	Incorrect username or password.	Пайдаланушы аты немесе құпиясөз қате.
+Сначала создайте администратора.	Create an administrator first.	Алдымен әкімші тіркелгісін жасаңыз.
+Слишком много попыток. Повторите вход через 30 с.	Too many attempts. Try signing in again in 30 seconds.	Әрекет саны тым көп. 30 секундтан кейін қайта кіріп көріңіз.
+Вход выполнен.	Signed in.	Кіру сәтті аяқталды.
+Не удалось прочитать учётную запись. Доступ администратора закрыт.	Could not read the account. Administrator access is unavailable.	Тіркелгі оқылмады. Әкімші рұқсаты қолжетімсіз.
+Проект сканов	Scan project	Скандар жобасы
+Новый сеанс	New session	Жаңа сеанс
+Демонстрационная карта	Demo map	Демонстрациялық карта
+Демонстрационная карта готова	Demo map ready	Демонстрациялық карта дайын
+Отмена операции…	Canceling operation…	Әрекет тоқтатылуда…
+Операция отменена · прежний сеанс сохранён	Canceled · previous session kept	Әрекет тоқтатылды · алдыңғы сеанс сақталды
+Несохранённый сеанс восстановлен · сохраните его	Unsaved session recovered · save it now	Сақталмаған сеанс қалпына келді · оны сақтаңыз
+Сохранённый сеанс открыт	Saved session opened	Сақталған сеанс ашылды
+Экономно · до 100 тыс.	Economy · up to 100k	Үнемді · 100 мыңға дейін
+Быстро · до 500 тыс.	Fast · up to 500k	Жылдам · 500 мыңға дейін
+Баланс · до 1 млн	Balanced · up to 1 million	Теңгерімді · 1 млн-ға дейін
+Подробно · до 3 млн	Detailed · up to 3 million	Егжей-тегжейлі · 3 млн-ға дейін
+Максимум · до 5 млн	Maximum · up to 5 million	Ең жоғары · 5 млн-ға дейін
+Помещение	Interior	Бөлме
+Тоннель / шахта	Tunnel / mine	Тоннель / шахта
+Исходные цвета	Original colors	Бастапқы түстер
+Голубой	Cyan	Көгілдір
+Зелёный	Green	Жасыл
+Оранжевый	Orange	Қызғылт сары
+Сиреневый	Lilac	Ашық күлгін
+Цвет из проекта	Project color	Жоба түсі
+Условная отделка	Generic materials	Шартты әрлеу
+Цвета скана	Scan colors	Скан түстері
+Классы поверхностей	Surface classes	Бет сыныптары
+Подсветить достроенное	Highlight inferred areas	Толықтырылған аймақтарды ерекшелеу
+Не определено	Unknown	Анықталмаған
+Пол	Floor	Еден
+Стена	Wall	Қабырға
+Потолок	Ceiling	Төбе
+Шкаф	Cabinet	Шкаф
+Кровать	Bed	Кереует
+Стул	Chair	Орындық
+Диван	Sofa	Диван
+Стол	Table	Үстел
+Дверь	Door	Есік
+Окно	Window	Терезе
+Книжная полка	Bookshelf	Кітап сөресі
+Картина	Picture	Сурет
+Стойка	Counter	Сөре
+Рабочий стол	Desk	Жұмыс үстелі
+Занавеска	Curtain	Перде
+Холодильник	Refrigerator	Тоңазытқыш
+Шторка душа	Shower curtain	Душ пердесі
+Унитаз	Toilet	Унитаз
+Раковина	Sink	Шұңғылша
+Ванна	Bathtub	Ванна
+Другая мебель	Other furniture	Басқа жиһаз
+Человек	Person	Адам
+Экран	Screen	Экран
+Доска	Board	Тақта
+нижняя поверхность	lower surface	төменгі бет
+борта	sides	бүйірлер
+свод	roof	күмбез
+крепь	support structure	бекітпе
+оборудование	equipment	жабдық
+человек	person	адам
+неизвестно	unknown	белгісіз
+Люди без RGB: модель не подключена. Нужны отдельные XYZ-веса и размеченные реальные сканы.	People detection without RGB requires a separate XYZ model and labeled real scans.	Адамдарды RGB түсінсіз анықтау үшін бөлек XYZ моделі және белгіленген нақты скандар қажет.
+Моделирование корпуса · три этажа и лестница	Building campus model · three floors and stairs	Корпус моделін жасау · үш қабат және баспалдақ
+Импорт скана · чтение файла	Importing scan · reading file	Скан импортталуда · файл оқылуда
+Выбранная операция не меняет объект	The selected operation leaves the object unchanged	Таңдалған әрекет нысанды өзгертпейді
+Предпросмотр очистки · примените результат или отмените	Cleanup preview · apply or cancel	Тазалауды алдын ала көру · қолдану немесе бас тарту
+Предпросмотр отменён · объект не изменён	Preview canceled · object unchanged	Алдын ала көру тоқтатылды · нысан өзгерген жоқ
+Генерация виртуальной сцены	Generating virtual scene	Виртуалды көрініс жасалуда
+Подготовка продолжения прохода	Preparing to resume scan	Сканерлеуді жалғастыруға дайындық
+Подготовка виртуального датчика	Preparing virtual sensor	Виртуалды датчик дайындалуда
+Выполняется потоковое сканирование	Live scan in progress	Ағындық сканерлеу жүріп жатыр
+Сканирование на паузе	Scanning paused	Сканерлеу кідіртілді
+Проход остановлен	Scan pass stopped	Сканерлеу тоқтатылды
+Сканирование завершено	Scanning complete	Сканерлеу аяқталды
+Сохранение сеанса	Saving session	Сеанс сақталуда
+Сеанс сохранён	Session saved	Сеанс сақталды
+Облако точек экспортировано	Point cloud exported	Нүктелер бұлты экспортталды
+Операция не выполнена	Operation failed	Әрекет орындалмады
+Восстановление сеанса	Restoring session	Сеанс қалпына келтірілуде
+Открытие сеанса	Opening session	Сеанс ашылуда
+Поиск людей · подготовка ракурсов	Detecting people · preparing views	Адамдар анықталуда · ракурстар дайындалуда
+Поиск людей · проверка RGB-ракурсов	Detecting people · checking RGB views	Адамдар анықталуда · RGB ракурстары тексерілуде
+Поиск людей · крупные ракурсы	Detecting people · checking close-ups	Адамдар анықталуда · жақын ракурстар тексерілуде
+Экспорт реконструкции · отдельная модель с достроенными участками	Exporting reconstruction as a model with inferred surfaces	Қалпына келтірілген көрініс толықтырылған беттері бар бөлек модель ретінде экспортталуда
+Реконструкция экспортирована в отдельный PLY · содержит гипотезы поверхностей	Reconstruction exported as a separate PLY with inferred surfaces	Қалпына келтірілген көрініс болжамды беттері бар бөлек PLY файлына экспортталды
+План комнаты экспортирован в PNG	Room plan exported to PNG	Бөлме жоспары PNG файлына экспортталды
+Построение плана комнаты	Building room plan	Бөлме жоспары жасалуда
+Правка плана комнаты	Editing room plan	Бөлме жоспары өңделуде
+Повтор действия	Redoing action	Әрекет қайталануда
+Отмена действия	Undoing action	Әрекет болдырмауда
+Совмещение сканов по опорным точкам	Aligning scans using reference points	Скандар тірек нүктелер бойынша сәйкестендірілуде
+Предпросмотр совмещения · примените или отмените	Alignment preview · apply or cancel	Сәйкестендіруді алдын ала көру · қолдану немесе бас тарту
+Подготовка ручной разметки	Preparing manual labeling	Қолмен белгілеуге дайындық
+Выберите две противоположные точки области и задайте её класс.	Pick two opposite points in the region and assign its class.	Аймақтың қарама-қарсы екі нүктесін таңдап, сыныбын белгілеңіз.
+Экспорт обучающей разметки	Exporting training labels	Оқыту белгілері экспортталуда
+ИИ · распознавание сцены	AI · recognizing the scene	ЖИ · көрініс танылуда
+ИИ-разметка готова. Проверьте классы областей.	AI labeling complete. Review the region classes.	ЖИ белгілеуі аяқталды. Аймақтардың сыныптарын тексеріңіз.
+Позиция применена · продолжите сканирование	Position applied · resume scanning	Орын қолданылды · сканерлеуді жалғастырыңыз
+Поиск плоских поверхностей помещения	Detecting flat surfaces in the room	Бөлмедегі жазық беттер анықталуда
+Результат анализа не применён: проект или доступ изменился	Analysis was skipped because the project or access changed	Жоба немесе рұқсат өзгергендіктен, талдау нәтижесі қолданылмады
+Реконструкция комнаты · исходные точки сохраняются	Reconstructing room · original points retained	Бөлме қалпына келтірілуде · бастапқы нүктелер сақталады
+Предварительные поверхности · исходные точки сохраняются	Preparing surfaces · original points retained	Беттердің алдын ала көрінісі дайындалуда · бастапқы нүктелер сақталады
+Выделение отдельных предметов	Extracting individual objects	Жеке заттар бөлінуде
+Точка добавлена в черновик оси · примените ось или рассчитайте сечения	Point added to axis draft · apply the axis or calculate sections	Нүкте ось нобайына қосылды · осьті қолданыңыз немесе қималарды есептеңіз
+Сечения тоннеля · анализ геометрии без RGB	Tunnel sections · analyzing geometry without RGB	Тоннель қималары · геометрия RGB түсінсіз талдануда
+Учебный тоннель · уклон и поворот · без RGB	Training tunnel · slope and bend · no RGB	Оқу тоннелі · еңіс және бұрылыс · RGB түсінсіз
+Учебный тоннель без RGB · ось и сечения рассчитаны · данные синтетические	Training tunnel without RGB · axis and sections ready · synthetic data	RGB түсінсіз оқу тоннелі · ось пен қималар есептелді · синтетикалық деректер
+Группа съёмки сохранена. Для связанных экспортов укажите такое же имя.	Capture group saved. Use the same name for related exports.	Түсірілім тобы сақталды. Байланысты экспорттарға сол атауды қолданыңыз.
+Обучение модели · 100 шагов	Training model · 100 steps	Модель оқытылуда · 100 қадам
+Обучение завершено · версия сохранена в журнале	Training complete · version saved to history	Оқыту аяқталды · нұсқа журналға сақталды
+Модель сохранена для передачи · без сканов и обучающих примеров	Model saved to share · scans and examples excluded	Модель бөлісу үшін сақталды · скандар мен оқыту үлгілері қосылмады
+Предложение маршрута внутри наблюдаемого прохода	Suggesting a route through the observed passage	Өлшенген өткел ішіндегі бағыт ұсынылуда
+Маршрут предложен в черновике · проверьте в 3D, исправьте точки и примените ось	Route drafted · review in 3D, adjust points, and apply the axis	Бағыт нобайда ұсынылды · 3D көрінісінде тексеріп, нүктелерді түзетіңіз және осьті қолданыңыз
+Криволинейная сетка всех ветвей	Building a curved mesh for all branches	Барлық тармақтар үшін қисық тор құрылуда
+3D-анализ · нижняя поверхность, борта, свод и группы	3D analysis · floor, sides, roof, and groups	3D талдау · төменгі бет, бүйірлер, күмбез және топтар
+Выделение области для XYZ-разметки	Selecting a region for XYZ labeling	XYZ белгілеуіне арналған аймақ таңдалуда
+Экспорт производной сетки тоннеля	Exporting derived tunnel mesh	Тоннельдің есептелген торы экспортталуда
+Сетка тоннеля экспортирована в отдельный PLY	Tunnel mesh exported as a separate PLY	Тоннель торы бөлек PLY файлына экспортталды
+Экспорт XYZ и проверенных классов	Exporting XYZ and reviewed classes	XYZ және тексерілген сыныптар экспортталуда
+XYZ-разметка экспортирована · автоматические гипотезы отделены от проверенных классов	XYZ labels exported · suggestions and reviewed classes are identified separately	XYZ белгілері экспортталды · ұсынылған және тексерілген сыныптар бөлек көрсетілген
+{0} точек  ·  {1}	{0} points  ·  {1}	{0} нүкте  ·  {1}
+Проверено {0} из {1}	Reviewed {0} of {1}	{1} ішінен {0} тексерілді
+Объектов: {0} · видимых: {1}	Objects: {0} · visible: {1}	Нысандар: {0} · көрінетіні: {1}
+На экране {0:N0} из {1:N0} точек	Showing {0:N0} of {1:N0} points	Экранда {1:N0} нүктенің {0:N0}-і көрсетілген
+{0:F3} м/с · колесо меняет скорость	{0:F3} m/s · scroll to change speed	{0:F3} м/с · дөңгелек жылдамдықты өзгертеді
+Кадр {0} / {1} · {2}	Frame {0} / {1} · {2}	Кадр {0} / {1} · {2}
+В сеансе {0:N0} точек · {1}	Session: {0:N0} points · {1}	Сеанс: {0:N0} нүкте · {1}
+Видимых точек: {0:N0}	Visible points: {0:N0}	Көрінетін нүктелер: {0:N0}
+Проект хранит исходники и очистку. PLY включает видимые объекты после очистки.	The project stores source data and cleanup edits. PLY includes visible objects after cleanup.	Жоба бастапқы деректер мен тазалау өзгерістерін сақтайды. PLY файлына тазалаудан кейін көрінетін нысандар кіреді.
+Пещера Аврора	Aurora Cave	Аврора үңгірі
+ПЕЩЕРА · ВИРТУАЛЬНАЯ СЦЕНА	CAVE · VIRTUAL SCENE	ҮҢГІР · ВИРТУАЛДЫ КӨРІНІС
+Извилистый проход, скальные выступы и просторный центральный зал.	A winding passage with rocky ledges and a spacious central chamber.	Ирек өткел, жартас шығыңқылары және кең орталық зал.
+Шахтная выработка	Mine passage	Кен қазбасы
+ШАХТА · ВИРТУАЛЬНАЯ СЦЕНА	MINE · VIRTUAL SCENE	ШАХТА · ВИРТУАЛДЫ КӨРІНІС
+Протяжённая выработка с арочным профилем и перепадом высоты.	A long mine passage with an arched profile and elevation changes.	Арка тәрізді профилі мен биіктік айырмасы бар ұзын кен қазбасы.
+Лавовый тоннель	Lava tube	Лава тоннелі
+ТОННЕЛЬ · ВИРТУАЛЬНАЯ СЦЕНА	TUNNEL · VIRTUAL SCENE	ТОННЕЛЬ · ВИРТУАЛДЫ КӨРІНІС
+Плавные изгибы, неоднородные стены и узкий боковой участок.	Gentle curves, uneven walls, and a narrow side passage.	Жұмсақ иілімдер, әркелкі қабырғалар және тар бүйір өткел.

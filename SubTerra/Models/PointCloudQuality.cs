@@ -9,6 +9,6 @@ public sealed record PointCloudQuality(string Name, int PointLimit)
         new("Быстро · до 500 тыс.", 500_000),
         new("Баланс · до 1 млн", 1_000_000),
         new("Подробно · до 3 млн", 3_000_000),
-        new("Все точки · до 5 млн", ImportedScan.MaximumPoints)
+        new("Максимум · до 5 млн", 5_000_000)
     ];
 }

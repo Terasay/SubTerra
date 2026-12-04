@@ -14,6 +14,11 @@ public static class ScanProjectEvaluator
         var objects = project.Objects.Where(o => o.IsVisible && o.PointCount > 0).ToArray();
         var count = objects.Sum(o => o.PointCount);
         if (count == 0) return new(null, [], (Vector3.Zero, Vector3.Zero));
+        var metadata = new ImportMetadata("SubTerra-project.ply", ScanUnit.Meters, ScanUpAxis.Z, 0, 0, 0)
+        { IsSynthetic = objects.Any(o => o.Source.Metadata.IsSynthetic) };
+        if (objects is [var only] && !only.Source.HasMesh && only.Tint is null && only.Mask is null && only.Matrix.IsIdentity)
+            return new(new ImportedScan { Metadata = metadata, Points = only.Source.Points, Colors = only.Source.Colors },
+                [], only.Source.Bounds);
         var points = new ScanPoint[count];
         var hasColors = objects.Any(o => o.Tint.HasValue || o.Source.Colors.Length > 0);
         var colors = hasColors ? new uint[count] : [];
@@ -23,7 +28,7 @@ public static class ScanProjectEvaluator
         var normals = hasAppearance ? new Vector3[count] : [];
         var vertexColors = hasAppearance ? new Vector4[count] : [];
         var parts = new List<MeshPart>(); var materials = new List<MeshMaterial>(); var textures = new List<MeshTexture>();
-        var referenced = new bool[count];
+        var referenced = objects.Any(o => o.Source.HasMesh) ? new bool[count] : [];
         var next = 0;
         var min = new Vector3(float.MaxValue); var max = new Vector3(float.MinValue);
         foreach (var o in objects)
@@ -87,7 +92,7 @@ public static class ScanProjectEvaluator
             }
         }
         var cloudOnly = new List<int>();
-        for (var i = 0; i < count; i++)
+        for (var i = 0; triangles.Count > 0 && i < referenced.Length; i++)
         {
             if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
             if (!referenced[i]) cloudOnly.Add(i);
@@ -95,8 +100,7 @@ public static class ScanProjectEvaluator
         if (hasAppearance) for (var i = 0; i < normals.Length; i++) normals[i] = normals[i].LengthSquared() < 1e-16f ? Vector3.UnitZ : Vector3.Normalize(normals[i]);
         var combinedAppearance = hasAppearance && parts.Count > 0 ? new MeshAppearance(uv, normals, vertexColors, parts.ToArray(), materials.ToArray(), textures.ToArray()) : null;
         combinedAppearance?.Validate(count, triangles.Count, token);
-        var scan = new ImportedScan { Metadata = new("SubTerra-project.ply", ScanUnit.Meters, ScanUpAxis.Z, 0, 0, 0)
-            { IsSynthetic = project.Objects.Any(o => o.IsVisible && o.PointCount > 0 && o.Source.Metadata.IsSynthetic) },
+        var scan = new ImportedScan { Metadata = metadata,
             Points = points, Colors = colors, Triangles = triangles.ToArray(), Appearance = combinedAppearance };
         return new(scan, cloudOnly.ToArray(), (min, max));
     }

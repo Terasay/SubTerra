@@ -1,17 +1,18 @@
-<UserControl x:Class="SubTerra.Views.StructureAnalysisPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:SubTerra.Views">
+<UserControl x:Class="SubTerra.Views.StructureAnalysisPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SubTerra.Localization" xmlns:views="clr-namespace:SubTerra.Views">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <Style x:Key="AnalyzeAction" TargetType="Button" BasedOn="{StaticResource Primary}">
-                <Setter Property="Content" Value="Найти поверхности"/>
+                <Setter Property="Content" Value="{loc:Text 'Найти поверхности'}"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding HasCurrentStructureAnalysis}" Value="True">
                         <Setter Property="Background" Value="{StaticResource InputBrush}"/>
                         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
-                        <Setter Property="Content" Value="Повторить поиск"/>
+                        <Setter Property="Content" Value="{loc:Text 'Повторить поиск'}"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -21,85 +22,94 @@
         <Border DockPanel.Dock="Top" Style="{StaticResource InsetCard}" Padding="10,4" Margin="0,4,4,12"
                 Visibility="{Binding IsGuest, Converter={StaticResource BoolVisibility}}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Войти" Command="{Binding RequestAdminAccessCommand}" Style="{StaticResource Ghost}" Padding="8,4"
-                        ToolTip="Войдите, чтобы запускать анализ и редактировать результаты"/>
-                <TextBlock Text="Гостевой режим" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+                <Button DockPanel.Dock="Right" Content="{loc:Text 'Войти'}" Command="{Binding RequestAdminAccessCommand}" Style="{StaticResource Ghost}" Padding="8,4"
+                        ToolTip="{loc:Text 'Войдите, чтобы запускать анализ и редактировать результаты'}"/>
+                <TextBlock Text="{loc:Text 'Гостевой режим'}" Style="{StaticResource Label}" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
         <Grid>
         <ScrollViewer Padding="0,0,4,12" Visibility="{Binding IsTunnelAnalysis, Converter={StaticResource BoolVisibility}}"><views:TunnelAnalysisPanel/></ScrollViewer>
         <ScrollViewer Padding="0,0,4,12" Visibility="{Binding IsSurfaceAnalysis, Converter={StaticResource BoolVisibility}}"><StackPanel>
-        <TextBlock Text="{Binding NextAnalysisStep}" Style="{StaticResource Muted}" Margin="0,4,0,12"/>
-        <Button Command="{Binding AnalyzeStructureCommand}" Style="{StaticResource AnalyzeAction}" ToolTip="Новый анализ заменяет предыдущий. Изменение можно отменить."
+        <TextBlock Text="{loc:Display NextAnalysisStep}" Style="{StaticResource Muted}" Margin="0,4,0,12"/>
+        <Button Command="{Binding AnalyzeStructureCommand}" Style="{StaticResource AnalyzeAction}" ToolTip="{loc:Text 'Новый анализ заменяет предыдущий. Изменение можно отменить.'}"
                 Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"/>
         <StackPanel Visibility="{Binding HasCurrentStructureAnalysis, Converter={StaticResource BoolVisibility}}">
             <Border Style="{StaticResource Divider}" Margin="0,2,0,12"/>
-            <TextBlock Text="{Binding ReviewProgressText}" Style="{StaticResource Label}" Margin="0,0,0,7"/>
-            <ListBox ItemsSource="{Binding StructureSurfaces}" SelectedItem="{Binding SelectedStructureSurface}" SelectionChanged="Surface_SelectionChanged" Background="Transparent" BorderThickness="0" MaxHeight="235" AutomationProperties.Name="Кандидаты поверхностей">
+            <TextBlock Text="{loc:Display ReviewProgressText}" Style="{StaticResource Label}" Margin="0,0,0,7"/>
+            <ListBox ItemsSource="{Binding StructureSurfaces}" SelectedItem="{Binding SelectedStructureSurface}" SelectionChanged="Surface_SelectionChanged" Background="Transparent" BorderThickness="0" MaxHeight="235" AutomationProperties.Name="{loc:Text 'Кандидаты поверхностей'}">
                 <ListBox.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold"/><TextBlock Text="{Binding ReviewText}" Style="{StaticResource Muted}" Margin="0,4,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
             </ListBox>
-            <Button Content="Свойства поверхности" Command="{Binding InspectCommand}" CommandParameter="Поверхность" Style="{StaticResource Ghost}" Margin="0,6,0,8"/>
-            <CheckBox Content="Подсвечивать классы в сцене" IsChecked="{Binding ShowStructure}" Margin="0,0,0,12"/>
-            <Button Content="К построению плана" Command="{Binding SelectSectionCommand}" CommandParameter="Результаты" Style="{StaticResource Primary}" Visibility="{Binding HasRoomPlanInputs, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"/>
+            <Button Content="{loc:Text 'Свойства поверхности'}" Command="{Binding InspectCommand}" CommandParameter="Поверхность" Style="{StaticResource Ghost}" Margin="0,6,0,8"/>
+            <CheckBox Content="{loc:Text 'Подсвечивать классы в сцене'}" IsChecked="{Binding ShowStructure}" Margin="0,0,0,12"/>
+            <Button Content="{loc:Text 'К построению плана'}" Command="{Binding SelectSectionCommand}" CommandParameter="Результаты" Style="{StaticResource Primary}" Visibility="{Binding HasRoomPlanInputs, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"/>
         </StackPanel>
-        <Expander Header="ИИ-разметка сцены" Margin="0,0,0,12"><StackPanel Margin="0,10,0,0">
-            <TextBlock Text="{Binding SceneUnderstandingSummary}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
-            <TextBlock Text="Экспериментальная разметка помещения. Людей и потолок проверяйте отдельно." Style="{StaticResource Muted}" Margin="0,0,0,10"
-                       ToolTip="Число областей не равно числу предметов."/>
-            <Button Content="Распознать сцену" Command="{Binding AnalyzeSceneCommand}" Style="{StaticResource Primary}" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}"/>
+        <Expander Header="{loc:Text 'ИИ-разметка сцены'}" Margin="0,0,0,12"><StackPanel Margin="0,10,0,0">
+            <TextBlock Text="{loc:Display SceneUnderstandingSummary}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <TextBlock Text="{loc:Text 'Экспериментальная разметка помещения. Людей и потолок проверяйте отдельно.'}" Style="{StaticResource Muted}" Margin="0,0,0,10"
+                       ToolTip="{loc:Text 'Число областей не равно числу предметов.'}"/>
+            <Button Content="{loc:Text 'Распознать сцену'}" Command="{Binding AnalyzeSceneCommand}" Style="{StaticResource Primary}" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}"/>
+            <StackPanel Visibility="{Binding OfferManualScene, Converter={StaticResource BoolVisibility}}">
+                <Button Content="{loc:Text 'Начать ручную разметку'}" Command="{Binding PrepareManualSceneCommand}" Margin="0,6,0,0"
+                        Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}"
+                        ToolTip="{loc:Text 'Готовит точки для разметки без запуска ИИ. При устаревшем анализе начинает новую разметку.'}"/>
+            </StackPanel>
             <StackPanel Visibility="{Binding HasSceneUnderstanding, Converter={StaticResource BoolVisibility}}">
-                <CheckBox Content="Показывать цветную разметку" IsChecked="{Binding ShowSceneUnderstanding}" Margin="0,10,0,8"/>
-                <ListBox ItemsSource="{Binding SceneRegions}" SelectedItem="{Binding SelectedSceneRegion}" MaxHeight="200" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Области ИИ-разметки">
+                <CheckBox Content="{loc:Text 'Показывать цветную разметку'}" IsChecked="{Binding ShowSceneUnderstanding}" Margin="0,10,0,8"/>
+                <ListBox ItemsSource="{Binding SceneRegions}" SelectedItem="{Binding SelectedSceneRegion}" MaxHeight="200" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{loc:Text 'Области ИИ-разметки'}">
                     <ListBox.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/><TextBlock Text="{Binding ReviewText}" Style="{StaticResource Muted}"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
                 </ListBox>
-                <Button Content="Показать область" Command="{Binding FocusSceneRegionCommand}" Style="{StaticResource Ghost}" Margin="0,6,0,8"/>
+                <Button Content="{loc:Text 'Показать область'}" Command="{Binding FocusSceneRegionCommand}" Style="{StaticResource Ghost}" Margin="0,6,0,8"/>
                 <StackPanel Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
-                    <ComboBox ItemsSource="{Binding SceneClasses}" SelectedItem="{Binding SelectedSceneClass}" DisplayMemberPath="Label" IsEnabled="{Binding CanReviewScene}" AutomationProperties.Name="Класс области сцены"/>
-                    <Button Content="Подтвердить класс" Command="{Binding ConfirmSceneRegionCommand}" Margin="0,8,0,0"/>
-                    <Button Content="Сбросить отметку" Command="{Binding ResetSceneRegionCommand}" Style="{StaticResource Ghost}"/>
-                    <Expander Header="Выделить пропущенную область" Margin="0,6,0,0"><StackPanel Margin="0,8,0,0">
-                        <TextBlock Text="Задайте два противоположных угла инструментом измерения и выберите класс выше." Style="{StaticResource Muted}"/>
-                        <Button Content="Разметить область" Command="{Binding LabelSceneBoxCommand}" Margin="0,8,0,0"/>
+                    <ComboBox ItemsSource="{Binding SceneClasses}" SelectedItem="{Binding SelectedSceneClass}" ItemTemplate="{StaticResource LocalizedLabel}" IsEnabled="{Binding CanReviewScene}" AutomationProperties.Name="{loc:Text 'Класс области сцены'}"/>
+                    <Button Content="{loc:Text 'Подтвердить класс'}" Command="{Binding ConfirmSceneRegionCommand}" Margin="0,8,0,0"/>
+                    <Button Content="{loc:Text 'Сбросить отметку'}" Command="{Binding ResetSceneRegionCommand}" Style="{StaticResource Ghost}"/>
+                    <Expander Header="{loc:Text 'Выделить пропущенную область'}" Margin="0,6,0,0"><StackPanel Margin="0,8,0,0">
+                        <TextBlock Text="{loc:Text 'Укажите две противоположные точки области в 3D и выберите класс выше.'}" Style="{StaticResource Muted}"/>
+                        <Button Content="{loc:Text 'Выбрать точки в 3D'}" Command="{Binding MeasureCommand}" Margin="0,8,0,0"/>
+                        <Button Content="{loc:Text 'Разметить область'}" Command="{Binding LabelSceneBoxCommand}" Margin="0,8,0,0"/>
                     </StackPanel></Expander>
+                    <Button Content="{loc:Text 'Выгрузить для обучения · CSV…'}" IsEnabled="{Binding CanExportSceneTraining}" Click="ExportTraining_Click" Margin="0,10,0,0"
+                            ToolTip="{loc:Text 'Включает XYZ/RGB выборки. Метку получают только проверенные точки.'}"/>
+                    <TextBlock Text="{Binding ReviewedScenePointCount, StringFormat=Точек с учебной меткой: {0:N0}}" Style="{StaticResource Muted}" Margin="0,5,0,0"/>
                 </StackPanel>
-                <TextBlock Text="Области объединены по классу и близости точек. Проверьте их границы. Разметка сохраняется вместе с проектом." Style="{StaticResource Muted}" Margin="0,10,0,0"/>
+                <TextBlock Text="{loc:Text 'Области объединены по классу и близости точек. Проверьте их границы. Разметка сохраняется вместе с проектом.'}" Style="{StaticResource Muted}" Margin="0,10,0,0"/>
             </StackPanel>
         </StackPanel></Expander>
         <StackPanel Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
-        <Expander Header="Параметры поиска" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
+        <Expander Header="{loc:Text 'Параметры поиска'}" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
             <TextBlock Text="{Binding StructureTolerance, StringFormat=Допуск плоскости: {0:F3} м}" Style="{StaticResource Muted}"/>
-            <Slider Minimum=".005" Maximum=".1" TickFrequency=".005" IsSnapToTickEnabled="True" Value="{Binding StructureTolerance}" IsEnabled="{Binding CanAnalyzeStructure}" AutomationProperties.Name="Допуск анализа плоскостей"/>
-            <CheckBox Content="Экспериментальные классы MLP" IsChecked="{Binding UseNeuralClasses}" IsEnabled="{Binding CanAnalyzeStructure}" Margin="0,8,0,8"/>
-            <TextBlock Text="MLP обучена на синтетических признаках. Оценка модели — не измеренная точность. Предметы и двери сеть не распознаёт." Style="{StaticResource Muted}" Margin="0,0,0,10"/>
-            <Button Content="Найти и подготовить 3D" Command="{Binding AnalyzeIndoorCommand}" ToolTip="Поиск с MLP и построение предварительных поверхностей для осмотра" Margin="0,0,0,10"/>
-            <TextBlock Text="{Binding StructureDataText}" Style="{StaticResource Muted}"/>
+            <Slider Minimum=".005" Maximum=".1" TickFrequency=".005" IsSnapToTickEnabled="True" Value="{Binding StructureTolerance}" IsEnabled="{Binding CanAnalyzeStructure}" AutomationProperties.Name="{loc:Text 'Допуск анализа плоскостей'}"/>
+            <CheckBox Content="{loc:Text 'Экспериментальные классы MLP'}" IsChecked="{Binding UseNeuralClasses}" IsEnabled="{Binding CanAnalyzeStructure}" Margin="0,8,0,8"/>
+            <TextBlock Text="{loc:Text 'MLP обучена на синтетических признаках. Оценка модели — не измеренная точность. Предметы и двери сеть не распознаёт.'}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Button Content="{loc:Text 'Найти и подготовить 3D'}" Command="{Binding AnalyzeIndoorCommand}" ToolTip="{loc:Text 'Поиск с MLP и построение предварительных поверхностей для осмотра'}" Margin="0,0,0,10"/>
+            <TextBlock Text="{loc:Display StructureDataText}" Style="{StaticResource Muted}"/>
         </StackPanel></Expander>
-        <TextBlock Text="{Binding SurfaceAnalysisMethodText}" Style="{StaticResource Muted}" Visibility="{Binding HasCurrentStructureAnalysis, Converter={StaticResource BoolVisibility}}" Margin="0,8,0,0"/>
+        <TextBlock Text="{loc:Display SurfaceAnalysisMethodText}" Style="{StaticResource Muted}" Visibility="{Binding HasCurrentStructureAnalysis, Converter={StaticResource BoolVisibility}}" Margin="0,8,0,0"/>
         </StackPanel>
-        <Expander Header="Реконструкция" Margin="0,12,0,0" Visibility="{Binding HasCurrentStructureAnalysis, Converter={StaticResource BoolVisibility}}"><StackPanel Margin="0,10,0,0">
-            <TextBlock Text="Восстановите поверхности и заполните небольшие пропуски. Достройка выделяется отдельно." Style="{StaticResource Muted}" Margin="0,0,0,10"/>
-            <Button Content="Реконструировать помещение" Command="{Binding ReconstructRoomCommand}"/>
-            <Button Content="Настроить реконструкцию →" Command="{Binding ToggleSettingsCommand}" Style="{StaticResource Ghost}" Margin="0,6,0,0"/>
+        <Expander Header="{loc:Text 'Реконструкция'}" Margin="0,12,0,0" Visibility="{Binding HasCurrentStructureAnalysis, Converter={StaticResource BoolVisibility}}"><StackPanel Margin="0,10,0,0">
+            <TextBlock Text="{loc:Text 'Восстановите поверхности и заполните небольшие пропуски. Достройка выделяется отдельно.'}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+            <Button Content="{loc:Text 'Реконструировать помещение'}" Command="{Binding ReconstructRoomCommand}"/>
+            <Button Content="{loc:Text 'Настроить реконструкцию →'}" Command="{Binding ToggleSettingsCommand}" Style="{StaticResource Ghost}" Margin="0,6,0,0"/>
         </StackPanel></Expander>
-        <TextBlock Text="{Binding StructureSummary}" Style="{StaticResource Muted}" Margin="0,12,0,0" Visibility="{Binding StructureIsStale, Converter={StaticResource BoolVisibility}}"/>
-        <Expander Header="Группы предметов" Margin="0,12,0,0"><StackPanel Margin="0,10,0,0"><TextBlock Text="{Binding ObjectCandidatesSummary}" Style="{StaticResource Muted}" Margin="0,8,0,10" />
+        <TextBlock Text="{loc:Display StructureSummary}" Style="{StaticResource Muted}" Margin="0,12,0,0" Visibility="{Binding StructureIsStale, Converter={StaticResource BoolVisibility}}"/>
+        <Expander Header="{loc:Text 'Группы предметов'}" Margin="0,12,0,0"><StackPanel Margin="0,10,0,0"><TextBlock Text="{loc:Display ObjectCandidatesSummary}" Style="{StaticResource Muted}" Margin="0,8,0,10" />
         <StackPanel IsEnabled="{Binding CanAnalyzeObjects}">
-            <TextBlock Text="Размер ячейки, м" Style="{StaticResource Muted}" />
-            <TextBox Text="{Binding ObjectCellSize, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Размер ячейки предметов" Margin="0,5,0,8" />
-            <TextBlock Text="Минимум точек выборки" Style="{StaticResource Muted}" />
-            <TextBox Text="{Binding ObjectMinimumPoints, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Минимум точек предмета" Margin="0,5,0,8" />
-            <CheckBox Content="Исключить подтверждённые плоскости" IsChecked="{Binding ExcludeObjectPlanes}" FontSize="12" Margin="0,0,0,8" />
+            <TextBlock Text="{loc:Text 'Размер ячейки, м'}" Style="{StaticResource Muted}" />
+            <TextBox Text="{Binding ObjectCellSize, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Размер ячейки предметов'}" Margin="0,5,0,8" />
+            <TextBlock Text="{loc:Text 'Минимум точек выборки'}" Style="{StaticResource Muted}" />
+            <TextBox Text="{Binding ObjectMinimumPoints, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Минимум точек предмета'}" Margin="0,5,0,8" />
+            <CheckBox Content="{loc:Text 'Исключить подтверждённые плоскости'}" IsChecked="{Binding ExcludeObjectPlanes}" FontSize="12" Margin="0,0,0,8" />
         </StackPanel>
-        <Button Content="Выделить предметы" Command="{Binding AnalyzeObjectsCommand}" FontSize="12" Margin="0,0,0,10" />
-        <CheckBox Content="Цвета и рамка предметов" IsChecked="{Binding ShowObjectCandidates}" FontSize="12" Margin="0,0,0,10" />
-        <ListBox ItemsSource="{Binding ObjectCandidates}" SelectedItem="{Binding SelectedObjectCandidate}" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="Группы предметов" SelectionChanged="Object_SelectionChanged">
+        <Button Content="{loc:Text 'Выделить предметы'}" Command="{Binding AnalyzeObjectsCommand}" FontSize="12" Margin="0,0,0,10" />
+        <CheckBox Content="{loc:Text 'Цвета и рамка предметов'}" IsChecked="{Binding ShowObjectCandidates}" FontSize="12" Margin="0,0,0,10" />
+        <ListBox ItemsSource="{Binding ObjectCandidates}" SelectedItem="{Binding SelectedObjectCandidate}" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="{loc:Text 'Группы предметов'}" SelectionChanged="Object_SelectionChanged">
             <ListBox.ItemTemplate><DataTemplate><DockPanel Margin="0,4">
                 <Border DockPanel.Dock="Left" Background="{Binding ColorHex}" Width="10" Height="10" CornerRadius="3" Margin="0,4,7,0" VerticalAlignment="Top" />
                 <StackPanel><TextBlock Text="{Binding Label}" FontSize="12" /><TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,3,0,0" /></StackPanel>
             </DockPanel></DataTemplate></ListBox.ItemTemplate>
         </ListBox>
-        <Button Content="Свойства выбранного предмета →" Command="{Binding InspectCommand}" CommandParameter="Предмет" Margin="0,8,0,0" /></StackPanel></Expander>
-        <Expander Header="Дополнительно" Margin="0,12,0,0" Visibility="{Binding HasStructureAnalysis, Converter={StaticResource BoolVisibility}}"><Button Content="Удалить анализ" Command="{Binding ClearStructureCommand}" Style="{StaticResource Danger}" Margin="0,10,0,0"/></Expander>
+        <Button Content="{loc:Text 'Свойства выбранного предмета →'}" Command="{Binding InspectCommand}" CommandParameter="Предмет" Margin="0,8,0,0" /></StackPanel></Expander>
+        <Expander Header="{loc:Text 'Дополнительно'}" Margin="0,12,0,0" Visibility="{Binding HasStructureAnalysis, Converter={StaticResource BoolVisibility}}"><Button Content="{loc:Text 'Удалить анализ'}" Command="{Binding ClearStructureCommand}" Style="{StaticResource Danger}" Margin="0,10,0,0"/></Expander>
     </StackPanel></ScrollViewer>
         <ScrollViewer Padding="0,0,4,12" Visibility="{Binding IsPeopleAnalysis, Converter={StaticResource BoolVisibility}}"><views:PeopleAnalysisPanel/></ScrollViewer>
         </Grid>

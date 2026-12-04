@@ -1,11 +1,12 @@
 <UserControl x:Class="SubTerra.Views.TunnelAnalysisPanel" Foreground="{DynamicResource TextBrush}"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:SubTerra.Localization"
              xmlns:local="clr-namespace:SubTerra.Views">
     <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/SubTerra;component/Themes/Dark.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
     <StackPanel>
-        <TextBlock Text="{Binding TunnelSummary}" Style="{StaticResource Muted}" Margin="0,6,0,12"/>
-        <ComboBox ItemsSource="{Binding TunnelBranches}" SelectedItem="{Binding SelectedTunnelBranch}" DisplayMemberPath="Name" AutomationProperties.Name="Активная ветвь тоннеля" Margin="0,0,0,8">
+        <TextBlock Text="{loc:Display TunnelSummary}" Style="{StaticResource Muted}" Margin="0,6,0,12"/>
+        <ComboBox ItemsSource="{Binding TunnelBranches}" SelectedItem="{Binding SelectedTunnelBranch}" DisplayMemberPath="Name" AutomationProperties.Name="{loc:Text 'Активная ветвь тоннеля'}" Margin="0,0,0,8">
             <ComboBox.Style>
                 <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
                     <Style.Triggers>
@@ -17,76 +18,76 @@
         </ComboBox>
         <StackPanel Visibility="{Binding HasTunnelSections, Converter={StaticResource BoolVisibility}}">
             <StackPanel Visibility="{Binding Is3DView, Converter={StaticResource BoolVisibility}}">
-                <TextBlock Text="Поперечное сечение" Style="{StaticResource Label}" Margin="0,0,0,5"/>
-                <ComboBox ItemsSource="{Binding TunnelSections}" SelectedItem="{Binding SelectedTunnelSection}" DisplayMemberPath="Title" AutomationProperties.Name="Сечения тоннеля"/>
+                <TextBlock Text="{loc:Text 'Поперечное сечение'}" Style="{StaticResource Label}" Margin="0,0,0,5"/>
+                <ComboBox ItemsSource="{Binding TunnelSections}" SelectedItem="{Binding SelectedTunnelSection}" DisplayMemberPath="Title" AutomationProperties.Name="{loc:Text 'Сечения тоннеля'}"/>
                 <Border Style="{StaticResource Card}" Background="{StaticResource CanvasBrush}" Margin="0,8,0,10">
-                    <local:TunnelSectionCanvas Section="{Binding CurrentTunnelSection}" MaximumContourGap="{Binding TunnelContourGap}" Height="206" AutomationProperties.Name="Поперечный профиль тоннеля"/>
+                    <local:TunnelSectionCanvas Section="{Binding CurrentTunnelSection}" MaximumContourGap="{Binding TunnelContourGap}" Height="206" AutomationProperties.Name="{loc:Text 'Поперечный профиль тоннеля'}"/>
                 </Border>
-                <Button Content="Открыть сечение" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}"/>
+                <Button Content="{loc:Text 'Открыть сечение'}" Command="{Binding SelectWorkspaceViewCommand}" CommandParameter="План 2D" Style="{StaticResource Primary}"/>
             </StackPanel>
-            <Button Content="Показать положение в 3D" Command="{Binding FocusTunnelSectionCommand}" Style="{StaticResource Ghost}" Margin="0,4,0,4"/>
+            <Button Content="{loc:Text 'Показать положение в 3D'}" Command="{Binding FocusTunnelSectionCommand}" Style="{StaticResource Ghost}" Margin="0,4,0,4"/>
         </StackPanel>
-        <Expander Header="Ось и ветви" Margin="0,8,0,0" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
+        <Expander Header="{loc:Text 'Ось и ветви'}" Margin="0,8,0,0" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
             <Expander.Style>
                 <Style TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
                     <Style.Triggers><DataTrigger Binding="{Binding HasTunnelSections}" Value="False"><Setter Property="IsExpanded" Value="True"/></DataTrigger></Style.Triggers>
                 </Style>
             </Expander.Style>
         <StackPanel Margin="0,10,0,0">
-        <WrapPanel><Button Content="Добавить ветвь" Command="{Binding AddTunnelBranchCommand}" Margin="0,0,6,6"/><Button Content="Удалить ветвь" Command="{Binding RemoveTunnelBranchCommand}" Style="{StaticResource Danger}" Margin="0,0,0,6"/></WrapPanel>
-        <TextBox Text="{Binding TunnelBranchName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanRemoveTunnelBranch}" AutomationProperties.Name="Название ветви" Margin="0,0,0,6"/>
-        <Button Content="Сохранить название ветви" Command="{Binding RenameTunnelBranchCommand}" Margin="0,0,0,8"/>
-        <TextBlock Text="Одна строка — точка XYZ в метрах. Розовым показан черновик, голубым — применённая ось." Style="{StaticResource Muted}"/>
-        <TextBox Text="{Binding TunnelAxisText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="110" FontFamily="Consolas" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="Точки оси тоннеля" Margin="0,8,0,8"/>
-        <Button Content="Предложить маршрут по XYZ" Command="{Binding SuggestTunnelRouteCommand}" Margin="0,0,0,8"/>
-        <Button Content="Точка в середине измерения" Command="{Binding AppendTunnelMidpointCommand}" Margin="0,0,0,6" ToolTip="Измерьте расстояние между противоположными сторонами прохода. Добавится середина этих двух точек."/>
-        <Button Content="Точка в положении камеры" Command="{Binding AppendTunnelCameraCommand}" Margin="0,0,0,8" ToolTip="Добавляйте точки во время полёта внутри тоннеля, затем выйдите в обзор для расчёта."/>
-        <TextBlock Text="Проверьте, что предложенная ось проходит внутри тоннеля. Для ответвления добавьте ось от развилки." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+        <WrapPanel><Button Content="{loc:Text 'Добавить ветвь'}" Command="{Binding AddTunnelBranchCommand}" Margin="0,0,6,6"/><Button Content="{loc:Text 'Удалить ветвь'}" Command="{Binding RemoveTunnelBranchCommand}" Style="{StaticResource Danger}" Margin="0,0,0,6"/></WrapPanel>
+        <TextBox Text="{Binding TunnelBranchName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanRemoveTunnelBranch}" AutomationProperties.Name="{loc:Text 'Название ветви'}" Margin="0,0,0,6"/>
+        <Button Content="{loc:Text 'Сохранить название ветви'}" Command="{Binding RenameTunnelBranchCommand}" Margin="0,0,0,8"/>
+        <TextBlock Text="{loc:Text 'Одна строка — точка XYZ в метрах. Розовым показан черновик, голубым — применённая ось.'}" Style="{StaticResource Muted}"/>
+        <TextBox Text="{Binding TunnelAxisText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Height="110" FontFamily="Consolas" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="{loc:Text 'Точки оси тоннеля'}" Margin="0,8,0,8"/>
+        <Button Content="{loc:Text 'Предложить маршрут по XYZ'}" Command="{Binding SuggestTunnelRouteCommand}" Margin="0,0,0,8"/>
+        <Button Content="{loc:Text 'Точка в середине измерения'}" Command="{Binding AppendTunnelMidpointCommand}" Margin="0,0,0,6" ToolTip="{loc:Text 'Измерьте расстояние между противоположными сторонами прохода. Добавится середина этих двух точек.'}"/>
+        <Button Content="{loc:Text 'Точка в положении камеры'}" Command="{Binding AppendTunnelCameraCommand}" Margin="0,0,0,8" ToolTip="{loc:Text 'Добавляйте точки во время полёта внутри тоннеля, затем выйдите в обзор для расчёта.'}"/>
+        <TextBlock Text="{loc:Text 'Проверьте, что предложенная ось проходит внутри тоннеля. Для ответвления добавьте ось от развилки.'}" Style="{StaticResource Muted}" Margin="0,0,0,12"/>
         <Grid IsEnabled="{Binding CanEditTunnel}">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="Шаг сечений, м" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
-            <TextBox Grid.Column="1" Text="{Binding TunnelSectionSpacing, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Шаг сечений тоннеля" Margin="0,0,0,6"/>
-            <TextBlock Grid.Row="1" Text="Толщина слоя, м" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TunnelSliceThickness, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Толщина сечения тоннеля" Margin="0,0,0,6"/>
-            <TextBlock Grid.Row="2" Text="Радиус поиска, м" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
-            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TunnelMaximumRadius, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Радиус сечения тоннеля" Margin="0,0,0,6"/>
+            <TextBlock Text="{loc:Text 'Шаг сечений, м'}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
+            <TextBox Grid.Column="1" Text="{Binding TunnelSectionSpacing, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Шаг сечений тоннеля'}" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="1" Text="{loc:Text 'Толщина слоя, м'}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TunnelSliceThickness, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Толщина сечения тоннеля'}" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="2" Text="{loc:Text 'Радиус поиска, м'}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,6"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TunnelMaximumRadius, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Радиус сечения тоннеля'}" Margin="0,0,0,6"/>
         </Grid>
-        <TextBlock Text="Изменения оси / параметров ещё не применены" Foreground="#FAD582" TextWrapping="Wrap" Visibility="{Binding TunnelDraftPending, Converter={StaticResource BoolVisibility}}" Margin="0,4,0,8"/>
-        <WrapPanel Margin="0,0,0,8"><Button Content="Применить ось" Command="{Binding ApplyTunnelAxisCommand}" Margin="0,0,6,6"/><Button Content="Сбросить черновик" Command="{Binding ResetTunnelDraftCommand}" Margin="0,0,0,6"/></WrapPanel>
-        <Button Content="Рассчитать сечения" Command="{Binding AnalyzeTunnelCommand}" Style="{StaticResource Primary}"/>
+        <TextBlock Text="{loc:Text 'Изменения оси / параметров ещё не применены'}" Foreground="#FAD582" TextWrapping="Wrap" Visibility="{Binding TunnelDraftPending, Converter={StaticResource BoolVisibility}}" Margin="0,4,0,8"/>
+        <WrapPanel Margin="0,0,0,8"><Button Content="{loc:Text 'Применить ось'}" Command="{Binding ApplyTunnelAxisCommand}" Margin="0,0,6,6"/><Button Content="{loc:Text 'Сбросить черновик'}" Command="{Binding ResetTunnelDraftCommand}" Margin="0,0,0,6"/></WrapPanel>
+        <Button Content="{loc:Text 'Рассчитать сечения'}" Command="{Binding AnalyzeTunnelCommand}" Style="{StaticResource Primary}"/>
         </StackPanel></Expander>
-        <Expander Header="Сетка тоннеля" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
-        <TextBlock Text="{Binding TunnelMeshSummary}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+        <Expander Header="{loc:Text 'Сетка тоннеля'}" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
+        <TextBlock Text="{loc:Display TunnelMeshSummary}" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
         <Grid IsEnabled="{Binding CanEditTunnel}">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <TextBlock Text="Шаг сетки, м" TextWrapping="Wrap" Margin="0,0,8,6"/>
-            <TextBox Grid.Column="1" Text="{Binding TunnelMeshSpacing, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Шаг сетки тоннеля" Margin="0,0,0,6"/>
-            <TextBlock Grid.Row="1" Text="Достроить пропуски до, м" TextWrapping="Wrap" Margin="0,0,8,6"/>
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TunnelCompletionGap, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Максимальная достройка тоннеля" Margin="0,0,0,6"/>
+            <TextBlock Text="{loc:Text 'Шаг сетки, м'}" TextWrapping="Wrap" Margin="0,0,8,6"/>
+            <TextBox Grid.Column="1" Text="{Binding TunnelMeshSpacing, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Шаг сетки тоннеля'}" Margin="0,0,0,6"/>
+            <TextBlock Grid.Row="1" Text="{loc:Text 'Достроить пропуски до, м'}" TextWrapping="Wrap" Margin="0,0,8,6"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TunnelCompletionGap, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Максимальная достройка тоннеля'}" Margin="0,0,0,6"/>
         </Grid>
-        <Button Content="Построить сетку из точек" Command="{Binding BuildTunnelMeshCommand}" Margin="0,4,0,8"/>
-        <CheckBox Content="Поверхность по наблюдениям" IsChecked="{Binding ShowTunnelObserved}" Margin="0,0,0,6"/>
-        <CheckBox Content="Достройка · оранжевым" IsChecked="{Binding ShowTunnelCompletion}" Margin="0,0,0,6"/>
-        <Button Content="Прогулка по сетке" Command="{Binding InsideCommand}" ToolTip="{Binding TunnelWalkingHint}" ToolTipService.ShowOnDisabled="True" Margin="0,0,0,6"/>
-        <TextBlock Text="{Binding TunnelWalkingHint}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
-        <TextBlock Text="Достройка 0 м сохраняет все разрывы. Исходные точки остаются в проекте." Style="{StaticResource Muted}"/>
+        <Button Content="{loc:Text 'Построить сетку из точек'}" Command="{Binding BuildTunnelMeshCommand}" Margin="0,4,0,8"/>
+        <CheckBox Content="{loc:Text 'Поверхность по наблюдениям'}" IsChecked="{Binding ShowTunnelObserved}" Margin="0,0,0,6"/>
+        <CheckBox Content="{loc:Text 'Достройка · оранжевым'}" IsChecked="{Binding ShowTunnelCompletion}" Margin="0,0,0,6"/>
+        <Button Content="{loc:Text 'Прогулка по сетке'}" Command="{Binding InsideCommand}" ToolTip="{loc:Display TunnelWalkingHint}" ToolTipService.ShowOnDisabled="True" Margin="0,0,0,6"/>
+        <TextBlock Text="{loc:Display TunnelWalkingHint}" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+        <TextBlock Text="{loc:Text 'Достройка 0 м сохраняет все разрывы. Исходные точки остаются в проекте.'}" Style="{StaticResource Muted}"/>
         </StackPanel></Expander>
-        <Expander Header="Распознавание и разметка XYZ" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
-        <Button Content="Распознать 3D-геометрию" Command="{Binding RecognizeTunnelCommand}" Margin="0,0,0,8"/>
-        <CheckBox Content="Показать классы в 3D" IsChecked="{Binding ShowTunnelRecognition}" Margin="0,0,0,8"/>
-        <TextBlock Text="Зелёный — нижняя поверхность; синий — борта; фиолетовый — свод; серый — непроверенные группы." Style="{StaticResource Muted}"/>
-        <TextBlock Text="{Binding TunnelRecognitionSummary}" Style="{StaticResource Muted}" Margin="0,8,0,8"/>
-        <ListBox ItemsSource="{Binding TunnelObjects}" SelectedItem="{Binding SelectedTunnelObject}" DisplayMemberPath="Title" MaxHeight="150" AutomationProperties.Name="Группы XYZ для разметки"/>
-        <TextBlock Text="{Binding TunnelObjectReview}" TextWrapping="Wrap" Margin="0,8,0,8"/>
-        <Button Content="Показать группу в 3D" Command="{Binding FocusTunnelObjectCommand}" Margin="0,0,0,8"/>
-        <ComboBox ItemsSource="{Binding TunnelClasses}" SelectedItem="{Binding SelectedTunnelClass}" DisplayMemberPath="Name" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="Проверенный класс XYZ" Margin="0,0,0,8"/>
-        <WrapPanel><Button Content="Подтвердить класс" Command="{Binding ReviewTunnelObjectCommand}" Margin="0,0,6,6"/><Button Content="Снять подтверждение" Command="{Binding ResetTunnelObjectReviewCommand}" Margin="0,0,0,6"/></WrapPanel>
-        <TextBlock Text="Если группа не найдена или склеена: инструментом измерения задайте два противоположных угла её 3D-области, затем выделите и подтвердите класс." Style="{StaticResource Muted}"/>
-        <Button Content="Разметить область измерения" Command="{Binding AddTunnelLabelBoxCommand}" Margin="0,8,0,8"/>
-        <TextBlock Text="{Binding TunnelPeopleStatus}" Style="{StaticResource Muted}"/>
-        <TextBlock Text="Крепь и оборудование предлагаются по форме и требуют проверки. В экспорт обучающих меток входят только подтверждения оператора; гипотезы сохраняются отдельно." Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+        <Expander Header="{loc:Text 'Распознавание и разметка XYZ'}" Margin="0,10,0,0"><StackPanel Margin="0,10,0,0">
+        <Button Content="{loc:Text 'Распознать 3D-геометрию'}" Command="{Binding RecognizeTunnelCommand}" Margin="0,0,0,8"/>
+        <CheckBox Content="{loc:Text 'Показать классы в 3D'}" IsChecked="{Binding ShowTunnelRecognition}" Margin="0,0,0,8"/>
+        <TextBlock Text="{loc:Text 'Зелёный — нижняя поверхность; синий — борта; фиолетовый — свод; серый — непроверенные группы.'}" Style="{StaticResource Muted}"/>
+        <TextBlock Text="{loc:Display TunnelRecognitionSummary}" Style="{StaticResource Muted}" Margin="0,8,0,8"/>
+        <ListBox ItemsSource="{Binding TunnelObjects}" SelectedItem="{Binding SelectedTunnelObject}" DisplayMemberPath="Title" MaxHeight="150" AutomationProperties.Name="{loc:Text 'Группы XYZ для разметки'}"/>
+        <TextBlock Text="{loc:Display TunnelObjectReview}" TextWrapping="Wrap" Margin="0,8,0,8"/>
+        <Button Content="{loc:Text 'Показать группу в 3D'}" Command="{Binding FocusTunnelObjectCommand}" Margin="0,0,0,8"/>
+        <ComboBox ItemsSource="{Binding TunnelClasses}" SelectedItem="{Binding SelectedTunnelClass}" ItemTemplate="{StaticResource LocalizedName}" IsEnabled="{Binding CanEditTunnel}" AutomationProperties.Name="{loc:Text 'Проверенный класс XYZ'}" Margin="0,0,0,8"/>
+        <WrapPanel><Button Content="{loc:Text 'Подтвердить класс'}" Command="{Binding ReviewTunnelObjectCommand}" Margin="0,0,6,6"/><Button Content="{loc:Text 'Снять подтверждение'}" Command="{Binding ResetTunnelObjectReviewCommand}" Margin="0,0,0,6"/></WrapPanel>
+        <TextBlock Text="{loc:Text 'Если группа не найдена или склеена: инструментом измерения задайте два противоположных угла её 3D-области, затем выделите и подтвердите класс.'}" Style="{StaticResource Muted}"/>
+        <Button Content="{loc:Text 'Разметить область измерения'}" Command="{Binding AddTunnelLabelBoxCommand}" Margin="0,8,0,8"/>
+        <TextBlock Text="{loc:Display TunnelPeopleStatus}" Style="{StaticResource Muted}"/>
+        <TextBlock Text="{loc:Text 'Крепь и оборудование предлагаются по форме и требуют проверки. В экспорт обучающих меток входят только подтверждения оператора; гипотезы сохраняются отдельно.'}" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
         </StackPanel></Expander>
     </StackPanel>
 </UserControl>

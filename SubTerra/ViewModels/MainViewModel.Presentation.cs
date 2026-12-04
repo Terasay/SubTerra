@@ -1,4 +1,5 @@
 using SubTerra.Models;
+using SubTerra.Localization;
 
 namespace SubTerra.ViewModels;
 
@@ -53,7 +54,7 @@ public sealed partial class MainViewModel
     public bool Show3DWorkspace => !IsPlanView;
     public bool ShowPlanWorkspace => !Is3DView;
     public string PlanViewLabel => IsTunnelMode ? "Сечение" : "План";
-    public string SceneSummary => $"{PointCountText} точек  ·  {SourceBadge}";
+    public string SceneSummary => InterfaceLanguage.Format("{0} точек  ·  {1}", PointCountText, InterfaceLanguage.Translate(SourceBadge));
     public string InspectorTitle => _inspectorSubject == "Поверхность" ? "Свойства поверхности" : _inspectorSubject == "Комната" ? "Свойства комнаты" : _inspectorSubject == "Предмет" ? "Свойства предмета" : "Свойства скана";
     public bool ShowScanInspector => IsImported && _inspectorSubject == "Скан";
     public bool ShowSurfaceInspector => IsImported && !IsTunnelMode && _inspectorSubject == "Поверхность";
@@ -66,7 +67,8 @@ public sealed partial class MainViewModel
     public bool HasCurrentStructureAnalysis => IsRoomMode && HasStructureAnalysis && !StructureIsStale;
     public string AnalysisProgressText => StructureIsStale ? "Данные изменились" : !HasStructureAnalysis ? "Найдите поверхности" :
         HasRoom && !RoomIsStale ? "План готов" : HasRoomPlanInputs ? "Можно построить план" : "Проверьте поверхности";
-    public string ReviewProgressText => $"Проверено {StructureSurfaces.Count(s => s.Review != StructureReviewState.Proposed)} из {StructureSurfaces.Count}";
+    public string ReviewProgressText => InterfaceLanguage.Format("Проверено {0} из {1}",
+        StructureSurfaces.Count(s => s.Review != StructureReviewState.Proposed && !s.IsDraftSupport), StructureSurfaces.Count);
     public string NextAnalysisStep => !HasStructureAnalysis ? "Найдите плоские участки в видимых сканах." : StructureIsStale ? "Геометрия изменилась. Старые результаты скрыты." :
         HasRoom && !RoomIsStale ? "План готов. Откройте его переключателем над сценой." : HasRoomPlanInputs ? "Постройте план по подтверждённым поверхностям." : "Подтвердите пол и стены нужной комнаты.";
     public bool HasRoomPlanInputs => HasCurrentStructureAnalysis &&
@@ -113,6 +115,7 @@ public sealed partial class MainViewModel
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CanExport)) Raise(nameof(CanExportReconstruction));
+            if (e.PropertyName is nameof(CanManageProject) or nameof(RoomPlanVisible) or nameof(CurrentRoomPlan)) Raise(nameof(CanExportRoomPlan));
             if (e.PropertyName is nameof(PointCountText) or nameof(SourceBadge)) Raise(nameof(SceneSummary));
             if (e.PropertyName == nameof(IsGuest)) { Raise(nameof(RoomPlanNextAction)); Raise(nameof(RoomPlanEmptyHint)); }
             if (e.PropertyName == nameof(IsNavigating) && IsNavigating && !Is3DView)

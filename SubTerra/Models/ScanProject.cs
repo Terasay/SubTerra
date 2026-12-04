@@ -63,16 +63,19 @@ public sealed record ScanProject(ScanObject[] Objects, Guid ActiveObjectId, Impo
     public ProjectAnalysisMode AnalysisMode { get; init; } = ProjectAnalysisMode.Room;
     public TunnelAnalysisDocument? Tunnel { get; init; }
     public const int MaximumObjects = 32;
+    public const int PointWarningThreshold = 5_000_000;
     public ScanObject? Active => Objects.FirstOrDefault(o => o.Id == ActiveObjectId);
     public int PointCount => Objects.Sum(o => o.PointCount);
+    public long SourcePointCount => Objects.Sum(o => (long)o.Source.Points.Length);
     public void Validate(CancellationToken token = default)
     {
         if (!Enum.IsDefined(AnalysisMode) || Objects is null || Objects.Length > MaximumObjects || Objects.Any(o => o is null || o.Source is null) ||
             Objects.Select(o => o.Id).Distinct().Count() != Objects.Length || Objects.Any(o => o.Id == Guid.Empty) ||
             (Objects.Length > 0 ? Active is null : ActiveObjectId != Guid.Empty) ||
-            Objects.Sum(o => (long)o.Source.Points.Length) > ImportedScan.MaximumPoints ||
             Objects.Sum(o => (long)o.Source.Triangles.Length / 3) > ImportedScan.MaximumTriangles)
             throw new InvalidDataException("Проект превышает лимиты или содержит некорректные объекты.");
+        if (SourcePointCount > ImportedScan.MaximumPoints)
+            throw new InvalidDataException($"В проекте больше {ImportedScan.MaximumPoints:N0} исходных точек. Разделите его на несколько проектов.");
         long textureBytes = 0;
         foreach (var o in Objects)
         {

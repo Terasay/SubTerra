@@ -88,7 +88,7 @@ public sealed partial class MainViewModel
                 ? await Task.Run(_workspaceStore.RecoveryOriginalPath, token).WaitAsync(token) : path;
             var scenario = session.ImportedScan is null && session.Project is null ? Scenarios.First(s => s.Id == session.ScenarioId) : null;
             var scene = scenario is null ? null : await Task.Run(() => Simulation.CaveFactory.Create(scenario, session.SceneVersion), token).WaitAsync(token);
-            var projectView = scenario is null ? await Rendering.ScanProjectView.PrepareAsync(ScanProject.FromSession(session), token) : null;
+            var projectView = scenario is null ? await PrepareProjectViewAsync(ScanProject.FromSession(session), token) : null;
             token.ThrowIfCancellationRequested();
             if (_disposed) return;
             if (scenario is not null) SelectedScenario = scenario;
@@ -105,14 +105,19 @@ public sealed partial class MainViewModel
             else { RememberFile(path); await ClearRecoveryAsync(); }
             NotifySessionProperties();
             Status = recovery ? "Несохранённый сеанс восстановлен · сохраните его" : "Сохранённый сеанс открыт";
-            Notification = "";
+            Notification = LargeProjectWarning;
             Home();
             AddEvent(recovery ? "Восстановлена аварийная копия" : "Из файла восстановлены все измерения");
-            prepareIndoor = session.Project?.Structure?.Result.Options.UseNeuralClasses == true;
+            if (session.Project?.Structure is { Result.Options.UseNeuralClasses: true } analysis)
+                prepareIndoor = analysis.Room is not { } room || !Services.RoomPlanner.UsesDraftSupports(analysis, room);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { OperationCancelled(); }
         catch (Exception ex) { ReportError("Не удалось открыть сеанс", ex); }
         finally { _loadingSettings = false; EndOperation(); }
-        if (prepareIndoor && CanPrepareIndoorPreview) await PrepareIndoorPreviewAsync();
+        if (prepareIndoor && CanPrepareIndoorPreview)
+        {
+            await PrepareIndoorPreviewAsync();
+            if (!HasNotification) Notification = LargeProjectWarning;
+        }
     }
 }

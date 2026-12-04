@@ -89,6 +89,7 @@ public static class StructureProvenance
         {
             token.ThrowIfCancellationRequested();
             if (surface.Id < 1 || !Enum.IsDefined(surface.Kind) || !Enum.IsDefined(surface.Review) ||
+                (surface.IsDraftSupport && surface.Review != StructureReviewState.Confirmed) ||
                 surface.SuggestedKind is not { } suggested || !Enum.IsDefined(suggested) ||
                 (surface.Review == StructureReviewState.Proposed && surface.Kind != suggested) ||
                 !Point(surface.Normal) || Math.Abs(surface.Normal.LengthSquared() - 1) > .001 ||

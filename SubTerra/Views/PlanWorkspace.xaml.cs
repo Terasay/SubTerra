@@ -7,6 +7,8 @@ namespace SubTerra.Views;
 public partial class PlanWorkspace : UserControl
 {
     public PlanWorkspace() => InitializeComponent();
+    public event RoutedEventHandler? ExportPlanRequested;
+    private void ExportPlan_Click(object sender, RoutedEventArgs e) => ExportPlanRequested?.Invoke(this, e);
     private void Fit_Click(object sender, RoutedEventArgs e) => PlanCanvas.Fit();
     private void ZoomIn_Click(object sender, RoutedEventArgs e) => PlanCanvas.Zoom(1.2);
     private void ZoomOut_Click(object sender, RoutedEventArgs e) => PlanCanvas.Zoom(1 / 1.2);

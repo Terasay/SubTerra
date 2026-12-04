@@ -156,10 +156,13 @@ public sealed class WalkController : IDisposable
         }
         if (!GetCursorPos(out var mouse)) { ReleaseMouse(); return; }
         var delta = _mouseLook.Read(mouse.X, mouse.Y);
-        if (Math.Abs(delta.X) < _viewport.ActualWidth / 2 && Math.Abs(delta.Y) < _viewport.ActualHeight / 2)
+        var turned = delta != System.Numerics.Vector2.Zero;
+        if (turned)
+        {
+            if (!CenterCursor()) { ReleaseMouse(); return; }
             _navigator.Look(-delta.X * .0025f * (float)_viewModel.MouseSensitivity,
                 delta.Y * .0025f * (float)_viewModel.MouseSensitivity * (_viewModel.InvertMouseY ? 1 : -1));
-        if (delta.LengthSquared() > 0 && !CenterCursor()) { ReleaseMouse(); return; }
+        }
         // Poll actual key state: autorepeat and a missed KeyUp must not leave movement stuck.
         var forward = (Down(Key.W, Key.Up) ? 1 : 0) - (Down(Key.S, Key.Down) ? 1 : 0);
         var right = (Down(Key.D, Key.Right) ? 1 : 0) - (Down(Key.A, Key.Left) ? 1 : 0);
@@ -176,10 +179,11 @@ public sealed class WalkController : IDisposable
         if (_navigator is TunnelNavigator tunnel) { tunnel.Speed = (float)_viewModel.WalkSpeed; tunnel.FastMultiplier = (float)_viewModel.FastMultiplier; }
         if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == 0)
             _navigator.Move(forward, right, dt, Down(Key.LeftShift, Key.RightShift), up);
-        if (delta.LengthSquared() > 0 || _navigator.Position != previousPosition || (_navigator as TunnelNavigator)?.BlockedBy != previousBlock)
+        var updateStatus = _navigator.Position != previousPosition || (_navigator as TunnelNavigator)?.BlockedBy != previousBlock;
+        if (turned || updateStatus)
         {
             _viewModel.NotifyCameraInteraction();
-            _viewModel.UpdateWalkPosition(_navigator);
+            _viewModel.UpdateWalkPosition(_navigator, updateStatus);
         }
     }
 

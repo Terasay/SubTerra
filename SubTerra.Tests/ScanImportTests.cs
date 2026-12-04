@@ -105,6 +105,32 @@ public sealed class ScanImportTests
         """;
 
     [Fact]
+    public Task AscDialogKeepsColorsForRecognizedScannerLayoutAndLeavesSixColumnsAsCoordinates() => ScanControlTests.OnSta(async () =>
+    {
+        using var files = new Files();
+        var sample = Path.Combine(AppContext.BaseDirectory, "ScanExamples", "points-with-normals-and-rgb.asc");
+        var options = new SubTerra.Views.ScanImportWindow(sample).Options;
+        Assert.Equal(TextPointLayout.XyzNormalRgb, options.TextLayout);
+        var scan = await new ScanImporter().ImportAsync(sample, options);
+        Assert.Equal(0x3399FFu, scan.Colors[0]);
+        var ambiguous = files.Write("six.asc", "10 20 30 0 1 0");
+        Assert.Equal(TextPointLayout.Xyz, new SubTerra.Views.ScanImportWindow(ambiguous).Options.TextLayout);
+    });
+
+    [Fact]
+    public async Task AscBufferedImportKeepsRowsSplitAcrossReadsAndTheLastLineWithoutNewline()
+    {
+        using var files = new Files();
+        var prefix = string.Concat(Enumerable.Repeat("#" + new string('x', 8190) + "\n", 7))
+            + "#" + new string('x', 8183) + "\r\n";
+        var path = files.Write("split.asc", prefix + "1.5; 2; 3; 60; 120; 255\r\n4,5,6,10,20,30");
+        var scan = await new ScanImporter().ImportAsync(path, new(ScanUnit.Meters, LocalOrigin: false, TextLayout: TextPointLayout.XyzRgb));
+        Assert.Equal(new Vector3(1.5f, 2, 3), scan.Points[0].Position);
+        Assert.Equal(new Vector3(4, 5, 6), scan.Points[1].Position);
+        Assert.Equal(new uint[] { 0x3C78FF, 0x0A141E }, scan.Colors);
+    }
+
+    [Fact]
     public async Task DevokNineColumnAscReadsNormalizedRgbAfterNormals()
     {
         using var files = new Files();
@@ -199,7 +225,6 @@ public sealed class ScanImportTests
     }
 
     [Theory]
-    [InlineData("element vertex 5000001\nproperty float x\nproperty float y\nproperty float z\nend_header\n")]
     [InlineData("element vertex 2\nproperty float x\nproperty float y\nproperty float z\nend_header\n1 2\n3 4 5 6")]
     [InlineData("element vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n1 2 3 4")]
     [InlineData("element vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n1 2 3\n4 5 6")]
@@ -207,10 +232,19 @@ public sealed class ScanImportTests
     [InlineData("element vertex 1\nproperty float x\nproperty float x\nproperty float z\nend_header\n0 0 0")]
     [InlineData("element vertex 1\nproperty float x\nproperty float y\nproperty float z\nelement face 1\nproperty list uchar int vertex_indices\nend_header\n0 0 0\n3 0 1 0")]
     [InlineData("element vertex 1\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n0 0 0 256 0 0")]
-    public async Task MalformedOrOversizedPlyIsRejectedBeforeItCanBecomeASession(string body)
+    public async Task MalformedPlyIsRejectedBeforeItCanBecomeASession(string body)
     {
         using var files = new Files();
         await Assert.ThrowsAsync<InvalidDataException>(() => new ScanImporter().ImportAsync(files.Write("bad.ply", "ply\nformat ascii 1.0\n" + body), new()));
+    }
+
+    [Fact]
+    public async Task PlyAboveTheTechnicalPointLimitIsRejectedFromTheHeader()
+    {
+        using var files = new Files();
+        var header = $"ply\nformat ascii 1.0\nelement vertex {ImportedScan.MaximumPoints + 1}\nproperty float x\nproperty float y\nproperty float z\nend_header\n";
+        var path = files.Write("oversized.ply", header);
+        await Assert.ThrowsAsync<InvalidDataException>(() => new ScanImporter().ImportAsync(path, new()));
     }
 
     [Fact]
@@ -403,6 +437,10 @@ public sealed class ScanImportTests
         Assert.Equal(2, guest.TexturedMeshParts.Count); Assert.False(guest.CanManageProject);
         guest.PointsCommand.Execute(null); Assert.Empty(guest.TexturedMeshParts);
         await guest.SurfaceCommand.ExecuteAsync(); Assert.Equal(2, guest.TexturedMeshParts.Count);
+        await guest.ImportAsync(source, new());
+        Assert.False(guest.HasNotification, guest.Notification);
+        Assert.True(guest.UsesOriginalMaterials);
+        Assert.Single(guest.TexturedMeshParts);
     });
 
     [Theory]
@@ -414,7 +452,7 @@ public sealed class ScanImportTests
         {
             if (kind == "external") root["images"]![0]!["uri"] = "https://example.invalid/private-texture.png";
             if (kind == "cycle") root["nodes"]![1]!["children"] = JsonNode.Parse("[0]");
-            if (kind == "accessor") root["accessors"]![0]!["count"] = 5_000_001;
+            if (kind == "accessor") root["accessors"]![0]!["count"] = ImportedScan.MaximumPoints + 1;
             if (kind == "missing_uv") ((JsonObject)root["meshes"]![0]!["primitives"]![0]!["attributes"]!).Remove("TEXCOORD_0");
             if (kind == "draco") root["meshes"]![0]!["primitives"]![0]!["extensions"] = JsonNode.Parse("{\"KHR_draco_mesh_compression\":{}}");
         });

@@ -23,3 +23,6 @@ NuGet.Config text eol=lf
 *.jpeg binary
 *.ico binary
 *.pdf binary
+*.pptx binary
+*.glb binary
+*.subterra binary

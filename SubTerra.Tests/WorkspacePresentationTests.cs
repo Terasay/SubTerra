@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using SubTerra.Localization;
 using SubTerra.Models;
 using SubTerra.Services;
 using SubTerra.ViewModels;
@@ -20,6 +21,55 @@ public sealed class WorkspacePresentationTests
         access: new TestAccess(admin), interaction: new TestInteraction());
 
     [Fact]
+    public Task LanguageChangesTheOpenShellAndKeepsTheScan() => ScanControlTests.OnSta(async () =>
+    {
+        var language = InterfaceLanguage.Shared;
+        var previous = language.Current;
+        try
+        {
+            language.Current = UiLanguage.Russian;
+            using var vm = Vm(false);
+            var shell = ThemeRenderingTests.ShellPreview(vm);
+            ThemeRenderingTests.Layout(shell, 960, 640);
+            var view = (Button)shell.FindName("ViewMenuButton");
+            var menu = view.ContextMenu.Items.OfType<MenuItem>().Single(item => item.Items.Count == 3);
+            var english = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "English"));
+            var kazakh = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Қазақша"));
+            Assert.Equal("Вид  ▾", view.Content);
+            Assert.Equal("Язык", menu.Header);
+
+            language.Current = UiLanguage.English;
+            vm.SetInterfaceLanguage(UiLanguage.English);
+            await Dispatcher.Yield(DispatcherPriority.DataBind);
+            Assert.Equal("View  ▾", view.Content);
+            Assert.Equal("Language", menu.Header);
+            Assert.True(english.IsChecked);
+            Assert.Contains(Descendants(shell).OfType<TextBlock>(), text => text.Text == "Import a 3D scan");
+
+            await vm.ImportAsync(StructureAnalysisTests.ClassroomPath, new(ScanUnit.Meters));
+            vm.SelectSectionCommand.Execute("Анализ");
+            var originalScan = vm.SelectedScanObject;
+            Assert.NotNull(originalScan);
+            var dirty = vm.HasUnsavedChanges;
+            Assert.Contains("points", vm.SceneSummary);
+
+            language.Current = UiLanguage.Kazakh;
+            vm.SetInterfaceLanguage(UiLanguage.Kazakh);
+            await Dispatcher.Yield(DispatcherPriority.DataBind);
+            ThemeRenderingTests.Layout(shell, 960, 640);
+            Assert.Equal("Көрініс  ▾", view.Content);
+            Assert.True(kazakh.IsChecked);
+            Assert.False(english.IsChecked);
+            Assert.Contains("нүкте", vm.SceneSummary);
+            Assert.True(vm.IsAnalysisSection);
+            Assert.Same(originalScan, vm.SelectedScanObject);
+            Assert.Equal(dirty, vm.HasUnsavedChanges);
+            Assert.Contains(Descendants(shell).OfType<TextBlock>(), text => text.Text == "Бөлме беттері");
+        }
+        finally { language.Current = previous; }
+    });
+
+    [Fact]
     public Task WelcomeAndViewNavigationDoNotModifyDataOrGrantEditAccess() => ScanControlTests.OnSta(async () =>
     {
         using var vm = Vm(false);
@@ -27,6 +77,19 @@ public sealed class WorkspacePresentationTests
         Assert.False(vm.ContinueWorkspaceCommand.CanExecute(null));
         var welcome = ThemeRenderingTests.ShellPreview(vm); ThemeRenderingTests.Layout(welcome, 1040, 640);
         await Dispatcher.Yield(DispatcherPriority.DataBind); welcome.UpdateLayout(); ThemeRenderingTests.CheckReadableText(welcome);
+        var viewButton = (Button)welcome.FindName("ViewMenuButton");
+        var viewMenu = viewButton.ContextMenu;
+        viewMenu.PlacementTarget = viewButton;
+        ThemeRenderingTests.Layout(viewMenu, 380, 480);
+        await Dispatcher.Yield(DispatcherPriority.DataBind);
+        var presentation = viewMenu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Режим презентации"));
+        Assert.Same(vm.PresentationCommand, presentation.Command);
+        presentation.Command.Execute(null);
+        await Dispatcher.Yield(DispatcherPriority.DataBind);
+        Assert.True(vm.IsPresentationMode);
+        Assert.True(presentation.IsChecked);
+        presentation.Command.Execute(null);
+        Assert.False(vm.IsPresentationMode);
         SavePreview(welcome, "welcome.png");
         var dropZone = (Border)welcome.FindName("ImportDropZone");
         Assert.True(dropZone.AllowDrop);
@@ -171,6 +234,7 @@ public sealed class WorkspacePresentationTests
     });
 
     [Theory]
+    [InlineData(960, 560)]
     [InlineData(1040, 640)]
     [InlineData(1440, 900)]
     [InlineData(1920, 1080)]
@@ -209,12 +273,19 @@ public sealed class WorkspacePresentationTests
                 Assert.True(planColumn.ActualWidth >= 380 && sceneColumn.ActualWidth == 0);
                 Assert.Single(Descendants(root).OfType<TextBlock>(), t => IsShown(t) && t.Text == vm.RoomAreaText);
             }
+            if (view is "План 2D" or "Рядом")
+            {
+                var inspector = (Border)root.FindName("RightPanel");
+                var plan = Descendants(root).OfType<PlanWorkspace>().Single();
+                var planRight = plan.TranslatePoint(new Point(plan.ActualWidth, 0), root).X;
+                Assert.True(planRight <= inspector.TranslatePoint(new Point(), root).X, "The inspector must not overlap the plan.");
+            }
             if (view == "Рядом")
             {
                 Assert.True(vm.IsSidebarOpen && vm.IsInspectorOpen);
-                Assert.True(planColumn.ActualWidth >= 320 && sceneColumn.ActualWidth >= 320);
-                var rightColumn = (ColumnDefinition)root.FindName("RightColumn");
-                Assert.Equal(width == 1040 ? 0 : 312, rightColumn.ActualWidth);
+                var minimumWidth = width < 1000 ? 300 : 320;
+                Assert.True(planColumn.ActualWidth >= minimumWidth && sceneColumn.ActualWidth >= minimumWidth);
+                Assert.Equal(312, ((ColumnDefinition)root.FindName("RightColumn")).ActualWidth);
             }
             if (view == "План 2D") SavePreview(root, $"workspace-plan-{width}.png");
         }

@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Media;
 using HelixToolkit.SharpDX;
 using SubTerra.Models;
+using SubTerra.Rendering;
 using SubTerra.Services;
 
 namespace SubTerra.ViewModels;
@@ -68,6 +69,7 @@ public sealed partial class MainViewModel
     public bool RoomIsStale => HasRoom && _roomIsStale;
     public bool RoomVisible => ShowRoom && IsImported && !IsTunnelMode && (HasRoom && !RoomIsStale || ShowAllRooms && _structureDocument is { } d && SavedRooms.Any(r => RoomPlanner.IsCurrent(d with { Room = r.Plan })));
     public bool RoomPlanVisible => !IsTunnelMode && HasRoom && !RoomIsStale;
+    public bool CanExportRoomPlan => CanManageProject && RoomPlanVisible;
     public string RoomName { get => _roomName; set { if (value is not null) Set(ref _roomName, value); } }
     public string RoomBuildMessage { get => _roomBuildMessage; private set => Set(ref _roomBuildMessage, value); }
     public bool ShowRoom { get => _showRoom; set { if (Set(ref _showRoom, value)) Raise(nameof(RoomVisible)); } }
@@ -89,6 +91,26 @@ public sealed partial class MainViewModel
         (r.Gaps.Any(g => g.IsConfirmedOpening) ? $"Проёмов от оператора: {r.Gaps.Count(g => g.IsConfirmedOpening)} (голубые участки на плане).\n" : "") +
         (r.IncompleteWallIds.Length > 0 ? $"Неполные данные по высоте стен: {r.IncompleteWallIds.Length}.\n" : "") +
         "Пересечения плоскостей не подтверждают непрерывность стен. Площадь и периметр приблизительные.";
+
+    public async Task ExportRoomPlanAsync(string path, bool includeScan = false)
+    {
+        if (!CanExportRoomPlan || CurrentRoomPlan is not { } room || _scanProject is not { } project) return;
+        var floor = SavedRooms.FirstOrDefault(r => r.Id == SelectedRoomId)?.Floor;
+        var token = BeginOperation("Экспорт плана комнаты");
+        try
+        {
+            var draft = RoomPlanner.UsesDraftSupports(project.Structure, room);
+            var projection = includeScan ? await Task.Run(() => RoomScanProjection.Create(project, room, token), token) : null;
+            token.ThrowIfCancellationRequested();
+            if (_disposed || !IsAdministrator || !ReferenceEquals(project, _scanProject)) return;
+            _storage.ExportRoomPlanPng(path, room, floor,
+                draft ? "ЧЕРНОВИК · опоры выбраны по скану. Размеры и проёмы требуют контрольного замера." : null, projection, token);
+            Status = "План комнаты экспортирован в PNG";
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { OperationCancelled(); }
+        catch (Exception ex) { ReportError("Не удалось экспортировать план комнаты", ex); }
+        finally { EndOperation(); }
+    }
 
     private void InitializeRoomCommands()
     {
