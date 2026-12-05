@@ -31,11 +31,38 @@
                     </Style>
                 </Border.Style>
                 <StackPanel>
-                    <TextBlock Text="{loc:Text 'Для очистки и совмещения нужен вход администратора.'}" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="{loc:Text 'Для обработки сканов нужен вход администратора.'}" Style="{StaticResource Muted}"/>
                     <Button Content="{loc:Text 'Войти'}" Command="{Binding RequestAdminAccessCommand}" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Padding="8,4" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
             <StackPanel Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
+            <StackPanel Visibility="{Binding IsComparisonTool, Converter={StaticResource BoolVisibility}}">
+                <TextBlock Text="{loc:Text 'Совместите две съёмки. Выберите более новую как активную, а исходную как опорную.'}" Style="{StaticResource Muted}" Margin="0,4,0,10" />
+                <TextBlock Text="{loc:Text 'Опорный скан'}" Style="{StaticResource Label}" />
+                <ComboBox x:Name="ComparisonReferencePicker" ItemsSource="{Binding ComparisonTargets}" SelectedValuePath="Id" DisplayMemberPath="Name" SelectedValue="{Binding ComparisonTargetId}" IsEnabled="{Binding CanEditObject}" Margin="0,5,0,8" AutomationProperties.Name="{loc:Text 'Опорный скан'}" />
+                <UniformGrid Columns="2" IsEnabled="{Binding CanEditObject}">
+                    <StackPanel Margin="0,0,4,0">
+                        <TextBlock Text="{loc:Text 'Допуск, мм'}" Style="{StaticResource Muted}" />
+                        <TextBox Text="{Binding ComparisonTolerance, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" AutomationProperties.Name="{loc:Text 'Допуск, мм'}" />
+                    </StackPanel>
+                    <StackPanel Margin="4,0,0,0">
+                        <TextBlock Text="{loc:Text 'Радиус поиска, мм'}" Style="{StaticResource Muted}" />
+                        <TextBox Text="{Binding ComparisonRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0" AutomationProperties.Name="{loc:Text 'Радиус поиска, мм'}" />
+                    </StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{loc:Text 'Радиус должен быть больше допуска. Серым отмечены точки без соседа в этом радиусе.'}" Style="{StaticResource Muted}" Margin="0,6,0,10" />
+                <Button Content="{loc:Text 'Сравнить сканы'}" Command="{Binding CompareScansCommand}" Style="{StaticResource Primary}" />
+                <StackPanel Visibility="{Binding HasScanComparison, Converter={StaticResource BoolVisibility}}" Margin="0,12,0,8">
+                    <CheckBox Content="{loc:Text 'Показать карту в 3D'}" IsChecked="{Binding ShowSpatialMap}" />
+                    <CheckBox Content="{loc:Text 'Карта опорного скана'}" IsChecked="{Binding ReverseComparison}" Margin="0,6,0,0" />
+                    <TextBlock Text="{loc:Text 'Зелёный — в допуске. От жёлтого к красному — рост отклонения.'}" Style="{StaticResource Muted}" Margin="0,7,0,10" />
+                    <TextBlock Text="{loc:Text 'Активный → опорный'}" Style="{StaticResource Label}" />
+                    <TextBlock Text="{Binding ToReferenceSummary}" Style="{StaticResource Muted}" Margin="0,4,0,9" />
+                    <TextBlock Text="{loc:Text 'Опорный → активный'}" Style="{StaticResource Label}" />
+                    <TextBlock Text="{Binding ToActiveSummary}" Style="{StaticResource Muted}" Margin="0,4,0,9" />
+                    <TextBlock Text="{loc:Text 'Сравнивается до 120 000 точек каждого скана. Пропуски съёмки и различия плотности могут влиять на результат.'}" Style="{StaticResource Muted}" />
+                </StackPanel>
+            </StackPanel>
             <StackPanel Visibility="{Binding IsAlignmentTool, Converter={StaticResource BoolVisibility}}">
                 <StackPanel Margin="0,10,0,0">
                     <TextBlock Text="{loc:Text 'Опорный скан'}" Style="{StaticResource Label}"/>

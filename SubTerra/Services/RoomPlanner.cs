@@ -6,12 +6,16 @@ using SubTerra.Models;
 
 namespace SubTerra.Services;
 
-/// <summary>One convex room with known vertical. No bounding-box fallback or fabricated heights.</summary>
+/// <summary>Builds one closed room from reviewed wall, floor and ceiling measurements.</summary>
 public static class RoomPlanner
 {
     private readonly record struct Point(double X, double Y);
     private sealed record Wall(StructureSurface Surface, double X, double Y, double Limit)
-    { public double Distance(Point p) => X * p.X + Y * p.Y - Limit; }
+    {
+        public double Distance(Point p) => X * p.X + Y * p.Y - Limit;
+        public double Along(double x, double y) => -Y * x + X * y;
+    }
+    private sealed record Corner(Point Position, int OtherEnd);
     public static string Signature(StructureAnalysisDocument document, int[]? surfaceIds = null)
     {
         using var stream = new MemoryStream();
@@ -55,96 +59,178 @@ public static class RoomPlanner
         var floor = floors[0]; var ceiling = ceilings.FirstOrDefault();
         if (Math.Abs(floor.Normal.Z) < .9994 || ceiling is not null && Math.Abs(ceiling.Normal.Z) < .9994 || sides.Any(s => Math.Abs(s.Normal.Z) > .01))
             return Fail("Для первого варианта нужны почти горизонтальные пол/потолок и вертикальные стены. Проверьте вертикаль Z.");
-        var walls = new List<Wall>(); var center = new Point(interiorPoint?.X ?? floor.Center.X, interiorPoint?.Y ?? floor.Center.Y);
-        foreach (var side in sides)
+        var measured = sides.Select(side =>
         {
-            token.ThrowIfCancellationRequested();
             var length = Math.Sqrt(side.Normal.X * (double)side.Normal.X + side.Normal.Y * (double)side.Normal.Y);
-            var a = side.Normal.X / length; var b = side.Normal.Y / length;
-            var limit = -(side.Offset + side.Normal.Z * (double)floor.Center.Z) / length;
-            var distance = a * center.X + b * center.Y - limit;
-            if (!double.IsFinite(distance) || Math.Abs(distance) < .1) return Fail("Неоднозначная граница: центр пола лежит на стене. Проверьте классы и принадлежность поверхностей одной комнате.");
-            walls.Add(distance < 0 ? new(side, a, b, limit) : new(side, -a, -b, -limit));
-        }
-        var angles = walls.Select(w => Math.Atan2(w.Y, w.X)).Order().ToArray();
-        var maxGap = Enumerable.Range(0, angles.Length).Max(i => (i + 1 == angles.Length ? angles[0] + Math.Tau : angles[i + 1]) - angles[i]);
-        if (maxGap >= Math.PI - .0001) return Fail("Стены не замыкают контур. Не хватает подтверждённой границы; площадь не рассчитана.");
+            return new Wall(side, side.Normal.X / length, side.Normal.Y / length, -(side.Offset + side.Normal.Z * (double)floor.Center.Z) / length);
+        }).ToArray();
         var tolerance = Math.Max(.02, document.Result.Options.DistanceTolerance * 2);
-        var intersections = new List<Point>();
-        for (var i = 0; i < walls.Count; i++)
-            for (var j = i + 1; j < walls.Count; j++)
+        var convex = BuildConvex();
+        if (convex.Room is not null) return convex;
+        var observed = LinkObservedWalls(measured, Math.Clamp(tolerance * 6, .15, .30), token);
+        return observed is { } candidate ? Finish(candidate.Points, candidate.Walls, null) : convex;
+
+        RoomBuildResult BuildConvex()
+        {
+            var walls = new List<Wall>();
+            var center = new Point(interiorPoint?.X ?? floor.Center.X, interiorPoint?.Y ?? floor.Center.Y);
+            foreach (var wall in measured)
             {
-                var a = walls[i]; var b = walls[j]; var determinant = a.X * b.Y - a.Y * b.X;
-                if (Math.Abs(determinant) < 1e-8) continue;
-                var point = new Point((a.Limit * b.Y - a.Y * b.Limit) / determinant, (a.X * b.Limit - a.Limit * b.X) / determinant);
-                if (double.IsFinite(point.X) && double.IsFinite(point.Y) && walls.All(w => w.Distance(point) <= tolerance)) intersections.Add(point);
+                token.ThrowIfCancellationRequested();
+                var distance = wall.Distance(center);
+                if (!double.IsFinite(distance) || Math.Abs(distance) < .1) return Fail("Неоднозначная граница: центр пола лежит на стене. Проверьте классы и принадлежность поверхностей одной комнате.");
+                walls.Add(distance < 0 ? wall : new(wall.Surface, -wall.X, -wall.Y, -wall.Limit));
             }
-        var hull = Hull(intersections);
-        if (hull.Length is < 3 or > 24) return Fail("Не удалось получить устойчивый выпуклый контур комнаты.");
-        var bottom = hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)floor.HeightAt(p.X, p.Y))).ToArray();
-        var top = ceiling is null ? [] : hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)ceiling.HeightAt(p.X, p.Y))).ToArray();
-        if (bottom.Concat(top).Any(p => !InspectionPoint.From(p).IsValid)) return Fail("Контур выходит за допустимые координаты проекта.");
-        for (var i = 0; i < bottom.Length; i++)
-        {
-            var a = bottom[i]; var b = bottom[(i + 1) % bottom.Length]; var c = bottom[(i + 2) % bottom.Length];
-            if ((b.X - (double)a.X) * (c.Y - (double)b.Y) - (b.Y - (double)a.Y) * (c.X - (double)b.X) <= 1e-7 ||
-                Vector2.Distance(new(a.X, a.Y), new(b.X, b.Y)) < .01) return Fail("Недостаточная точность вершин контура. Проверьте масштаб и локальное начало координат.");
+            var angles = walls.Select(w => Math.Atan2(w.Y, w.X)).Order().ToArray();
+            var maxGap = Enumerable.Range(0, angles.Length).Max(i => (i + 1 == angles.Length ? angles[0] + Math.Tau : angles[i + 1]) - angles[i]);
+            if (maxGap >= Math.PI - .0001) return Fail("Стены не замыкают контур. Не хватает подтверждённой границы; площадь не рассчитана.");
+
+            var intersections = new List<Point>();
+            for (var i = 0; i < walls.Count; i++)
+                for (var j = i + 1; j < walls.Count; j++)
+                    if (Intersection(walls[i], walls[j], 1e-8) is { } intersection && walls.All(w => w.Distance(intersection) <= tolerance))
+                        intersections.Add(intersection);
+            var hull = Hull(intersections);
+            if (hull.Length is < 3 or > 24) return Fail("Не удалось получить устойчивый замкнутый контур комнаты.");
+            var edgeWalls = new Wall[hull.Length];
+            for (var i = 0; i < hull.Length; i++)
+            {
+                var next = hull[(i + 1) % hull.Length];
+                var midpoint = new Point((hull[i].X + next.X) / 2, (hull[i].Y + next.Y) / 2);
+                var closest = walls.MinBy(w => Math.Abs(w.Distance(midpoint)))!;
+                if (Math.Abs(closest.Distance(midpoint)) > tolerance * 2) return Fail("Часть контура не соответствует подтверждённым стенам.");
+                edgeWalls[i] = closest;
+            }
+            return Finish(hull, edgeWalls, walls);
         }
-        if (top.Length > 0 && bottom.Zip(top, (a, b) => b.Z - a.Z).Any(h => h is < .5f or > 100))
-            return Fail("Некорректная высота: потолок должен находиться над полом. Проверьте классы и масштаб.");
-        var edgeWalls = new int[hull.Length];
-        for (var i = 0; i < hull.Length; i++)
+
+        RoomBuildResult Finish(Point[] hull, Wall[] edgePlanes, List<Wall>? convexWalls)
         {
-            var next = hull[(i + 1) % hull.Length]; var middle = new Point((hull[i].X + next.X) / 2, (hull[i].Y + next.Y) / 2);
-            var closest = walls.MinBy(w => Math.Abs(w.Distance(middle)))!;
-            if (Math.Abs(closest.Distance(middle)) > tolerance * 2) return Fail("Часть контура не соответствует подтверждённым стенам.");
-            var nextIndex = (i + 1) % hull.Length;
-            var endpoints = top.Length == 0 ? new[] { bottom[i], bottom[nextIndex] } : new[] { bottom[i], bottom[nextIndex], top[i], top[nextIndex] };
-            if (endpoints.Any(p => Math.Abs(PlanePatch.Distance(closest.Surface.Normal, closest.Surface.Offset, p)) > Math.Max(.05, tolerance * 1.5)))
-                return Fail("Наклон или пересечения поверхностей не соответствуют простому плану. Уточните вертикаль и границы.");
-            edgeWalls[i] = closest.Surface.Id;
+            var bottom = hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)floor.HeightAt(p.X, p.Y))).ToArray();
+            var top = ceiling is null ? [] : hull.Select(p => new Vector3((float)p.X, (float)p.Y, (float)ceiling.HeightAt(p.X, p.Y))).ToArray();
+            if (bottom.Concat(top).Any(p => !InspectionPoint.From(p).IsValid)) return Fail("Контур выходит за допустимые координаты проекта.");
+            if (!RoomContour.IsSimple(bottom, allowStraightCorners: false))
+                return Fail("Контур пересекает себя или содержит слишком короткие рёбра. Проверьте стены, масштаб и начало координат.");
+            if (convexWalls is null && interiorPoint is { } insidePoint && !RoomContour.ContainsXY(bottom, insidePoint.X, insidePoint.Y))
+                return Fail("Указанная точка находится вне контура комнаты.");
+            if (top.Length > 0 && bottom.Zip(top, (a, b) => b.Z - a.Z).Any(h => h is < .5f or > 100))
+                return Fail("Некорректная высота: потолок должен находиться над полом. Проверьте классы и масштаб.");
+            var edgeWalls = edgePlanes.Select(w => w.Surface.Id).ToArray();
+            for (var i = 0; i < hull.Length; i++)
+            {
+                var wall = edgePlanes[i];
+                var nextIndex = (i + 1) % hull.Length;
+                var endpoints = top.Length == 0 ? new[] { bottom[i], bottom[nextIndex] } : new[] { bottom[i], bottom[nextIndex], top[i], top[nextIndex] };
+                if (endpoints.Any(p => Math.Abs(PlanePatch.Distance(wall.Surface.Normal, wall.Surface.Offset, p)) > Math.Max(.05, tolerance * 1.5)))
+                    return Fail("Наклон или пересечения поверхностей не соответствуют простому плану. Уточните вертикаль и границы.");
+            }
+            if (sides.Any(s => !edgeWalls.Contains(s.Id))) return Fail("Есть лишние или дублирующиеся стены. Уточните поверхности одной комнаты.");
+            var room = new RoomPlan(name.Trim(), 1, Signature(document, surfaceIds), floor.Id, ceiling?.Id, edgeWalls, bottom, top, [], [],
+                SurfaceIds: surfaceIds?.Order().ToArray(), InteriorPoint: interiorPoint);
+            if (room.AreaSquareMeters is < .5 or > 1_000_000)
+                return Fail("Опорный участок пола слишком мал для этого контура. Проверьте класс пола и полноту сканирования.");
+            foreach (var support in new[] { floor, ceiling }.OfType<StructureSurface>())
+            {
+                var inside = support.Samples.Select(s => s.Position).Where(p => convexWalls is not null
+                    ? convexWalls.All(w => w.Distance(new(p.X, p.Y)) <= tolerance)
+                    : RoomContour.ContainsXY(bottom, p.X, p.Y, tolerance)).ToArray();
+                if (support.Samples.Length == 0 || (interiorPoint is null && inside.Length < support.Samples.Length * .9))
+                    return Fail("Опорные точки выходят за контур. Поверхности могут относиться к разным помещениям или содержать перегородку.");
+                var area = interiorPoint is null && convexWalls is not null ? support.AreaSquareMeters : inside.Length < 3 ? 0 :
+                    PlanePatch.Boundary(new(support.Normal, support.Offset, support.Center), inside).Area;
+                if (area < room.AreaSquareMeters * .5) return Fail("Недостаточно опорных точек пола или потолка в выбранной комнате.");
+            }
+            var gaps = new List<RoomGap>(); var incomplete = new List<int>();
+            var minimumHeight = room.MinimumHeight; var bandTop = Math.Min(1.8, minimumHeight * .7 ?? 1.8);
+            for (var edge = 0; edge < hull.Length; edge++)
+            {
+                token.ThrowIfCancellationRequested();
+                var side = sides.Single(s => s.Id == edgeWalls[edge]);
+                var a = hull[edge]; var b = hull[(edge + 1) % hull.Length];
+                var dx = b.X - a.X; var dy = b.Y - a.Y; var length = Math.Sqrt(dx * dx + dy * dy);
+                var bins = Math.Clamp((int)Math.Ceiling(length / .25), 2, 256); var observed = new bool[bins];
+                double minZ = double.PositiveInfinity, maxZ = double.NegativeInfinity;
+                foreach (var sample in side.Samples)
+                {
+                    var p = sample.Position; var relativeZ = p.Z - floor.HeightAt(p.X, p.Y);
+                    minZ = Math.Min(minZ, relativeZ); maxZ = Math.Max(maxZ, relativeZ);
+                    var t = ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / (length * length);
+                    if (relativeZ >= .15 && relativeZ <= bandTop && t >= 0 && t <= 1) observed[Math.Min(bins - 1, (int)(t * bins))] = true;
+                }
+                for (var i = 0; i < bins;)
+                {
+                    if (observed[i]) { i++; continue; }
+                    var start = i; while (i < bins && !observed[i]) i++;
+                    if ((i - start) * length / bins > .55) gaps.Add(new(side.Id, edge, start / (double)bins, i / (double)bins));
+                }
+                if (minZ > .4 || minimumHeight is { } height && maxZ < height - .4) incomplete.Add(side.Id);
+            }
+            if (gaps.Count > 256) return Fail("Слишком много разрывов опорных данных. Уточните границы одной комнаты.");
+            room = room with { Gaps = gaps.ToArray(), IncompleteWallIds = incomplete.Distinct().ToArray() };
+            return new(room, "План построен по опорным плоскостям. Проверьте контур и возможные проёмы.");
         }
-        if (sides.Any(s => !edgeWalls.Contains(s.Id))) return Fail("Есть лишние или дублирующиеся стены. Уточните поверхности одной комнаты.");
-        var room = new RoomPlan(name.Trim(), 1, Signature(document, surfaceIds), floor.Id, ceiling?.Id, edgeWalls, bottom, top, [], [],
-            SurfaceIds: surfaceIds?.Order().ToArray(), InteriorPoint: interiorPoint);
-        if (room.AreaSquareMeters is < .5 or > 1_000_000)
-            return Fail("Опорный участок пола слишком мал для этого контура. Проверьте класс пола и полноту сканирования.");
-        foreach (var support in new[] { floor, ceiling }.OfType<StructureSurface>())
+    }
+
+    private static Point? Intersection(Wall a, Wall b, double minimumDeterminant)
+    {
+        var determinant = a.X * b.Y - a.Y * b.X;
+        if (Math.Abs(determinant) < minimumDeterminant) return null;
+        var point = new Point((a.Limit * b.Y - a.Y * b.Limit) / determinant, (a.X * b.Limit - a.Limit * b.X) / determinant);
+        return double.IsFinite(point.X) && double.IsFinite(point.Y) ? point : null;
+    }
+
+    private static (Point[] Points, Wall[] Walls)? LinkObservedWalls(Wall[] walls, double extension, CancellationToken token)
+    {
+        if (walls.Length > 24 || walls.Any(wall => wall.Surface.Boundary.Length < 3)) return null;
+        var spans = walls.Select(wall =>
         {
-            var inside = support.Samples.Where(s => walls.All(w => w.Distance(new(s.Position.X, s.Position.Y)) <= tolerance)).Select(s => s.Position).ToArray();
-            if (support.Samples.Length == 0 || (interiorPoint is null && inside.Length < support.Samples.Length * .9))
-                return Fail("Опорные точки выходят за контур. Поверхности могут относиться к разным помещениям или содержать перегородку.");
-            var area = interiorPoint is null ? support.AreaSquareMeters : inside.Length < 3 ? 0 : PlanePatch.Boundary(new(support.Normal, support.Offset, support.Center), inside).Area;
-            if (area < room.AreaSquareMeters * .5) return Fail("Недостаточно опорных точек пола или потолка в выбранной комнате.");
-        }
-        var gaps = new List<RoomGap>(); var incomplete = new List<int>();
-        var minimumHeight = room.MinimumHeight; var bandTop = Math.Min(1.8, minimumHeight * .7 ?? 1.8);
-        for (var edge = 0; edge < hull.Length; edge++)
+            var values = wall.Surface.Boundary.Select(p => wall.Along(p.X, p.Y)).ToArray();
+            return (First: values.Min(), Last: values.Max());
+        }).ToArray();
+        var corners = new Corner?[walls.Length * 2];
+        for (var i = 0; i < walls.Length; i++)
         {
             token.ThrowIfCancellationRequested();
-            var side = sides.Single(s => s.Id == edgeWalls[edge]);
-            var a = hull[edge]; var b = hull[(edge + 1) % hull.Length];
-            var dx = b.X - a.X; var dy = b.Y - a.Y; var length = Math.Sqrt(dx * dx + dy * dy);
-            var bins = Math.Clamp((int)Math.Ceiling(length / .25), 2, 256); var observed = new bool[bins];
-            double minZ = double.PositiveInfinity, maxZ = double.NegativeInfinity;
-            foreach (var sample in side.Samples)
+            for (var j = i + 1; j < walls.Length; j++)
             {
-                var p = sample.Position; var relativeZ = p.Z - floor.HeightAt(p.X, p.Y);
-                minZ = Math.Min(minZ, relativeZ); maxZ = Math.Max(maxZ, relativeZ);
-                var t = ((p.X - a.X) * dx + (p.Y - a.Y) * dy) / (length * length);
-                if (relativeZ >= .15 && relativeZ <= bandTop && t >= 0 && t <= 1) observed[Math.Min(bins - 1, (int)(t * bins))] = true;
+                if (Intersection(walls[i], walls[j], .05) is not { } point) continue;
+                var first = NearEnd(i, point);
+                var second = NearEnd(j, point);
+                if (first < 0 || second < 0) continue;
+                if (corners[first] is not null || corners[second] is not null) return null;
+                corners[first] = new(point, second);
+                corners[second] = new(point, first);
             }
-            for (var i = 0; i < bins;)
-            {
-                if (observed[i]) { i++; continue; }
-                var start = i; while (i < bins && !observed[i]) i++;
-                if ((i - start) * length / bins > .55) gaps.Add(new(side.Id, edge, start / (double)bins, i / (double)bins));
-            }
-            if (minZ > .4 || minimumHeight is { } height && maxZ < height - .4) incomplete.Add(side.Id);
         }
-        if (gaps.Count > 256) return Fail("Слишком много разрывов опорных данных. Уточните границы одной комнаты.");
-        room = room with { Gaps = gaps.ToArray(), IncompleteWallIds = incomplete.Distinct().ToArray() };
-        return new(room, "План построен по опорным плоскостям. Проверьте контур и возможные проёмы.");
+        if (corners.Any(corner => corner is null)) return null;
+        var points = new Point[walls.Length];
+        var edges = new Wall[walls.Length];
+        var visited = new HashSet<int>();
+        var start = 0;
+        for (var i = 0; i < walls.Length; i++)
+        {
+            var wall = start / 2;
+            if (!visited.Add(wall)) return null;
+            points[i] = corners[start]!.Position;
+            edges[i] = walls[wall];
+            start = corners[start ^ 1]!.OtherEnd;
+        }
+        if (start != 0) return null;
+        if (RoomContour.SignedArea(points.Select(p => new Vector3((float)p.X, (float)p.Y, 0)).ToArray()) < 0)
+        {
+            Array.Reverse(points, 1, points.Length - 1);
+            Array.Reverse(edges);
+        }
+        return (points, edges);
+
+        int NearEnd(int wall, Point point)
+        {
+            var along = walls[wall].Along(point.X, point.Y);
+            var first = Math.Abs(along - spans[wall].First);
+            var last = Math.Abs(along - spans[wall].Last);
+            if (Math.Min(first, last) > extension || Math.Abs(first - last) < .02) return -1;
+            return wall * 2 + (first < last ? 0 : 1);
+        }
     }
     private static Point[] Hull(List<Point> points)
     {
@@ -284,13 +370,5 @@ public static class RoomTopology
         return ContainsXY(room, point);
     }
 
-    public static bool ContainsXY(RoomPlan room, Vector3 point)
-    {
-        for (var i = 0; i < room.FloorContour.Length; i++)
-        {
-            var a = room.FloorContour[i]; var b = room.FloorContour[(i + 1) % room.FloorContour.Length];
-            if ((b.X - a.X) * (point.Y - a.Y) - (b.Y - a.Y) * (point.X - a.X) < -.0001f) return false;
-        }
-        return true;
-    }
+    public static bool ContainsXY(RoomPlan room, Vector3 point) => RoomContour.ContainsXY(room.FloorContour, point.X, point.Y);
 }

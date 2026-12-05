@@ -59,7 +59,7 @@ public static partial class RoomReconstructionBuilder
         public StructureSurfaceKind Kind => Sources[0].Kind;
         public Vector2 Local(Vector3 p) => new(Vector3.Dot(p - Center, U), Vector3.Dot(p - Center, V));
         public Vector3 World(int x, int y, double step) => Center + U * (float)((x + .5) * step) + V * (float)((y + .5) * step);
-        public bool Contains(Vector2 p, double margin = 0) => Boundaries.Any(b => Inside(b, p, margin));
+        public bool Contains(Vector2 p, double margin = 0) => Boundaries.Any(b => RoomContour.Contains(b, p, margin));
     }
 
     public static IndoorSurfacePreview Build(ScanProject project, StructureAnalysisDocument document, RoomReconstructionOptions options,
@@ -76,6 +76,8 @@ public static partial class RoomReconstructionBuilder
         if (surfaces.Length == 0) throw new InvalidDataException("Сначала найдите пол, стены или потолок и проверьте классы.");
         var patches = CreatePatches(surfaces, options.AlignSurfaces);
         var shell = options.CompleteRoomShell ? CreateShell(patches, activeRoom) : null;
+        var concaveContour = (room is not null || shell is not null) && activeRoom is { HasHeight: true } boundedRoom &&
+            RoomContour.IsConcave(boundedRoom.FloorContour) ? boundedRoom.FloorContour : null;
         if (shell is not null)
             foreach (var patch in new[] { patches.Where(p => p.Kind == StructureSurfaceKind.Floor).MaxBy(p => p.Sources.Sum(s => s.AreaSquareMeters)),
                 patches.Where(p => p.Kind == StructureSurfaceKind.Ceiling).MaxBy(p => p.Sources.Sum(s => s.AreaSquareMeters)) }.OfType<Patch>())
@@ -165,6 +167,8 @@ public static partial class RoomReconstructionBuilder
             }
             void Add(int a, int b, int c)
             {
+                if (concaveContour is not null && patch.Kind is StructureSurfaceKind.Floor or StructureSurfaceKind.Ceiling &&
+                    !RoomContour.ContainsTriangle(concaveContour, points[a].Position, points[b].Position, points[c].Position)) return;
                 if (triangles.Count / 3 >= MaximumTriangles) throw new InvalidDataException("Слишком много треугольников. Выберите одну комнату.");
                 triangles.AddRange([a, b, c]);
                 if (patch.Kind == StructureSurfaceKind.Floor) floor.AddRange([a, b, c]);
@@ -218,21 +222,6 @@ public static partial class RoomReconstructionBuilder
         }).ToArray();
     }
     private static float Median(float[] values) { Array.Sort(values); return values.Length == 0 ? 0 : values[values.Length / 2]; }
-    private static bool Inside(Vector2[] polygon, Vector2 point, double margin)
-    {
-        if (polygon.Length < 3) return false;
-        var positive = false; var negative = false;
-        for (var i = 0; i < polygon.Length; i++)
-        {
-            var a = polygon[i]; var edge = polygon[(i + 1) % polygon.Length] - a;
-            var cross = edge.X * (double)(point.Y - a.Y) - edge.Y * (double)(point.X - a.X);
-            var epsilon = margin * edge.Length() + 1e-7;
-            positive |= cross > epsilon; negative |= cross < -epsilon;
-            if (positive && negative) return false;
-        }
-        return true;
-    }
-
     private static void FillHoles(Patch patch, double step, double diameter, Func<Vector3, bool> excluded,
         RoomShell? shell, bool repairWindows, ref int windows, ref int total, ref int filled, ref int skipped, CancellationToken token)
     {

@@ -41,6 +41,34 @@
             </ListBox>
             <Button Content="{loc:Text 'Свойства поверхности'}" Command="{Binding InspectCommand}" CommandParameter="Поверхность" Style="{StaticResource Ghost}" Margin="0,6,0,8"/>
             <CheckBox Content="{loc:Text 'Подсвечивать классы в сцене'}" IsChecked="{Binding ShowStructure}" Margin="0,0,0,12"/>
+            <Expander Header="{loc:Text 'Отклонение от плоскости'}" Margin="0,0,0,12" Visibility="{Binding IsAdministrator, Converter={StaticResource BoolVisibility}}">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="{loc:Text 'Выберите подтверждённую плоскость. Карта использует точки активного скана внутри её контура и заданной полосы.'}" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+                    <TextBlock Text="{loc:Text 'Полоса от плоскости, ±мм'}" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding PlaneBand, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditObject}" Margin="0,4,0,8" AutomationProperties.Name="{loc:Text 'Полоса от плоскости, ±мм'}" />
+                    <Button Content="{loc:Text 'Построить карту отклонений'}" Command="{Binding MapPlaneCommand}" />
+                    <StackPanel Visibility="{Binding HasPlaneDeviation, Converter={StaticResource BoolVisibility}}" Margin="0,10,0,0">
+                        <CheckBox Content="{loc:Text 'Показать карту в 3D'}" IsChecked="{Binding ShowSpatialMap}" />
+                        <TextBlock Text="{loc:Text 'Синий — минус, белый — около нуля, красный — плюс.'}" Style="{StaticResource Muted}" Margin="0,6,0,4" />
+                        <Border Height="6" CornerRadius="3" Margin="0,1,0,2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="#338AFF" Offset="0" />
+                                    <GradientStop Color="#E6EBF5" Offset="0.5" />
+                                    <GradientStop Color="#FF451F" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Grid Margin="0,0,0,7">
+                            <TextBlock Text="{Binding PlaneScaleNegative}" Style="{StaticResource Muted}" HorizontalAlignment="Left" />
+                            <TextBlock Text="0" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding PlaneScalePositive}" Style="{StaticResource Muted}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="{Binding PlaneDirectionSummary}" Style="{StaticResource Muted}" Margin="0,0,0,7" />
+                        <TextBlock Text="{Binding PlaneDeviationSummary}" Style="{StaticResource Muted}" />
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
             <Button Content="{loc:Text 'К построению плана'}" Command="{Binding SelectSectionCommand}" CommandParameter="Результаты" Style="{StaticResource Primary}" Visibility="{Binding HasRoomPlanInputs, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,12"/>
         </StackPanel>
         <Expander Header="{loc:Text 'ИИ-разметка сцены'}" Margin="0,0,0,12"><StackPanel Margin="0,10,0,0">

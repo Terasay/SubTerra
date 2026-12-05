@@ -18,6 +18,15 @@ public sealed class PlaneStructureAnalyzer : IStructureAnalyzer
         var total = visible.Sum(o => o.PointCount);
         var sampleCount = Math.Min(total, options.MaximumSamples);
         var samples = new List<StructureSample>(sampleCount);
+        var samplingRandom = new Random(42);
+        int SampleOrdinal(int index)
+        {
+            var start = (int)((long)index * total / sampleCount);
+            var end = (int)((long)(index + 1) * total / sampleCount);
+            // Sampling the first point of every interval can repeatedly hit the same row of an ordered scan.
+            return end - start == 1 ? start : samplingRandom.Next(start, end);
+        }
+        var nextOrdinal = sampleCount == 0 ? -1 : SampleOrdinal(0);
         var ordinal = 0;
         foreach (var obj in visible)
         {
@@ -26,11 +35,12 @@ public sealed class PlaneStructureAnalyzer : IStructureAnalyzer
             {
                 if ((i & 4095) == 0) token.ThrowIfCancellationRequested();
                 if (!obj.Includes(i)) continue;
-                if (samples.Count < sampleCount && ordinal == (long)samples.Count * total / sampleCount)
+                if (ordinal == nextOrdinal)
                 {
                     var p = Vector3.Transform(obj.Source.Points[i].Position, matrix);
                     if (!InspectionPoint.From(p).IsValid) throw new System.IO.InvalidDataException("Точки анализа выходят за допустимые координаты проекта.");
                     samples.Add(new(new(obj.Id, i), p));
+                    nextOrdinal = samples.Count < sampleCount ? SampleOrdinal(samples.Count) : -1;
                 }
                 ++ordinal;
             }

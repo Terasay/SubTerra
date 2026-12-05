@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
     public bool IsResultsSection => WorkspaceSection == "Результаты";
     public bool IsCleaningTool => _processingTool == "Очистка";
     public bool IsAlignmentTool => _processingTool == "Совмещение";
+    public bool IsComparisonTool => _processingTool == "Сравнение";
     public bool IsClipTool => _processingTool == "Срез";
     public string ProjectPanelLabel => IsImported ? "Объекты" : "Сцена";
     public string ProcessingStageLabel => IsImported ? "Обработка" : "Сканирование";
@@ -43,7 +44,7 @@ public sealed partial class MainViewModel
     public bool ShowAnalysisTools => IsImported && IsAnalysisSection;
     public string TaskPanelTitle => IsProjectSection ? ProjectPanelLabel :
         IsProcessingSection ? IsSimulation ? "Виртуальный сканер" : _processingTool switch
-        { "Совмещение" => "Совмещение сканов", "Срез" => "Срез облака", _ => "Очистка скана" } :
+        { "Совмещение" => "Совмещение сканов", "Сравнение" => "Сравнение сканов", "Срез" => "Срез облака", _ => "Очистка скана" } :
         IsAnalysisSection ? _analysisTool switch { "Люди" => "Поиск людей", "Тоннель" => "Сечения тоннеля", _ => "Поверхности помещения" } :
         IsSimulation ? "Измерения и метки" : IsTunnelMode ? "Результаты тоннеля" : "Помещения";
     public bool ShowActiveScanPicker => IsImported && !IsProjectSection && ScanObjects.Count > 1;
@@ -88,12 +89,12 @@ public sealed partial class MainViewModel
         }, () => CanInteract && !IsWelcomeVisible);
         SelectProcessingToolCommand = new(tool =>
         {
-            if (tool is not ("Очистка" or "Совмещение" or "Срез")) return;
+            if (tool is not ("Очистка" or "Совмещение" or "Сравнение" or "Срез")) return;
             EndInspection(); EndScreenSelection();
             _processingTool = tool;
             SelectWorkspaceView("3D");
             SelectSection("Обработка");
-        }, tool => IsImported && CanInteract && !IsWelcomeVisible && !HasEditPreview && tool is "Очистка" or "Совмещение" or "Срез");
+        }, tool => IsImported && CanInteract && !IsWelcomeVisible && !HasEditPreview && tool is "Очистка" or "Совмещение" or "Сравнение" or "Срез");
         SelectWorkspaceViewCommand = new(SelectWorkspaceView, _ => CanInteract && !HasEditPreview);
         InspectCommand = new(Inspect, _ => CanInteract);
         ShowWelcomeCommand = new(() => { Pause(); ReturnToOverview(); IsSettingsOpen = false; IsWelcomeVisible = true; }, () => CanInteract && !HasEditPreview && !IsScreenSelecting);
@@ -114,7 +115,8 @@ public sealed partial class MainViewModel
         RequestAdminAccessCommand = new(() => AdministratorAccessRequested?.Invoke(this, EventArgs.Empty), () => IsGuest && CanInteract);
         PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(CanExport)) Raise(nameof(CanExportReconstruction));
+            if (e.PropertyName == nameof(CanExport)) { Raise(nameof(CanExportReconstruction)); Raise(nameof(CanExportTechnicalReport)); }
+            if (e.PropertyName == nameof(HasRecovery)) Raise(nameof(CanExportTechnicalReport));
             if (e.PropertyName is nameof(CanManageProject) or nameof(RoomPlanVisible) or nameof(CurrentRoomPlan)) Raise(nameof(CanExportRoomPlan));
             if (e.PropertyName is nameof(PointCountText) or nameof(SourceBadge)) Raise(nameof(SceneSummary));
             if (e.PropertyName == nameof(IsGuest)) { Raise(nameof(RoomPlanNextAction)); Raise(nameof(RoomPlanEmptyHint)); }
@@ -174,7 +176,7 @@ public sealed partial class MainViewModel
         foreach (var name in new[] { nameof(HasWorkspace), nameof(WorkspaceSection), nameof(IsProjectSection), nameof(IsProcessingSection), nameof(IsAnalysisSection), nameof(IsResultsSection), nameof(IsSurfaceAnalysis), nameof(IsPeopleAnalysis), nameof(IsTunnelAnalysis),
             nameof(WorkspaceView), nameof(Is3DView), nameof(IsPlanView), nameof(IsSplitView), nameof(Show3DWorkspace), nameof(ShowPlanWorkspace),
             nameof(ShowActiveScanPicker), nameof(PlanViewLabel), nameof(TaskPanelTitle), nameof(ProjectPanelLabel), nameof(ProcessingStageLabel), nameof(ShowProcessingTools), nameof(ShowAnalysisTools),
-            nameof(IsCleaningTool), nameof(IsAlignmentTool), nameof(IsClipTool), nameof(HasCurrentStructureAnalysis), nameof(HasRoomPlanInputs), nameof(RoomPlanNextAction), nameof(RoomPlanEmptyHint),
+            nameof(IsCleaningTool), nameof(IsAlignmentTool), nameof(IsComparisonTool), nameof(IsClipTool), nameof(HasCurrentStructureAnalysis), nameof(HasRoomPlanInputs), nameof(RoomPlanNextAction), nameof(RoomPlanEmptyHint),
             nameof(InspectorTitle), nameof(ShowScanInspector), nameof(ShowSurfaceInspector), nameof(ShowRoomInspector), nameof(ShowObjectInspector), nameof(ShowSimulationInspector),
             nameof(CurrentRoomPlan), nameof(SourceBadge), nameof(SurfaceAnalysisMethodText), nameof(AnalysisProgressText), nameof(ReviewProgressText), nameof(NextAnalysisStep) }) Raise(name);
     }

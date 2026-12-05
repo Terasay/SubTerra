@@ -50,6 +50,9 @@ public sealed partial class MainViewModel
         Raise(nameof(TimelineText));
         Raise(nameof(RecordingText));
         Raise(nameof(ReviewProgressText));
+        Raise(nameof(ToReferenceSummary)); Raise(nameof(ToActiveSummary));
+        Raise(nameof(PlaneDeviationSummary)); Raise(nameof(PlaneDirectionSummary));
+        Raise(nameof(PlaneScaleNegative)); Raise(nameof(PlaneScalePositive));
     }
     public bool AdaptiveQuality
     {

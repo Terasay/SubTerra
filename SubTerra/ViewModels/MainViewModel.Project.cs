@@ -92,6 +92,7 @@ public sealed partial class MainViewModel
     {
         InitializeTunnelCommands();
         InitializeAlignmentCommands();
+        InitializeSpatialAnalysisCommands();
         LoadCollegeBuildingCommand = new(LoadCollegeBuildingAsync, () => CanChangeScenario && !HasRecovery && !HasEditPreview,
             ex => ReportError("Не удалось создать модель корпуса", ex));
         ToggleScanObjectCommand = new(o => _ = ToggleObjectAsync(o.Id), _ => CanManageProject);
@@ -120,6 +121,8 @@ public sealed partial class MainViewModel
     {
         if (AlignmentPairs.Any(p => p.SourceId != _scanProject?.ActiveObjectId || _scanProject.Objects.All(o => o.Id != p.TargetId))) ClearAlignmentPairs();
         Raise(nameof(AlignmentTargets)); Raise(nameof(AlignmentTargetId)); Raise(nameof(CanPreviewAlignment));
+        Raise(nameof(ComparisonTargets)); Raise(nameof(ComparisonTargetId));
+        SyncSpatialResult();
         var o = ActiveScanObject; var t = o?.Transform ?? new();
         _objectName = o?.Name ?? ""; _objectX = t.X; _objectY = t.Y; _objectZ = t.Z;
         _objectRotateX = t.RotateX; _objectRotateY = t.RotateY; _objectRotateZ = t.RotateZ;
@@ -130,6 +133,7 @@ public sealed partial class MainViewModel
     }
     private void NotifyProjectState()
     {
+        SyncSpatialResult();
         SyncSceneUnderstanding();
         NotifyTunnelState();
         NotifyStructureState();

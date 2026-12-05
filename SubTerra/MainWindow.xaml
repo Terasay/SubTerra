@@ -69,11 +69,10 @@
     <Border x:Name="ShellFrame" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"><Grid>
         <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition/><RowDefinition Height="30"/></Grid.RowDefinitions>
         <Border Background="{StaticResource ChromeBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"><Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Margin="16,0,6,0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="138"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
-            <Button Command="{Binding ShowWelcomeCommand}" Style="{StaticResource Ghost}" HorizontalContentAlignment="Left" Padding="4,0" ToolTip="{loc:Text 'К списку проектов'}" AutomationProperties.Name="{loc:Text 'К списку проектов'}"><StackPanel Orientation="Horizontal">
-                <Image Source="{StaticResource AppMark}" Width="27" Height="27" Margin="0,0,9,0"/>
-                <TextBlock Text="SubTerra" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </StackPanel></Button>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="154"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+            <Button Command="{Binding ShowWelcomeCommand}" Style="{StaticResource Ghost}" HorizontalContentAlignment="Left" Padding="4,0" ToolTip="{loc:Text 'К списку проектов'}" AutomationProperties.Name="{loc:Text 'К списку проектов'}">
+                <Image x:Name="TitleWordmark" Source="{StaticResource AppWordmark}" Width="140" Height="28" AutomationProperties.Name="SubTerra"/>
+            </Button>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,14,0" Visibility="{Binding IsWorkspaceVisible, Converter={StaticResource BoolVisibility}}">
                 <TextBlock Text="{loc:Display SessionTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{loc:Display SessionTitle}"/>
                 <TextBlock Text="{loc:Display SaveStateText}" Style="{StaticResource Label}" FontSize="11" FontWeight="Normal" Margin="0,2,0,0"/>
@@ -97,6 +96,7 @@
                     <Button.ContextMenu>
                         <ContextMenu Style="{StaticResource WorkspaceMenu}">
                             <MenuItem Header="{loc:Text 'План комнаты с размерами · PNG…'}" IsEnabled="{Binding CanExportRoomPlan}" Click="ExportRoomPlan_Click"/>
+                            <MenuItem Header="{loc:Text 'Технический отчёт · PDF…'}" IsEnabled="{Binding CanExportTechnicalReport}" Click="ExportTechnicalReport_Click"/>
                             <MenuItem Header="{loc:Display ExportButtonText}" Click="Export_Click" IsEnabled="{Binding CanExport}" ToolTip="{loc:Text 'Видимые объекты после очистки'}"/>
                             <MenuItem Header="{loc:Text 'Реконструкция помещения · PLY'}" Click="ExportReconstruction_Click" IsEnabled="{Binding CanExportReconstruction}" Visibility="{Binding HasReconstruction, Converter={StaticResource BoolVisibility}}"/>
                             <MenuItem Header="{loc:Text 'Сетка тоннеля · PLY'}" Click="ExportTunnelMesh_Click" IsEnabled="{Binding CanExportTunnelMesh}" Visibility="{Binding HasTunnelReconstruction, Converter={StaticResource BoolVisibility}}"/>
@@ -164,6 +164,7 @@
                                     <Separator/>
                                     <MenuItem Header="{loc:Text 'Очистить скан…'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Очистка" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"/>
                                     <MenuItem Header="{loc:Text 'Совместить сканы…'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Совмещение" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"/>
+                                    <MenuItem Header="{loc:Text 'Сравнить сканы…'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Сравнение" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"/>
                                     <MenuItem Header="{loc:Text 'Срез облака…'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Срез" Visibility="{Binding IsImported, Converter={StaticResource BoolVisibility}}"/>
                                     <MenuItem Header="{loc:Text 'Поверхности помещения…'}" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Поверхности" Visibility="{Binding IsRoomMode, Converter={StaticResource BoolVisibility}}"/>
                                     <MenuItem Header="{loc:Text 'Сечения тоннеля…'}" Command="{Binding SelectAnalysisToolCommand}" CommandParameter="Тоннель" Visibility="{Binding IsTunnelMode, Converter={StaticResource BoolVisibility}}"/>
@@ -190,11 +191,12 @@
                 <StackPanel Grid.Row="1">
                     <Border Background="{StaticResource ChromeBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,10"
                             Visibility="{Binding ShowProcessingTools, Converter={StaticResource BoolVisibility}}">
-                        <StackPanel Orientation="Horizontal">
+                        <WrapPanel>
                             <Button Content="{loc:Text 'Очистка'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Очистка" Tag="{Binding IsCleaningTool}" Style="{StaticResource WorkflowAction}" Padding="8,5"/>
                             <Button Content="{loc:Text 'Совмещение'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Совмещение" Tag="{Binding IsAlignmentTool}" Style="{StaticResource WorkflowAction}" Padding="8,5" Margin="2,0"/>
+                            <Button Content="{loc:Text 'Сравнение'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Сравнение" Tag="{Binding IsComparisonTool}" Style="{StaticResource WorkflowAction}" Padding="8,5" Margin="2,0"/>
                             <Button Content="{loc:Text 'Срез'}" Command="{Binding SelectProcessingToolCommand}" CommandParameter="Срез" Tag="{Binding IsClipTool}" Style="{StaticResource WorkflowAction}" Padding="8,5"/>
-                        </StackPanel>
+                        </WrapPanel>
                     </Border>
                     <Border Background="{StaticResource ChromeBrush}" CornerRadius="6" Padding="3" Margin="0,0,0,10"
                             Visibility="{Binding ShowAnalysisTools, Converter={StaticResource BoolVisibility}}">
@@ -289,6 +291,7 @@
                             <h:SpotLight3D Position="{Binding Camera.Position}" Direction="{Binding Camera.LookDirection}" Color="#FFF0D9" Attenuation="1,.025,.009" Range="36" OuterAngle="96" InnerAngle="48" Falloff="1.4" IsRendering="{Binding ReliefLampVisible}"/>
                             <h:ShadowMap3D Resolution="2048,2048" Bias=".001" Intensity=".55" LightCamera="{Binding ShadowCamera}" IsRendering="{Binding ShadowsVisible}"/>
                             <h:LineGeometryModel3D Geometry="{Binding Grid}" Color="#2E3A4B" Thickness=".5" IsRendering="{Binding GridVisible}" IsHitTestVisible="False"/>
+                            <h:GroupModel3D IsRendering="{Binding BaseSceneVisible}">
                             <h:LineGeometryModel3D Geometry="{Binding TunnelAxisGeometry}" Color="#70D7E6" Thickness="2.5" DepthBias="-20" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding TunnelOtherBranchesGeometry}" Color="#8DA6B6" Thickness="1.5" DepthBias="-20" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding TunnelDraftGeometry}" Color="#F2A8E0" Thickness="3" DepthBias="-25" IsRendering="{Binding IsTunnelMode}" IsHitTestVisible="False"/>
@@ -325,6 +328,8 @@
                             <h:LineGeometryModel3D Geometry="{Binding ObjectCandidateOutline}" Color="#FFF0A0" Thickness="2" DepthBias="-30" IsRendering="{Binding ObjectCandidatesVisible}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding RoomOutline}" Color="#90BCFF" Thickness="2" DepthBias="-25" IsRendering="{Binding RoomVisible}" IsHitTestVisible="False"/>
                             <h:LineGeometryModel3D Geometry="{Binding RoomGapOutline}" Color="#FFB46B" Thickness="4" DepthBias="-30" IsRendering="{Binding RoomVisible}" IsHitTestVisible="False"/>
+                            </h:GroupModel3D>
+                            <h:PointGeometryModel3D Geometry="{Binding SpatialGeometry}" Color="White" Size="4,4" Figure="Ellipse" IsRendering="{Binding SpatialMapVisible}" IsHitTestVisible="False"/>
                         </h:Viewport3DX>
 <Canvas   x:Name="SelectionCanvas" IsHitTestVisible="False" ClipToBounds="True" />
 

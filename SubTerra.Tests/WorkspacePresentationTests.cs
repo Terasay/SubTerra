@@ -196,15 +196,16 @@ public sealed class WorkspacePresentationTests
         Assert.Equal(((SolidColorBrush)root.FindResource("AccentBrush")).Color, Assert.IsType<SolidColorBrush>(stages[0].BorderBrush).Color);
         var dockTools = Descendants((Border)root.FindName("LeftPanel")).OfType<Button>()
             .Where(b => b.Command == vm.SelectProcessingToolCommand && IsShown(b)).ToArray();
-        Assert.Equal(new[] { "Очистка", "Совмещение", "Срез" }, dockTools.Select(b => (string)b.CommandParameter));
-        dockTools[2].Command.Execute(dockTools[2].CommandParameter);
+        Assert.Equal(new[] { "Очистка", "Совмещение", "Сравнение", "Срез" }, dockTools.Select(b => (string)b.CommandParameter));
+        var clip = dockTools.Single(button => Equals(button.CommandParameter, "Срез"));
+        clip.Command.Execute(clip.CommandParameter);
         await Layout();
         Assert.True(vm.IsClipTool);
         var tools = ((Button)root.FindName("ToolsMenuButton")).ContextMenu;
         tools.PlacementTarget = (Button)root.FindName("ToolsMenuButton");
         ThemeRenderingTests.Layout(tools, 340, 480);
         await Dispatcher.Yield(DispatcherPriority.DataBind);
-        foreach (var task in new[] { "Совмещение", "Очистка", "Срез" })
+        foreach (var task in new[] { "Совмещение", "Очистка", "Сравнение", "Срез" })
         {
             vm.Inspect("Поверхность");
             vm.SelectWorkspaceViewCommand.Execute("План 2D");
@@ -216,6 +217,7 @@ public sealed class WorkspacePresentationTests
             var buttons = Descendants(panel).OfType<Button>().Where(IsShown).ToArray();
             Assert.Equal(task == "Совмещение", buttons.Any(b => b.Command == vm.PreviewAlignmentCommand));
             Assert.Equal(task == "Очистка", buttons.Any(b => b.Command == vm.RectangleSelectionCommand));
+            Assert.Equal(task == "Сравнение", buttons.Any(b => b.Command == vm.CompareScansCommand));
             Assert.Equal(task == "Срез", buttons.Any(b => b.Command == vm.PointsCommand));
             Assert.False(vm.IsInspectorOpen);
             CheckBindings(root); ThemeRenderingTests.CheckReadableText(root);

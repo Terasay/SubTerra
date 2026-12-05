@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SubTerra.Models;
+using SubTerra.Services;
 
 namespace SubTerra.Rendering;
 
@@ -45,7 +46,7 @@ public static class RoomPlanPng
         var screen = vertices.Select(p => new Point(
             plot.X + plot.Width / 2 + (p.X - (minX + maxX) / 2) * scale,
             plot.Y + plot.Height / 2 - (p.Y - (minY + maxY) / 2) * scale)).ToArray();
-        var center = new Point(screen.Average(p => p.X), screen.Average(p => p.Y));
+        var outward = RoomContour.SignedArea(vertices) > 0 ? 1 : -1;
 
         var visual = new DrawingVisual();
         RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.NearestNeighbor);
@@ -80,9 +81,8 @@ public static class RoomPlanPng
             {
                 var a = screen[i]; var b = screen[(i + 1) % screen.Length];
                 var delta = b - a;
-                var normal = new Vector(-delta.Y, delta.X);
+                var normal = new Vector(-delta.Y, delta.X) * outward;
                 normal.Normalize();
-                if (Vector.Multiply(normal, a + delta / 2 - center) < 0) normal = -normal;
                 DrawEdgeDimension(dc, a, b, normal, EdgeLength(plan, i), i + 1);
                 var gaps = plan.Gaps.Where(g => g.EdgeIndex == i).OrderBy(g => g.IsConfirmedOpening).ToArray();
                 foreach (var gap in gaps)

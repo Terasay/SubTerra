@@ -1,4 +1,11 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <PathGeometry x:Key="MarkTop" Figures="M54,10 H26 L10,26 L19,35 H27 L33,29 H22 L19,26 L29,16 H48 Z"/>
+    <PathGeometry x:Key="MarkBottom" Figures="M10,54 H38 L54,38 L45,29 H37 L31,35 H42 L45,38 L35,48 H16 Z"/>
+    <LinearGradientBrush x:Key="WordmarkInk" MappingMode="Absolute" StartPoint="0,17" EndPoint="0,54">
+        <GradientStop Color="#D3E4FF" Offset="0"/>
+        <GradientStop Color="#D3E4FF" Offset="0.3"/>
+        <GradientStop Color="#90BCFF" Offset="1"/>
+    </LinearGradientBrush>
     <DrawingImage x:Key="AppMark">
         <DrawingImage.Drawing>
             <DrawingGroup>
@@ -7,8 +14,26 @@
                         <RectangleGeometry Rect="4,4,56,56"/>
                     </GeometryDrawing.Geometry>
                 </GeometryDrawing>
-                <GeometryDrawing Brush="#D3E4FF" Geometry="M54,10 H26 L10,26 L19,35 H27 L33,29 H22 L19,26 L29,16 H48 Z"/>
-                <GeometryDrawing Brush="#90BCFF" Geometry="M10,54 H38 L54,38 L45,29 H37 L31,35 H42 L45,38 L35,48 H16 Z"/>
+                <GeometryDrawing Brush="#D3E4FF" Geometry="{StaticResource MarkTop}"/>
+                <GeometryDrawing Brush="#90BCFF" Geometry="{StaticResource MarkBottom}"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="AppWordmark">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent">
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="4,4,280,56"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#D3E4FF" Geometry="{StaticResource MarkTop}"/>
+                <GeometryDrawing Brush="#90BCFF" Geometry="{StaticResource MarkBottom}"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="M60,25 H66 V43 L71,48 H80 L85,43 V25 H91 V54 H85 V51 L82,54 H68 L60,46 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="F0 M98,10 H104 V28 L108,25 H119 L127,33 V46 L119,54 H98 Z M104,36 V48 H117 L121,44 V35 L117,31 H109 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="M134,16 H140 V25 H155 L151,31 H140 V44 L144,48 H155 L149,54 H141 L134,47 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="F0 M168,25 H182 L190,33 V41 H166 V44 L170,48 H189 L183,54 H168 L160,46 V33 Z M166,35 V36 H184 V35 L180,31 H170 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="M196,25 H202 V29 L206,25 H218 L214,31 H208 L202,37 V54 H196 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="M221,25 H227 V29 L231,25 H243 L239,31 H233 L227,37 V54 H221 Z"/>
+                <GeometryDrawing Brush="{StaticResource WordmarkInk}" Geometry="F0 M255,25 H270 L278,33 V54 H252 L246,48 V42 L252,36 H272 V35 L268,31 H251 Z M255,42 L252,44 V47 L254,48 H272 V42 Z"/>
             </DrawingGroup>
         </DrawingImage.Drawing>
     </DrawingImage>

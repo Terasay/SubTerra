@@ -21,7 +21,7 @@
                     <Button Content="{loc:Text 'Добавить после'}" Command="{Binding InsertRoomVertexCommand}" FontSize="12" Margin="0,0,4,0" />
                     <Button Content="{loc:Text 'Удалить вершину'}" Command="{Binding RemoveRoomVertexCommand}" FontSize="12" />
                 </UniformGrid>
-                <TextBlock Text="{loc:Text 'Новая вершина вставляется в середину следующего ребра. Контур должен оставаться выпуклым, без пересечений.'}" Style="{StaticResource Muted}" Margin="0,6,0,10" />
+                <TextBlock Text="{loc:Text 'Новая вершина вставляется в середину следующего ребра. Контур не должен пересекать себя.'}" Style="{StaticResource Muted}" Margin="0,6,0,10" />
                 <TextBlock Text="{loc:Text 'Проём на ребре от выбранной вершины: начало и конец, м'}" Style="{StaticResource Muted}" Margin="0,0,0,5" />
                 <UniformGrid Columns="2">
                     <TextBox Text="{Binding RoomOpeningStart, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{loc:Text 'Начало проёма в метрах'}" Margin="0,0,4,0" />

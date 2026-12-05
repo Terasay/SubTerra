@@ -23,6 +23,28 @@ public sealed class ThemeRenderingTests
     private static ResourceDictionary Theme() => new() { Source = new Uri("/SubTerra;component/Themes/Dark.xaml", UriKind.Relative) };
 
     [Fact]
+    public Task TitleWordmarkUsesTheOriginalMarkAndFitsTheMinimumWindow() => ScanControlTests.OnSta(async () =>
+    {
+        using var model = new MainViewModel(new WorkspaceFeatureTests.MemoryScanSource(), new SessionStorage(), access: new TestAccess());
+        await model.LoadDemoAsync();
+        var shell = ShellPreview(model);
+        Layout(shell, 960, 560);
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+        var image = Assert.IsType<Image>(shell.FindName("TitleWordmark"));
+        var wordmark = Assert.IsType<DrawingImage>(image.Source);
+        var icon = Assert.IsType<DrawingImage>(shell.FindResource("AppMark"));
+        var letters = Assert.IsType<DrawingGroup>(wordmark.Drawing).Children;
+        var mark = Assert.IsType<DrawingGroup>(icon.Drawing).Children;
+        Assert.Equal(10, letters.Count);
+        Assert.Equal(3, mark.Count);
+        for (var half = 1; half <= 2; half++)
+            Assert.Equal(((GeometryDrawing)mark[half]).Geometry.ToString(), ((GeometryDrawing)letters[half]).Geometry.ToString());
+        Assert.Equal("SubTerra", AutomationProperties.GetName(image));
+        Assert.True(image.ActualWidth > 130 && image.ActualHeight >= 26);
+        WorkspacePresentationTests.SavePreview(shell, "subterra-header.png");
+    });
+
+    [Fact]
     public Task ExpanderHeaderBodyAndDisabledControlsHaveReadableText() => ScanControlTests.OnSta(async () =>
     {
         var body = new StackPanel(); var label = new TextBlock { Text = "Чувствительность мыши" }; body.Children.Add(label);

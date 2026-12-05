@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace SubTerra.Models;
 
-/// <summary>A convex envelope inferred from reviewed planes, not proof of continuous walls.</summary>
+/// <summary>A wall opening or coverage gap along a room edge.</summary>
 public sealed record RoomGap(int WallSurfaceId, int EdgeIndex, double Start, double End, bool IsConfirmedOpening = false)
 {
     public string Description => $"Ребро {EdgeIndex + 1} · {Start:P0}–{End:P0}";

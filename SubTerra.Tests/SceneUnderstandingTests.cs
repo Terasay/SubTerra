@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -17,6 +18,104 @@ namespace SubTerra.Tests;
 
 public sealed class SceneUnderstandingTests
 {
+    [Fact]
+    public async Task SceneWorkerStopsOnTimeoutAndCanRunAgain()
+    {
+        var worker = new SceneAnalysisWorker();
+        await Assert.ThrowsAsync<TimeoutException>(() => worker.RunAsync(WorkerCommand("Start-Sleep -Seconds 60"),
+            TimeSpan.FromSeconds(1), null, default));
+        Assert.NotNull(worker.ExitCode);
+        Assert.Null(worker.TerminationError);
+
+        var retry = new SceneAnalysisWorker();
+        await retry.RunAsync(WorkerCommand("[Console]::WriteLine('PROGRESS 65'); exit 0"), TimeSpan.FromSeconds(20), null, default);
+        Assert.Equal(0, retry.ExitCode);
+        Assert.Equal(65, retry.LastProgress);
+    }
+
+    [Fact]
+    public async Task SceneWorkerKeepsCancellationSeparateFromTimeout()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var worker = new SceneAnalysisWorker();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => worker.RunAsync(
+            WorkerCommand("[Console]::WriteLine('PROGRESS 25'); Start-Sleep -Seconds 60"), TimeSpan.FromSeconds(20),
+            new CallbackProgress(_ => cancellation.Cancel()), cancellation.Token));
+        Assert.Equal(25, worker.LastProgress);
+        Assert.NotNull(worker.ExitCode);
+        Assert.Null(worker.TerminationError);
+    }
+
+    [Fact]
+    public async Task SceneWorkerRecordsBoundedErrorAndLastStage()
+    {
+        var worker = new SceneAnalysisWorker();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => worker.RunAsync(
+            WorkerCommand("[Console]::WriteLine('STAGE predict'); [Console]::WriteLine('PROGRESS 33'); [Console]::Error.Write(('x' * 2200) + 'end'); exit 9"),
+            TimeSpan.FromSeconds(20), null, default));
+        Assert.Equal(9, worker.ExitCode);
+        Assert.Equal(33, worker.LastProgress);
+        Assert.Equal("predict", worker.Stage);
+        Assert.Equal(1600, worker.StandardError.Length);
+        Assert.EndsWith("end", worker.StandardError);
+    }
+
+    [Fact]
+    public async Task SceneAnalysisCleansTimedOutInputAndAcceptsNextPrediction()
+    {
+        var directory = WorkspaceFeatureTests.TemporaryDirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "ready.json"), """{"package":"1.2.3"}""");
+            var project = Project();
+            string? exchangeDirectory = null;
+            await Assert.ThrowsAsync<TimeoutException>(() => SceneUnderstandingService.AnalyzeAsync(project, null, default,
+                directory, TimeSpan.FromSeconds(1), (input, _) =>
+                {
+                    Assert.True(File.Exists(input));
+                    exchangeDirectory = Path.GetDirectoryName(input);
+                    return WorkerCommand("Start-Sleep -Seconds 60");
+                }));
+            Assert.NotNull(exchangeDirectory);
+            Assert.False(Directory.Exists(exchangeDirectory));
+
+            var document = await SceneUnderstandingService.AnalyzeAsync(project, null, default, directory, TimeSpan.FromSeconds(20),
+                (_, output) =>
+                {
+                    var command = WorkerCommand("[IO.File]::WriteAllText($env:SUBTERRA_TEST_OUTPUT, $env:SUBTERRA_TEST_PREDICTION)");
+                    command.Environment["SUBTERRA_TEST_OUTPUT"] = output;
+                    command.Environment["SUBTERRA_TEST_PREDICTION"] = System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        Version = 1, Model = "ptv3_scannet", Labels = new byte[128], Scores = new float[128]
+                    });
+                    return command;
+                });
+            Assert.Equal(128, document.Points.Length);
+            var lastRun = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "last-analysis.json")))!;
+            var lastError = JsonNode.Parse(File.ReadAllText(Path.Combine(directory, "last-error.json")))!;
+            Assert.Equal("completed", lastRun["outcome"]!.GetValue<string>());
+            Assert.Equal("1.2.3", lastRun["packageVersion"]!.GetValue<string>());
+            Assert.Equal("timed-out", lastError["outcome"]!.GetValue<string>());
+            Assert.Equal("inference", lastError["phase"]!.GetValue<string>());
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    private sealed class CallbackProgress(Action<double> callback) : IProgress<double>
+    {
+        public void Report(double value) => callback(value);
+    }
+
+    private static ProcessStartInfo WorkerCommand(string command)
+    {
+        var powershell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+        return new ProcessStartInfo(powershell)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            ArgumentList = { "-NoProfile", "-NonInteractive", "-Command", command }
+        };
+    }
+
     private static ScanProject Project() => ScanProject.FromSession(new ImportedScan
     {
         Metadata = new("room.ply", ScanUnit.Meters, ScanUpAxis.Z, 0, 0, 0),

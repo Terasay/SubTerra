@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using HelixToolkit.SharpDX;
 using HelixToolkit.SharpDX.Utilities;
@@ -206,6 +207,24 @@ public partial class MainWindow : Window
             Filter = Translate("Чертёж с размерами (*.png)") + "|*.png|" + Translate("Чертёж с проекцией скана (*.png)") + "|*.png"
         };
         if (dialog.ShowDialog(this) == true) await _viewModel.ExportRoomPlanAsync(dialog.FileName, includeScan: dialog.FilterIndex == 2);
+    }
+    private async void ExportTechnicalReport_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.CanExportTechnicalReport) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = Translate("Экспорт технического отчёта"), DefaultExt = ".pdf", FileName = "SubTerra-report",
+            Filter = Translate("Технический отчёт (*.pdf)") + "|*.pdf"
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        BitmapSource? viewport = null;
+        if (Viewport.IsVisible && Viewport.ActualWidth > 1 && Viewport.ActualHeight > 1)
+        {
+            try { viewport = Viewport.RenderBitmap(); }
+            catch (Exception ex) when (ex is InvalidOperationException or SharpDX.SharpDXException or System.IO.IOException)
+            { Trace.TraceWarning("Technical report viewport: {0}", ex.GetType().Name); }
+        }
+        await _viewModel.ExportTechnicalReportAsync(dialog.FileName, viewport);
     }
     private async void ExportReconstruction_Click(object sender, RoutedEventArgs e)
     {

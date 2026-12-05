@@ -83,9 +83,10 @@ public sealed partial class MainViewModel
         var prepareIndoor = false;
         try
         {
-            var session = await _storage.LoadAsync(path, token, OperationProgress(token, .8)).WaitAsync(token);
-            var originalPath = recovery && _workspaceStore is not null
-                ? await Task.Run(_workspaceStore.RecoveryOriginalPath, token).WaitAsync(token) : path;
+            var progress = OperationProgress(token, .8);
+            var (session, originalPath, usedPrevious) = recovery && _workspaceStore is not null
+                ? await _workspaceStore.LoadRecoveryAsync(_storage, token, progress)
+                : (await _storage.LoadAsync(path, token, progress).WaitAsync(token), path, false);
             var scenario = session.ImportedScan is null && session.Project is null ? Scenarios.First(s => s.Id == session.ScenarioId) : null;
             var scene = scenario is null ? null : await Task.Run(() => Simulation.CaveFactory.Create(scenario, session.SceneVersion), token).WaitAsync(token);
             var projectView = scenario is null ? await PrepareProjectViewAsync(ScanProject.FromSession(session), token) : null;
@@ -104,7 +105,8 @@ public sealed partial class MainViewModel
             if (recovery) { ++_editVersion; HasRecovery = false; }
             else { RememberFile(path); await ClearRecoveryAsync(); }
             NotifySessionProperties();
-            Status = recovery ? "Несохранённый сеанс восстановлен · сохраните его" : "Сохранённый сеанс открыт";
+            Status = usedPrevious ? "Восстановлена предыдущая копия · сохраните сеанс" :
+                recovery ? "Несохранённый сеанс восстановлен · сохраните его" : "Сохранённый сеанс открыт";
             Notification = LargeProjectWarning;
             Home();
             AddEvent(recovery ? "Восстановлена аварийная копия" : "Из файла восстановлены все измерения");

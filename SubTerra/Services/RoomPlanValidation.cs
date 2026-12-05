@@ -28,22 +28,9 @@ public static class RoomPlanValidation
             room.IncompleteWallIds.Distinct().Count() != room.IncompleteWallIds.Length) Invalid();
         if (room.FloorContour.Concat(room.CeilingContour).Any(p => !InspectionPoint.From(p).IsValid) ||
             room.AreaSquareMeters is < .5 or > 1_000_000 || room.PerimeterMeters is < 1 or > 1_000_000) Invalid();
-        double crossSign = 0;
-        for (var i = 0; i < room.FloorContour.Length; i++)
-        {
-            var a = room.FloorContour[i]; var b = room.FloorContour[(i + 1) % room.FloorContour.Length]; var c = room.FloorContour[(i + 2) % room.FloorContour.Length];
-            var cross = (b.X - (double)a.X) * (c.Y - (double)b.Y) - (b.Y - (double)a.Y) * (c.X - (double)b.X);
-            var edgeLength = Vector2.Distance(new(a.X, a.Y), new(b.X, b.Y));
-            // A float midpoint can fall fractions of a micrometre outside its original edge.
-            // Operator contours allow that distance, while automatic corners remain strictly convex.
-            var turnTolerance = room.IsManuallyEdited ? Math.Max(1e-7, edgeLength * 1e-6) : 1e-7;
-            if (cross < -turnTolerance || (!room.IsManuallyEdited && cross <= 1e-7) || edgeLength < .01) Invalid();
-            // Global convexity also rejects self-intersecting star contours with positive local turns.
-            if (room.FloorContour.Any(p => (b.X - (double)a.X) * (p.Y - (double)a.Y) - (b.Y - (double)a.Y) * (p.X - (double)a.X) < -turnTolerance)) Invalid();
-            if (room.HasHeight && Vector2.DistanceSquared(new(a.X, a.Y), new(room.CeilingContour[i].X, room.CeilingContour[i].Y)) > 1e-8f) Invalid();
-            crossSign += cross;
-        }
-        if (!double.IsFinite(crossSign) || room.MinimumHeight is { } min && min < .5 || room.MaximumHeight is { } max && max > 100) Invalid();
+        if (!RoomContour.IsSimple(room.FloorContour, room.IsManuallyEdited) || room.HasHeight &&
+            room.FloorContour.Zip(room.CeilingContour).Any(pair => Vector2.DistanceSquared(new(pair.First.X, pair.First.Y), new(pair.Second.X, pair.Second.Y)) > 1e-8f) ||
+            room.MinimumHeight is { } min && min < .5 || room.MaximumHeight is { } max && max > 100) Invalid();
         foreach (var gap in room.Gaps)
             if (gap is null || gap.EdgeIndex < 0 || gap.EdgeIndex >= room.WallSurfaceIds.Length || gap.WallSurfaceId != room.WallSurfaceIds[gap.EdgeIndex] ||
                 !double.IsFinite(gap.Start) || !double.IsFinite(gap.End) || gap.Start < 0 || gap.End > 1 || gap.Start >= gap.End) Invalid();

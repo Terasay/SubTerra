@@ -10,6 +10,17 @@ namespace SubTerra.Services;
 
 public sealed partial class SessionStorage
 {
+    internal Task ExportTechnicalReportAsync(string path, TechnicalReport report, CancellationToken token) => Task.Run(() =>
+    {
+        if (!Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Для технического отчёта нужен файл .pdf.", nameof(path));
+        AtomicWrite(path, temporary =>
+        {
+            using var output = File.Create(temporary);
+            TechnicalReportPdf.Write(output, report, token);
+        }, token);
+    }, token);
+
     public void ExportRoomPlanPng(string path, RoomPlan plan, string? floor = null, string? note = null,
         BitmapSource? projection = null, CancellationToken token = default)
     {

@@ -8,9 +8,8 @@ public static partial class RoomReconstructionBuilder
 {
     private sealed record RoomShell(Vector3[] Contour, float Floor, float Ceiling)
     {
-        private Vector2[] Boundary { get; } = Contour.Select(v => new Vector2(v.X, v.Y)).ToArray();
         public bool Contains(Vector3 p, double margin) => p.Z >= Floor - margin && p.Z <= Ceiling + margin &&
-            Inside(Boundary, new(p.X, p.Y), margin);
+            Services.RoomContour.ContainsXY(Contour, p.X, p.Y, margin);
     }
 
     private static RoomShell? CreateShell(Patch[] patches, RoomPlan? room)
@@ -53,7 +52,7 @@ public static partial class RoomReconstructionBuilder
             floor.Sources.SelectMany(s => s.Boundary).ToArray()).Area;
         if (area < 2 || area > Math.Min(1500, observedArea * 1.8) || area < observedArea * .7) return null;
         var samples = floor.Sources.SelectMany(s => s.Samples).ToArray();
-        if (samples.Count(s => Inside(polygon, new(s.Position.X, s.Position.Y), .1)) < samples.Length * .9) return null;
+        if (samples.Count(s => Services.RoomContour.Contains(polygon, new(s.Position.X, s.Position.Y), .1)) < samples.Length * .9) return null;
         return new(polygon.Select(p => new Vector3(p.X, p.Y, floor.Center.Z)).ToArray(), floor.Center.Z, ceiling.Center.Z);
     }
 

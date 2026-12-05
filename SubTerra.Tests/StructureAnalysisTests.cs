@@ -107,6 +107,28 @@ public sealed class StructureAnalysisTests
         new PlaneStructureAnalyzer().AnalyzeAsync(project, options ?? new(), null, CancellationToken.None);
 
     [Fact]
+    public async Task BoundedSamplingCoversPeriodicallyInterleavedRoomSurfaces()
+    {
+        const int sideSamples = 40;
+        var points = from column in Enumerable.Range(0, sideSamples)
+                     from row in Enumerable.Range(0, sideSamples)
+                     let u = (column + .5f) / sideSamples
+                     let v = (row + .5f) / sideSamples
+                     from point in new Vector3[]
+                     {
+                         new(u * 6, v * 5, 0), new(u * 6, v * 5, 3),
+                         new(0, u * 5, v * 3), new(6, u * 5, v * 3),
+                         new(u * 6, 0, v * 3), new(u * 6, 5, v * 3)
+                     }
+                     select point;
+        var result = await Analyze(Project(Cloud(points)), new(MaximumSamples: sideSamples * sideSamples));
+        Assert.Equal(sideSamples * sideSamples, result.SampleCount);
+        Assert.Single(result.Surfaces, surface => surface.Kind == StructureSurfaceKind.Floor);
+        Assert.Single(result.Surfaces, surface => surface.Kind == StructureSurfaceKind.Ceiling);
+        Assert.Equal(4, result.Surfaces.Count(surface => surface.Kind == StructureSurfaceKind.Wall));
+    }
+
+    [Fact]
     public async Task NoisyClassroomHasSixStructuralPlanesAndAnUnknownTable()
     {
         var project = await Classroom(); var result = await Analyze(project);

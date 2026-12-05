@@ -34,6 +34,7 @@ try {
     finally { Pop-Location }
 
     foreach ($asset in @('SubTerra.exe', 'coreclr.dll', 'PresentationFramework.dll',
+                        'PdfSharp-wpf.dll', 'MigraDoc.Rendering-wpf.dll', 'Assets/ThirdParty/PDFsharp-MigraDoc-LICENSE.txt',
                         'Assets/Models/yolox_nano.onnx', 'Assets/Models/person-models.shared.json')) {
         if (-not (Test-Path -LiteralPath (Join-Path $app $asset) -PathType Leaf)) {
             throw "The release is missing $asset."
@@ -49,7 +50,10 @@ try {
                          'samples/indoor-analysis/classroom-meters-zup.ply')) {
         Copy-Item -LiteralPath (Join-Path $repo $sample) -Destination $samples
     }
-    Copy-Item -LiteralPath (Join-Path $repo 'README.md') -Destination $app
+    Copy-Item -LiteralPath (Join-Path $repo 'README.md'),(Join-Path $repo 'CHANGELOG.md') -Destination $app
+    $docImages = Join-Path $app 'docs/images'
+    New-Item -Path $docImages -ItemType Directory -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repo 'docs/images/classroom-plan.png') -Destination $docImages
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $stagedArchive = Join-Path $staging ([IO.Path]::GetFileName($archive))

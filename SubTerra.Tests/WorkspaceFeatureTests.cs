@@ -159,6 +159,46 @@ public sealed class WorkspaceFeatureTests
         finally { Directory.Delete(directory, true); }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RecoveryUsesPreviousSnapshotWhenNewestIsDamagedOrMissing(bool damaged)
+    {
+        var directory = TemporaryDirectory();
+        try
+        {
+            var store = new WorkspaceStateStore(directory);
+            var storage = new SessionStorage();
+            var first = await new MemoryScanSource(6).GenerateAsync(ScenarioDefinition.All[0], new(), null, default);
+            var second = await new MemoryScanSource(8).GenerateAsync(ScenarioDefinition.All[0], new(), null, default);
+            var original = Path.Combine(directory, "original.subterra");
+            await store.SaveRecoveryAsync(storage, first.Session, original);
+            await store.SaveRecoveryAsync(storage, second.Session, original);
+            var current = await store.LoadRecoveryAsync(storage, default, null);
+            Assert.Equal(8, current.Session.Frames.Length);
+            Assert.Equal(original, current.OriginalPath);
+            Assert.False(current.UsedPrevious);
+
+            if (damaged) await File.WriteAllTextAsync(store.RecoveryPath, "interrupted or damaged archive");
+            else File.Delete(store.RecoveryPath);
+            File.WriteAllText(Path.Combine(directory, ".recovery-interrupted.tmp"), "incomplete write");
+
+            var restarted = new WorkspaceStateStore(directory);
+            Assert.True(restarted.HasRecovery);
+            var recovered = await restarted.LoadRecoveryAsync(storage, default, null);
+            Assert.Equal(6, recovered.Session.Frames.Length);
+            Assert.True(recovered.UsedPrevious);
+            Assert.Null(recovered.OriginalPath);
+
+            await restarted.SaveRecoveryAsync(storage, second.Session, null);
+            Assert.Equal(6, (await storage.LoadAsync(restarted.PreviousRecoveryPath)).Frames.Length);
+
+            await restarted.ClearRecoveryAsync();
+            Assert.False(restarted.HasRecovery);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
     internal static string TemporaryDirectory() => Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"subterra-workspace-{Guid.NewGuid():N}")).FullName;
     internal sealed class MemoryScanSource(int count = 6, int rays = 32) : IScanSource
     {

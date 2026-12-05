@@ -81,7 +81,7 @@ public sealed partial class MainViewModel
     public string RoomPerimeterText => _structureDocument?.Room is { } r ? $"≈ {r.PerimeterMeters:F2} м" : "—";
     public string RoomHeightText => _structureDocument?.Room is { MinimumHeight: { } min, MaximumHeight: { } max } ?
         max - min < .02 ? $"≈ {(min + max) / 2:F2} м" : $"≈ {min:F2}–{max:F2} м" : "Неизвестна · нет потолка";
-    public string RoomSummary => !HasRoom ? "Подтвердите один пол, стены и, при наличии, потолок. Стены должны замыкать выпуклый контур одной комнаты." :
+    public string RoomSummary => !HasRoom ? "Подтвердите один пол, стены и, при наличии, потолок. Стены должны замыкать контур одной комнаты." :
         RoomIsStale ? "ПЛАН УСТАРЕЛ · изменились сканы или подтверждённые поверхности. Постройте план заново или отмените изменение." :
         $"{_structureDocument!.Room!.Name} · границы по {_structureDocument.Room.WallSurfaceIds.Distinct().Count()} опорным плоскостям. Это геометрическая гипотеза, требующая проверки.";
     public string RoomWarnings => _structureDocument?.Room is not { } r ? "" :

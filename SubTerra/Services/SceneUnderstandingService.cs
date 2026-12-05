@@ -14,6 +14,8 @@ public static class SceneUnderstandingService
     public const int MaximumPoints = 120_000;
     public const int MaximumRegions = 512;
     public const string ModelName = "PTv3 · ScanNet-20";
+    private const string ModelId = "ptv3_scannet";
+    private static readonly TimeSpan WorkerTimeout = TimeSpan.FromMinutes(10);
     public static string RuntimeDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SubTerra", "SceneAi");
     public static string PythonPath => Path.Combine(RuntimeDirectory, ".venv", "Scripts", "python.exe");
     public static string WorkerPath => Path.Combine(AppContext.BaseDirectory, "Assets", "SceneAi", "segment.py");
@@ -87,16 +89,27 @@ public static class SceneUnderstandingService
     public static async Task<SceneUnderstandingDocument> AnalyzeAsync(ScanProject project, IProgress<double>? progress, CancellationToken token)
     {
         if (!IsInstalled) throw new InvalidOperationException("Установите локальную модель с помощью scripts/Setup-SceneAi.ps1 и повторите анализ.");
-        project.Validate(token);
-        var inputs = StructureProvenance.CaptureInputs(project, token);
-        var total = VisiblePointCount(project);
-        var count = Math.Min(total, MaximumPoints);
-        var sources = new List<SourcePointReference>(count);
-        var positions = new List<Vector3>(count);
+        return await AnalyzeAsync(project, progress, token, RuntimeDirectory, WorkerTimeout, CreateWorkerStart);
+    }
+
+    internal static async Task<SceneUnderstandingDocument> AnalyzeAsync(ScanProject project, IProgress<double>? progress, CancellationToken token,
+        string runtime, TimeSpan timeout, Func<string, string, ProcessStartInfo> startWorker)
+    {
+        var elapsed = Stopwatch.StartNew();
+        var worker = new SceneAnalysisWorker();
+        var phase = "prepare-input";
+        var outcome = "failed";
+        string? errorType = null;
         var directory = Path.Combine(Path.GetTempPath(), "SubTerra-SceneAi-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
         try
         {
+            project.Validate(token);
+            var inputs = StructureProvenance.CaptureInputs(project, token);
+            var total = VisiblePointCount(project);
+            var count = Math.Min(total, MaximumPoints);
+            var sources = new List<SourcePointReference>(count);
+            var positions = new List<Vector3>(count);
+            Directory.CreateDirectory(directory);
             var inputPath = Path.Combine(directory, "input.bin");
             var outputPath = Path.Combine(directory, "output.json");
             using (var writer = new BinaryWriter(File.Create(inputPath)))
@@ -110,38 +123,101 @@ public static class SceneUnderstandingService
                 }
             }
             progress?.Report(10);
-            var start = new ProcessStartInfo(PythonPath) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-            start.ArgumentList.Add(WorkerPath);
-            start.ArgumentList.Add(inputPath); start.ArgumentList.Add(outputPath);
-            start.Environment["HF_HOME"] = Path.Combine(RuntimeDirectory, "models");
-            start.Environment["HF_HUB_OFFLINE"] = "1";
-            start.Environment["PYTHONUTF8"] = "1";
-            using var process = Process.Start(start) ?? throw new IOException("Не удалось запустить локальный анализ.");
-            using var cancellation = token.Register(() => { try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } });
-            var errorTask = process.StandardError.ReadToEndAsync();
-            var outputTask = ReadProgress(process.StandardOutput, progress);
-            await process.WaitForExitAsync(CancellationToken.None);
-            var error = await errorTask;
-            await outputTask;
-            token.ThrowIfCancellationRequested();
-            if (process.ExitCode != 0) throw new InvalidOperationException("Локальная модель завершилась с ошибкой. " + error[..Math.Min(error.Length, 1600)]);
+            phase = "inference";
+            await worker.RunAsync(startWorker(inputPath, outputPath), timeout, progress, token);
+            phase = "read-result";
             var file = new FileInfo(outputPath);
             if (!file.Exists || file.Length > 8_000_000) throw new InvalidDataException("Модель вернула некорректный результат.");
             var prediction = JsonSerializer.Deserialize<Prediction>(await File.ReadAllTextAsync(outputPath, token));
-            if (prediction is null || prediction.Version != 1 || prediction.Model != "ptv3_scannet" || prediction.Labels is null || prediction.Scores is null || prediction.Labels.Length != count || prediction.Scores.Length != count ||
+            if (prediction is null || prediction.Version != 1 || prediction.Model != ModelId || prediction.Labels is null || prediction.Scores is null || prediction.Labels.Length != count || prediction.Scores.Length != count ||
                 prediction.Labels.Any(c => c > 20) || prediction.Scores.Any(c => !float.IsFinite(c) || c is < 0 or > 1))
                 throw new InvalidDataException("Классы модели не соответствуют точкам скана.");
+            phase = "build-regions";
             var result = Build(project, inputs, sources.ToArray(), positions.ToArray(), prediction.Labels, prediction.Scores, token);
+            token.ThrowIfCancellationRequested();
             progress?.Report(100);
+            outcome = "completed";
             return result;
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        catch (Exception ex)
+        {
+            errorType = ex.GetType().Name;
+            outcome = ex switch
+            {
+                OperationCanceledException when token.IsCancellationRequested => "cancelled",
+                TimeoutException => "timed-out",
+                _ => "failed"
+            };
+            throw;
+        }
+        finally
+        {
+            string? cleanupError = null;
+            try { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { cleanupError = ex.GetType().Name; }
+            WriteDiagnostics(runtime, worker, phase, outcome, elapsed.ElapsedMilliseconds, errorType, cleanupError);
+        }
     }
 
-    private static async Task ReadProgress(StreamReader reader, IProgress<double>? progress)
+    private static ProcessStartInfo CreateWorkerStart(string inputPath, string outputPath)
     {
-        while (await reader.ReadLineAsync() is { } line)
-            if (line.StartsWith("PROGRESS ", StringComparison.Ordinal) && int.TryParse(line.AsSpan(9), out var value)) progress?.Report(Math.Clamp(value, 10, 95));
+        var start = new ProcessStartInfo(PythonPath)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
+        };
+        start.ArgumentList.Add(WorkerPath);
+        start.ArgumentList.Add(inputPath);
+        start.ArgumentList.Add(outputPath);
+        start.Environment["HF_HOME"] = Path.Combine(RuntimeDirectory, "models");
+        start.Environment["HF_HUB_OFFLINE"] = "1";
+        start.Environment["PYTHONUTF8"] = "1";
+        return start;
+    }
+
+    private static void WriteDiagnostics(string runtime, SceneAnalysisWorker worker, string phase, string outcome,
+        long elapsedMilliseconds, string? errorType, string? cleanupError)
+    {
+        var entry = JsonSerializer.Serialize(new
+        {
+            timestampUtc = DateTimeOffset.UtcNow, model = ModelId, packageVersion = InstalledVersion(runtime),
+            phase, outcome, elapsedMilliseconds, worker.ExitCode, worker.LastProgress, workerStage = worker.Stage, errorType,
+            worker.StandardError, worker.TerminationError, cleanupError
+        }, new JsonSerializerOptions(JsonSerializerOptions.Web) { WriteIndented = true });
+        WriteDiagnosticFile(Path.Combine(runtime, "last-analysis.json"), entry);
+        if (outcome is "failed" or "timed-out" || worker.TerminationError is not null || cleanupError is not null)
+            WriteDiagnosticFile(Path.Combine(runtime, "last-error.json"), entry);
+    }
+
+    private static string? InstalledVersion(string runtime)
+    {
+        try
+        {
+            using var stream = File.OpenRead(Path.Combine(runtime, "ready.json"));
+            if (stream.Length > 16384) return null;
+            using var manifest = JsonDocument.Parse(stream);
+            return manifest.RootElement.ValueKind == JsonValueKind.Object && manifest.RootElement.TryGetProperty("package", out var package) &&
+                package.ValueKind == JsonValueKind.String ? package.GetString() : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    private static void WriteDiagnosticFile(string path, string entry)
+    {
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            try
+            {
+                File.WriteAllText(temporary, entry);
+                File.Move(temporary, path, overwrite: true);
+            }
+            finally { File.Delete(temporary); }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("Unable to write Scene AI diagnostics: {0}", ex.GetType().Name);
+        }
     }
 
     internal static SceneUnderstandingDocument Build(ScanProject project, StructureInputStamp[] inputs, SourcePointReference[] sources,

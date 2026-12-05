@@ -11,9 +11,12 @@ public sealed class WorkspaceStateStore
     private readonly string _directory;
     private readonly SemaphoreSlim _settingsGate = new(1, 1);
     private readonly SemaphoreSlim _recoveryGate = new(1, 1);
+    private bool _preservePreviousRecovery;
     private sealed record RecoveryInfo(string? OriginalPath, DateTimeOffset SavedUtc, string ArchiveHash);
     public string RecoveryPath => Path.Combine(_directory, "recovery.subterra");
-    public bool HasRecovery => File.Exists(RecoveryPath);
+    internal string PreviousRecoveryPath => Path.Combine(_directory, "recovery.previous.subterra");
+    private string RecoveryMetadataPath => Path.Combine(_directory, "recovery.json");
+    public bool HasRecovery => File.Exists(RecoveryPath) || File.Exists(PreviousRecoveryPath);
     public string PreferencesPath => Path.Combine(_directory, "workspace.json");
     public string PersonExamplesPath => Path.Combine(_directory, "person-examples-v1.json");
     public string PersonModelsPath => Path.Combine(_directory, "person-models.json");
@@ -41,12 +44,56 @@ public sealed class WorkspaceStateStore
     public async Task SaveRecoveryAsync(SessionStorage storage, ScanSession session, string? originalPath)
     {
         await _recoveryGate.WaitAsync();
+        var pending = Path.Combine(_directory, $"recovery-{Guid.NewGuid():N}.tmp");
         try
         {
             Directory.CreateDirectory(_directory);
-            await storage.SaveAsync(RecoveryPath, session, session.ImportedScan is null ? session.Frames.Length : 1);
-            var hash = RecoveryHash();
-            await WriteJsonAsync(Path.Combine(_directory, "recovery.json"), new RecoveryInfo(originalPath, DateTimeOffset.UtcNow, hash), CancellationToken.None);
+            await storage.SaveAsync(pending, session, session.ImportedScan is null ? session.Frames.Length : 1);
+            await Task.Run(async () =>
+            {
+                var hash = RecoveryHash(pending);
+                // After fallback, keep the usable previous copy while replacing the damaged latest copy.
+                if (File.Exists(RecoveryPath))
+                    File.Replace(pending, RecoveryPath, _preservePreviousRecovery ? null : PreviousRecoveryPath);
+                else
+                    File.Move(pending, RecoveryPath);
+                _preservePreviousRecovery = false;
+                await WriteJsonAsync(RecoveryMetadataPath, new RecoveryInfo(originalPath, DateTimeOffset.UtcNow, hash), CancellationToken.None);
+            });
+        }
+        finally
+        {
+            try { File.Delete(pending); }
+            finally { _recoveryGate.Release(); }
+        }
+    }
+
+    internal async Task<(ScanSession Session, string? OriginalPath, bool UsedPrevious)> LoadRecoveryAsync(SessionStorage storage,
+        CancellationToken token, IProgress<double>? progress)
+    {
+        await _recoveryGate.WaitAsync(token);
+        try
+        {
+            Exception? failure = null;
+            foreach (var path in new[] { RecoveryPath, PreviousRecoveryPath })
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    var session = await storage.LoadAsync(path, token, progress);
+                    var usedPrevious = path == PreviousRecoveryPath;
+                    var originalPath = usedPrevious ? null : await Task.Run(RecoveryOriginalPath, token);
+                    token.ThrowIfCancellationRequested();
+                    _preservePreviousRecovery = usedPrevious;
+                    return (session, originalPath, usedPrevious);
+                }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
+                {
+                    failure ??= ex;
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            throw new InvalidDataException("Не удалось прочитать ни одну копию восстановления. Можно открыть сохранённый проект.", failure);
         }
         finally { _recoveryGate.Release(); }
     }
@@ -55,17 +102,18 @@ public sealed class WorkspaceStateStore
     {
         try
         {
-            var path = Path.Combine(_directory, "recovery.json");
-            if (!File.Exists(path) || new FileInfo(path).Length > 8192) return null;
-            var info = JsonSerializer.Deserialize<RecoveryInfo>(File.ReadAllText(path));
-            if (info?.ArchiveHash != RecoveryHash() || string.IsNullOrWhiteSpace(info.OriginalPath) || info.OriginalPath.Length > 1024) return null;
+            using var stream = File.OpenRead(RecoveryMetadataPath);
+            if (stream.Length > 8192) return null;
+            var info = JsonSerializer.Deserialize<RecoveryInfo>(stream);
+            if (string.IsNullOrWhiteSpace(info?.OriginalPath) || info.OriginalPath.Length > 1024 || info.ArchiveHash != RecoveryHash(RecoveryPath)) return null;
             return Path.GetFullPath(info.OriginalPath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException) { return null; }
     }
-    private string RecoveryHash()
+
+    private static string RecoveryHash(string path)
     {
-        using var stream = File.OpenRead(RecoveryPath);
+        using var stream = File.OpenRead(path);
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
@@ -74,8 +122,10 @@ public sealed class WorkspaceStateStore
         await _recoveryGate.WaitAsync();
         try
         {
+            File.Delete(PreviousRecoveryPath);
             File.Delete(RecoveryPath);
-            File.Delete(Path.Combine(_directory, "recovery.json"));
+            File.Delete(RecoveryMetadataPath);
+            _preservePreviousRecovery = false;
         }
         finally { _recoveryGate.Release(); }
     }

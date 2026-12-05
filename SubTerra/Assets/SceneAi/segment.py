@@ -40,6 +40,7 @@ def main():
     np.random.seed(42)
     # The torch backends work on Windows without a separate native compiler.
     ptv3.set_backend(attention="sdpa", conv="torch", layer_norm="torch")
+    print("STAGE load-model", flush=True)
     model = ptv3.load("ptv3_scannet", warmup=False)
     if len(sys.argv) == 3 and sys.argv[1] == "--install":
         manifest = {"model": "ptv3_scannet", "package": ptv3.__version__,
@@ -52,6 +53,7 @@ def main():
         return
     if len(sys.argv) != 3:
         raise ValueError("Expected input.bin output.json")
+    print("STAGE prepare-scan", flush=True)
     raw = np.fromfile(sys.argv[1], dtype="<f4")
     if raw.size % 6 or not 64 <= raw.size // 6 <= 120000 or not np.isfinite(raw).all():
         raise ValueError("Invalid scene input")
@@ -64,6 +66,7 @@ def main():
     chunks = list(partitions(coords, np.arange(len(coords))))
     labels = np.zeros(len(coords), dtype=np.uint8)
     scores = np.zeros(len(coords), dtype=np.float32)
+    print("STAGE predict", flush=True)
     print("PROGRESS 15", flush=True)
     with torch.inference_mode():
         for number, core in enumerate(chunks):
@@ -86,6 +89,7 @@ def main():
             scores[core] = confidence
             del logits
             print(f"PROGRESS {15 + 80 * (number + 1) // len(chunks)}", flush=True)
+    print("STAGE write-result", flush=True)
     result = {"Version": 1, "Model": "ptv3_scannet",
               "Labels": base64.b64encode(labels.tobytes()).decode("ascii"),
               "Scores": np.round(scores, 6).tolist()}
